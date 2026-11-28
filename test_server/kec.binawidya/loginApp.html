@@ -2,562 +2,363 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Login — Form Data</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Login — Pusat Data Binawidya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }
-
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    padding: 20px;
+  :root{
+    --bg:#f6f7fb;
+    --bg-grad:radial-gradient(1200px 600px at 10% -10%,#e0e7ff 0%,transparent 60%),
+              radial-gradient(900px 500px at 110% 10%,#fce7f3 0%,transparent 55%),
+              #f6f7fb;
+    --card:#ffffff; --card-2:#fbfcfe;
+    --border:#e6e8ef; --border-2:#eef0f6;
+    --text:#0f172a; --text-2:#475569; --muted:#94a3b8;
+    --primary:#4f46e5; --primary-2:#6366f1; --primary-soft:#eef2ff;
+    --success:#10b981; --success-soft:#d1fae5;
+    --danger:#ef4444; --danger-soft:#fee2e2;
+    --warn:#f59e0b; --warn-soft:#fef3c7;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+    --shadow:0 4px 14px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.04);
+    --shadow-lg:0 20px 50px rgba(15,23,42,.18);
+    --radius:20px;
   }
-
-  .container {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
-    height: 550px;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  html[data-theme="dark"]{
+    --bg:#0b1020;
+    --bg-grad:radial-gradient(1000px 500px at 10% -10%,#1e1b4b 0%,transparent 60%),
+              radial-gradient(900px 500px at 110% 10%,#3b0764 0%,transparent 55%),
+              #0b1020;
+    --card:#111827; --card-2:#0f172a;
+    --border:#1f2937; --border-2:#1a2231;
+    --text:#e5e7eb; --text-2:#cbd5e1; --muted:#64748b;
+    --primary:#818cf8; --primary-2:#a5b4fc; --primary-soft:#1e1b4b;
+    --success:#34d399; --success-soft:#064e3b;
+    --danger:#f87171; --danger-soft:#450a0a;
+    --warn:#fbbf24; --warn-soft:#451a03;
   }
-
-  /* ====================== KOTAK LOGO (KIRI) ====================== */
-  .logo-box {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    text-align: center;
-    transition: width 0.9s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-    z-index: 2;
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg-grad); margin:0;color:var(--text);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:20px;transition:background .4s ease,color .3s ease;
   }
-
-  .container.active .logo-box { width: 50%; }
-
-  .logo-box img.logo {
-    width: 140px;
-    height: 140px;
-    object-fit: contain;
-    margin-bottom: 25px;
-    border-radius: 50%;
-    background: #fff;
-    padding: 5px;
-    filter: drop-shadow(0 15px 25px rgba(0,0,0,0.25));
-    animation: float 3s ease-in-out infinite;
+  .login-card{
+    width:100%;max-width:420px;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow-lg);padding:36px 32px 30px;position:relative;
+    animation:fadeUp .35s ease;
   }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
-  @keyframes float {
-    0%,100% { transform: translateY(0); }
-    50%     { transform: translateY(-12px); }
+  .theme-toggle{
+    position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;
+    background:var(--card-2);border:1px solid var(--border);color:var(--text-2);
+    cursor:pointer;font-size:16px;display:grid;place-items:center;transition:all .15s;
   }
+  .theme-toggle:hover{background:var(--border-2);color:var(--text)}
 
-  .logo-box h1 {
-    font-size: 28px;
-    margin-bottom: 15px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    line-height: 1.3;
+  .brand{text-align:center;margin-bottom:26px}
+  .brand-logo{
+    width:64px;height:64px;border-radius:18px;margin:0 auto 14px;
+    background:linear-gradient(135deg,var(--primary),#8b5cf6);
+    display:grid;place-items:center;font-size:30px;color:#fff;
+    box-shadow:0 12px 28px rgba(79,70,229,.35);overflow:hidden;
   }
+  .brand-logo img{width:100%;height:100%;object-fit:cover}
+  .brand h1{font-size:20px;font-weight:800;margin:0;letter-spacing:-.02em}
+  .brand p{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 
-  .logo-box p {
-    font-size: 14px;
-    margin-bottom: 30px;
-    opacity: 0.9;
-    line-height: 1.7;
-    max-width: 340px;
+  .fg{margin-bottom:16px}
+  .fg label{
+    display:block;font-size:11.5px;font-weight:600;color:var(--text-2);
+    margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase;
   }
-
-  .btn-open {
-    padding: 14px 45px;
-    background: #fff;
-    color: #667eea;
-    border: none;
-    border-radius: 40px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.35s;
-    letter-spacing: 1px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    animation: pulse 2s infinite;
+  .input-wrap{position:relative}
+  .input-wrap input{
+    width:100%;padding:12px 44px 12px 14px;border-radius:11px;
+    border:1px solid var(--border);background:var(--card-2);
+    color:var(--text);font-size:14px;font-family:inherit;transition:all .15s;
   }
-
-  .btn-open:hover {
-    transform: translateY(-3px) scale(1.05);
-    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+  .input-wrap input:focus{
+    outline:none;border-color:var(--primary);background:var(--card);
+    box-shadow:0 0 0 4px rgba(79,70,229,.12);
   }
-
-  @keyframes pulse {
-    0%,100% { box-shadow: 0 10px 25px rgba(0,0,0,0.2), 0 0 0 0 rgba(255,255,255,0.6); }
-    50%     { box-shadow: 0 10px 25px rgba(0,0,0,0.2), 0 0 0 15px rgba(255,255,255,0); }
+  .input-wrap .eye{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:32px;height:32px;border:none;background:transparent;color:var(--muted);
+    cursor:pointer;font-size:16px;border-radius:6px;display:grid;place-items:center;
   }
+  .input-wrap .eye:hover{color:var(--text);background:var(--card-2)}
 
-  /* ====================== KOTAK FORM LOGIN (KANAN) ====================== */
-  .form-box {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 50%;
-    height: 100%;
-    background: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    z-index: 1;
-    transform: translateX(-100%);
-    opacity: 0;
-    transition: transform 0.9s cubic-bezier(0.68, -0.55, 0.27, 1.55),
-                opacity 0.5s ease;
+  .row-between{display:flex;justify-content:space-between;align-items:center;margin:6px 0 20px;gap:10px}
+  .chk{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12.5px;color:var(--text-2);font-weight:500}
+  .chk input{
+    width:16px;height:16px;accent-color:var(--primary);cursor:pointer;margin:0;
   }
+  .row-between a{font-size:12.5px;color:var(--primary);text-decoration:none;font-weight:600}
+  .row-between a:hover{text-decoration:underline}
 
-  .container.active .form-box {
-    transform: translateX(0);
-    opacity: 1;
+  .btn-login{
+    width:100%;padding:13px 18px;border-radius:11px;border:none;
+    background:linear-gradient(135deg,var(--primary),var(--primary-2));
+    color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;
+    box-shadow:0 8px 20px rgba(79,70,229,.32);transition:transform .12s,box-shadow .2s;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
   }
-
-  .form-box form { width: 100%; }
-
-  .form-box h2 {
-    font-size: 30px;
-    color: #333;
-    text-align: center;
-    margin-bottom: 8px;
-    font-weight: 600;
+  .btn-login:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 26px rgba(79,70,229,.42)}
+  .btn-login:disabled{opacity:.65;cursor:not-allowed;transform:none}
+  .btn-login .spinner{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.45);border-top-color:#fff;
+    animation:spin .8s linear infinite;
   }
+  @keyframes spin{to{transform:rotate(360deg)}}
 
-  .form-box .subtitle {
-    text-align: center;
-    color: #888;
-    font-size: 13px;
-    margin-bottom: 25px;
+  .msg{
+    display:none;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;
+    font-size:12.5px;font-weight:600;margin-bottom:14px;
   }
+  .msg.show{display:flex}
+  .msg.error{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger)}
+  .msg.success{background:var(--success-soft);color:var(--success);border:1px solid var(--success)}
+  .msg.info{background:var(--primary-soft);color:var(--primary);border:1px solid var(--primary)}
 
-  .input-group {
-    position: relative;
-    margin-bottom: 22px;
-  }
+  .foot{margin-top:22px;text-align:center;font-size:11px;color:var(--muted)}
 
-  .input-group input {
-    width: 100%;
-    padding: 14px 15px;
-    border: 2px solid #e0e0e0;
-    border-radius: 10px;
-    background: #f8f9fa;
-    font-size: 14px;
-    outline: none;
-    transition: all 0.3s;
-  }
-
-  .input-group input:focus {
-    border-color: #667eea;
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
-  }
-
-  .input-group label {
-    position: absolute;
-    top: -10px;
-    left: 12px;
-    background: #fff;
-    padding: 0 6px;
-    font-size: 12px;
-    color: #667eea;
-    font-weight: 500;
-  }
-
-  /* ===== REMEMBER ME ===== */
-  .remember-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: -6px;
-    margin-bottom: 14px;
-    user-select: none;
-  }
-  .remember-row input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: #667eea;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .remember-row label {
-    font-size: 13px;
-    color: #555;
-    cursor: pointer;
-    line-height: 1.4;
-  }
-  .remember-row label small {
-    display: block;
-    color: #999;
-    font-size: 11px;
-    margin-top: 2px;
-  }
-
-  .btn-login {
-    width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s;
-    margin-top: 4px;
-    letter-spacing: 0.5px;
-  }
-
-  .btn-login:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(102,126,234,0.4);
-  }
-
-  .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
-
-  .message {
-    margin-top: 15px;
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    text-align: center;
-    display: none;
-  }
-  .message.error   { background:#fee; color:#c33; border:1px solid #fcc; display:block; }
-  .message.success { background:#efe; color:#3c3; border:1px solid #cfc; display:block; }
-
-  .btn-back {
-    margin-top: 12px;
-    width: 100%;
-    padding: 10px;
-    background: transparent;
-    border: none;
-    color: #999;
-    font-size: 12px;
-    cursor: pointer;
-    text-decoration: underline;
-  }
-  .btn-back:hover { color: #667eea; }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 768px) {
-    .container { height: 640px; }
-
-    .container.active .logo-box {
-      width: 100%;
-      height: 220px;
-      border-radius: 20px 20px 0 0;
-    }
-
-    .logo-box img.logo { width: 70px; height: 70px; margin-bottom: 8px; }
-    .logo-box h1 { font-size: 18px; margin-bottom: 6px; }
-    .logo-box p  { font-size: 12px; margin-bottom: 10px; }
-
-    .form-box {
-      width: 100% !important;
-      height: calc(100% - 220px) !important;
-      top: 220px;
-      transform: translateY(30px);
-      opacity: 0;
-      padding: 30px 25px;
-    }
-
-    .container.active .form-box {
-      transform: translateY(0);
-      opacity: 1;
-    }
+  @media(max-width:420px){
+    .login-card{padding:28px 22px 24px}
+    .brand h1{font-size:18px}
   }
 </style>
 </head>
 <body>
 
-<div class="container" id="container">
+<div class="login-card">
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Ganti tema">🌙</button>
 
-  <!-- KOTAK LOGO -->
-  <div class="logo-box">
-    <img class="logo"
-         src="https://www.cyber88.co.id/foto_berita/2022-07-28-warga-harapkan-pj-walikota-lakukan-inventarisasi-aset-kecamatan-binawidya-tampan.jpg"
-         alt="Logo" />
-    <h1>KECAMATAN BINAWIDYA<br>PUSAT DATA KECAMATAN BINAWIDYA</h1>
-    <p>Silakan KLIK untuk Login ke Aplikasi.</p>
-    <button type="button" class="btn-open" id="btnOpen">
-      KLIK UNTUK LOGIN
-    </button>
+  <div class="brand">
+    <div class="brand-logo" id="brandLogo">🏛️</div>
+    <h1>Pusat Data Binawidya</h1>
+    <p>Masuk untuk melanjutkan ke dashboard</p>
   </div>
 
-  <!-- KOTAK FORM LOGIN -->
-  <div class="form-box">
-    <form id="loginForm" autocomplete="off">
-      <h2>Login</h2>
-      <p class="subtitle">Tulis Username dan password<br>(pastikan anda sudah di konfirmasi Admin)</p>
+  <div class="msg" id="msg"></div>
 
-      <div class="input-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" required />
+  <form id="loginForm" onsubmit="doLogin(event)" autocomplete="on">
+    <div class="fg">
+      <label for="username">Username</label>
+      <div class="input-wrap">
+        <input id="username" name="username" placeholder="Masukkan username" autocomplete="username" required />
       </div>
+    </div>
 
-      <div class="input-group">
-        <label for="pasword">Password</label>
-        <input type="password" id="pasword" name="pasword" required />
+    <div class="fg">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+        <button type="button" class="eye" id="eyeBtn" onclick="togglePwd()" title="Lihat password">👁️</button>
       </div>
+    </div>
 
-      <div class="remember-row">
+    <div class="row-between">
+      <label class="chk">
         <input type="checkbox" id="rememberMe" />
-        <label for="rememberMe">
-          Ingat saya
-          <small>tekan ini untuk mengingat login.</small>
-        </label>
-      </div>
+        <span>Ingat saya</span>
+      </label>
+      <a href="#" onclick="alert('Hubungi Admin untuk reset password.');return false;">Lupa password?</a>
+    </div>
 
-      <button type="submit" class="btn-login" id="btnLogin">LOGIN</button>
-      <div class="message" id="message"></div>
-      <button type="button" class="btn-back" id="btnBack">← Kembali</button>
-    </form>
-  </div>
+    <button class="btn-login" id="btnLogin" type="submit">
+      <span id="btnLabel">🔐 Masuk</span>
+    </button>
+  </form>
 
+  <div class="foot">© <span id="year"></span> Kecamatan Binawidya</div>
 </div>
 
 <script>
 /* ============================================================
-   KONFIGURASI — GANTI DENGAN URL .exec HASIL DEPLOY Code.gs
+   KONFIGURASI
    ============================================================ */
-const API_URL       = "https://script.google.com/macros/s/AKfycbxi0orwaOONjbrkyyqM-2R7M4vbgU_MSvZK1DCVnMjmkFr251JrtuZWcdGXgR1RpwCQVg/exec";
-const DASHBOARD_URL = "dashboard_app_binawidya.html";
+const API_URL = 'https://script.google.com/macros/s/AKfycbzIBLzWZEQkjvvq9aDH-RybDEYQ2VdunObNrI-Qcqskj1jq9p4kiqnxrOTwC9DrqNs_Vg/exec';
 
 /* ============================================================
-   SESSION HELPER
-   - mode "short"  → expiry 1 jam (untuk PC)
-   - mode "long"   → tanpa expiry (Remember me, untuk HP)
-   Disimpan di localStorage agar sesi bertahan saat tab ditutup.
+   SESSION (harus identik dgn dashboard)
    ============================================================ */
 const Session = (function () {
-  const KEY         = 'app_session_v1';
-  const SHORT_TTL   = 60 * 60 * 1000; // 1 jam
-  const FIELDS      = [
-    'nama_user','username','email','role','id_user',
-    'jabatan','kategori','wilayah','no_hp','foto_profil'
-  ];
-
-  function _read() {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const obj = JSON.parse(raw);
-      if (!obj || !obj.data || !obj.data.username) {
-        localStorage.removeItem(KEY);
-        return null;
-      }
-      // obj.mode === 'short' → cek expiry
-      if (obj.mode === 'short' && obj.expiresAt && Date.now() > obj.expiresAt) {
-        localStorage.removeItem(KEY);
-        return null;
-      }
-      return obj;
-    } catch (_) {
-      localStorage.removeItem(KEY);
-      return null;
-    }
-  }
-
-  function _write(obj) {
-    try { localStorage.setItem(KEY, JSON.stringify(obj)); }
-    catch (e) { console.warn('Session: gagal simpan', e); }
-  }
-
+  const KEY = 'app_session_v1';
+  const SHORT_TTL = 60 * 60 * 1000;
+  const FIELDS = ['nama_user','username','email','role','id_user',
+    'jabatan','kategori','wilayah','no_hp','foto_profil'];
+  function _write(obj){ try{ localStorage.setItem(KEY, JSON.stringify(obj)); }catch(e){} }
   return {
-    SHORT_TTL,
-    /** Simpan sesi baru.
-     *  mode: 'short' (1 jam) atau 'long' (tanpa expiry) */
-    set(data, mode) {
+    set(data, mode){
       mode = (mode === 'long') ? 'long' : 'short';
       const clean = {};
       FIELDS.forEach(k => clean[k] = (data && data[k] != null) ? String(data[k]) : '');
-      _write({
-        data: clean,
-        mode: mode,
+      _write({ data: clean, mode,
         expiresAt: (mode === 'short') ? (Date.now() + SHORT_TTL) : null,
-        createdAt: Date.now()
-      });
+        createdAt: Date.now() });
     },
-    get(field) {
-      const s = _read();
-      if (!s) return null;
-      return s.data[field] != null ? s.data[field] : null;
-    },
-    all() {
-      const s = _read();
-      return s ? Object.assign({}, s.data) : null;
-    },
-    mode() {
-      const s = _read();
-      return s ? s.mode : null;
-    },
-    setField(field, value) {
-      const s = _read();
-      if (!s) return false;
-      s.data[field] = value == null ? '' : String(value);
-      _write(s);
-      return true;
-    },
-    /** Perpanjang expiry — hanya untuk mode 'short' */
-    touch() {
-      const s = _read();
-      if (!s) return false;
-      if (s.mode === 'short') {
-        s.expiresAt = Date.now() + SHORT_TTL;
-        _write(s);
-      }
-      return true;
-    },
-    remaining() {
-      const s = _read();
-      if (!s || s.mode !== 'short' || !s.expiresAt) return 0;
-      return Math.max(0, s.expiresAt - Date.now());
-    },
-    clear() {
-      localStorage.removeItem(KEY);
-    }
+    clear(){ localStorage.removeItem(KEY); }
   };
 })();
 
 /* ============================================================
-   ELEMEN
+   UTIL
    ============================================================ */
-const container  = document.getElementById("container");
-const btnOpen    = document.getElementById("btnOpen");
-const btnBack    = document.getElementById("btnBack");
-const form       = document.getElementById("loginForm");
-const btnLogin   = document.getElementById("btnLogin");
-const msgBox     = document.getElementById("message");
-const rememberMe = document.getElementById("rememberMe");
+function $(id){ return document.getElementById(id); }
+function esc(v){ return (v==null?'':v.toString()).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showMsg(text, type){
+  const el = $('msg');
+  el.className = 'msg show ' + (type||'info');
+  const ic = { error:'✕', success:'✓', info:'ℹ' }[type] || 'ℹ';
+  el.innerHTML = '<span>'+ic+'</span><span>'+esc(text)+'</span>';
+}
+function hideMsg(){ $('msg').className = 'msg'; }
 
 /* ============================================================
-   AUTO-REDIRECT kalau sesi masih valid (biar user tidak login ulang)
+   API
    ============================================================ */
-(function autoRedirect() {
-  const u = Session.get('username');
-  if (u) {
-    window.location.replace(DASHBOARD_URL);
-  }
-})();
-
-/* ============================================================
-   INGAT CHECKBOX terakhir (biar konsisten saat login ulang)
-   ============================================================ */
-try {
-  const last = localStorage.getItem('remember_pref');
-  if (last === '1') rememberMe.checked = true;
-} catch(_) {}
-
-/* ============================================================
-   ANIMASI SLIDE
-   ============================================================ */
-btnOpen.addEventListener("click", () => {
-  container.classList.add("active");
-  setTimeout(() => document.getElementById("username").focus(), 900);
-});
-
-btnBack.addEventListener("click", () => {
-  container.classList.remove("active");
-  msgBox.className = "message";
-  form.reset();
-  // restore remember preference
-  try {
-    if (localStorage.getItem('remember_pref') === '1') rememberMe.checked = true;
-  } catch(_) {}
-});
-
-/* ============================================================
-   TAMPILKAN PESAN
-   ============================================================ */
-function showMessage(text, type) {
-  msgBox.textContent = text;
-  msgBox.className = "message " + type;
+async function api(payload){
+  console.log('[API]', payload.action, payload);
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); }
+  catch(_){ throw new Error('Respon backend bukan JSON: ' + text.slice(0,120)); }
+  if (json.ok === false || json.success === false) throw new Error(json.error || json.message || 'Gagal');
+  return json;
 }
 
 /* ============================================================
-   SUBMIT LOGIN
+   THEME
    ============================================================ */
-form.addEventListener("submit", async (e) => {
+function initTheme(){
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  const btn = $('themeBtn'); if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  const btn = $('themeBtn'); if (btn) btn.textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+/* ============================================================
+   SHOW / HIDE PASSWORD
+   ============================================================ */
+function togglePwd(){
+  const inp = $('password');
+  const btn = $('eyeBtn');
+  if (inp.type === 'password'){ inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁️'; }
+}
+
+/* ============================================================
+   BRAND (opsional, dari backend getBrand)
+   ============================================================ */
+async function loadBrand(){
+  try {
+    const res = await api({ action:'getBrand' });
+    if (res.data && res.data.ICON_URL){
+      $('brandLogo').innerHTML = '<img src="'+esc(res.data.ICON_URL)+'" alt=""/>';
+    }
+  } catch(_){ /* abaikan, pakai emoji default */ }
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+async function doLogin(e){
   e.preventDefault();
+  hideMsg();
 
-  const username = document.getElementById("username").value.trim();
-  const pasword  = document.getElementById("pasword").value.trim();
-  const remember = rememberMe.checked;
+  const username = $('username').value.trim();
+  const password = $('password').value;  // jangan trim password (spasi bisa valid)
+  const remember = $('rememberMe').checked;
 
-  if (!username || !pasword) {
-    showMessage("Username dan Password wajib diisi", "error");
-    return;
-  }
+  if (!username){ showMsg('Username wajib diisi','error'); $('username').focus(); return; }
+  if (!password){ showMsg('Password wajib diisi','error'); $('password').focus(); return; }
 
-  btnLogin.disabled = true;
-  btnLogin.textContent = "MEMPROSES...";
-  msgBox.className = "message";
+  const btn = $('btnLogin');
+  const label = $('btnLabel');
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span> Memproses…';
 
   try {
-    const res = await fetch(API_URL, {
-      method : "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body   : JSON.stringify({ action: "login", username, pasword })
-    });
+    const res = await api({ action:'login', username, password });
 
-    if (!res.ok) throw new Error("HTTP " + res.status);
+    // Map respons backend -> format Session
+    const d = res.data || {};
+    const payload = {
+      username:    d.USERNAME     || username,
+      nama_user:   d.NAMA_LENGKAP || d.NAMA || username,
+      email:       d.EMAIL        || '',
+      role:        d.HAK_AKSES    || d.ROLE || 'User',
+      id_user:     d.ID_USER      || '',
+      jabatan:     d.JABATAN      || '',
+      kategori:    d.STATUS_AKUN  || '',
+      wilayah:     d.WILAYAH      || '',
+      no_hp:       d.NO_HP        || '',
+      foto_profil: d.FOTO_PROFIL  || ''
+    };
 
-    const data = await res.json();
-    console.log("Response:", data);
+    // Normalisasi role agar cocok dgn dashboard ('Admin'/'User')
+    const r = String(payload.role || '').toLowerCase();
+    payload.role = (r === 'admin') ? 'Admin' : 'User';
 
-    if (data.success) {
-      showMessage("Login berhasil! Mengalihkan...", "success");
+    Session.set(payload, remember ? 'long' : 'short');
+    showMsg('Login berhasil. Mengalihkan…','success');
 
-      // Simpan sesi: remember = mode 'long' (tanpa expiry), else 'short' (1 jam)
-      Session.set({
-        nama_user:   data.nama_user   || "",
-        username:    data.username    || username,
-        email:       data.email       || "",
-        role:        data.role        || "User",
-        id_user:     data.id_user     || "",
-        jabatan:     data.jabatan     || "",
-        kategori:    data.kategori    || "",
-        wilayah:     data.wilayah     || "",
-        no_hp:       data.no_hp       || "",
-        foto_profil: data.foto_profil || ""
-      }, remember ? 'long' : 'short');
+    setTimeout(()=>{ location.replace('dashboard_app_binawidya.html'); }, 500);
 
-      // Simpan preferensi checkbox untuk login berikutnya
-      try { localStorage.setItem('remember_pref', remember ? '1' : '0'); } catch(_) {}
-
-      setTimeout(() => { window.location.href = DASHBOARD_URL; }, 700);
-    } else {
-      showMessage(data.message || "Login gagal", "error");
-      btnLogin.disabled = false;
-      btnLogin.textContent = "LOGIN";
-    }
-
-  } catch (err) {
-    console.error("Error detail:", err);
-    showMessage("Koneksi gagal: " + err.message, "error");
-    btnLogin.disabled = false;
-    btnLogin.textContent = "LOGIN";
+  } catch(err){
+    showMsg(err.message || 'Login gagal','error');
+    btn.disabled = false;
+    label.textContent = '🔐 Masuk';
+    $('password').focus();
+    $('password').select();
   }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  $('year').textContent = new Date().getFullYear();
+
+  // Kalau sesi masih valid, langsung lempar ke dashboard
+  try {
+    const raw = localStorage.getItem('app_session_v1');
+    if (raw){
+      const s = JSON.parse(raw);
+      const valid = s && s.data && s.data.username &&
+        (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
+      if (valid){ location.replace('dashboard_app_binawidya.html'); return; }
+      localStorage.removeItem('app_session_v1');
+    }
+  } catch(_){ localStorage.removeItem('app_session_v1'); }
+
+  loadBrand();
+  setTimeout(()=> $('username').focus(), 200);
+
+  // Enter di username -> pindah ke password
+  $('username').addEventListener('keydown', (e)=>{
+    if (e.key === 'Enter'){ e.preventDefault(); $('password').focus(); }
+  });
 });
 </script>
-
 </body>
 </html>
