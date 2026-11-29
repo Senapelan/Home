@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Editor Form — Pusat Data Binawidya</title>
+
+<script>
+(function(){
+  try {
+    const raw = localStorage.getItem('app_session_v1');
+    const s = raw ? JSON.parse(raw) : null;
+    const valid = s && s.data && s.data.username &&
+                  (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
+    if (!valid) {
+      localStorage.removeItem('app_session_v1');
+      document.documentElement.innerHTML = '<head><title>Redirect…</title></head><body></body>';
+      location.replace('loginApp.html');
+    }
+  } catch (_) {
+    localStorage.removeItem('app_session_v1');
+    location.replace('loginApp.html');
+  }
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+:root{
+  --bg:#f6f7fb; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#e0e7ff 0%,transparent 60%),
+            radial-gradient(900px 500px at 110% 10%,#fce7f3 0%,transparent 55%), #f6f7fb;
+  --card:#ffffff; --card-2:#fbfcfe;
+  --border:#e6e8ef; --border-2:#eef0f6;
+  --text:#0f172a; --text-2:#475569; --muted:#94a3b8;
+  --primary:#4f46e5; --primary-2:#6366f1; --primary-soft:#eef2ff;
+  --success:#10b981; --success-soft:#d1fae5;
+  --danger:#ef4444; --danger-soft:#fee2e2;
+  --warn:#f59e0b; --warn-soft:#fef3c7;
+  --info:#2563eb; --info-soft:#dbeafe;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow:0 4px 14px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.04);
+  --shadow-lg:0 20px 50px rgba(15,23,42,.18);
+  --radius:16px; --radius-sm:12px;
+}
+html[data-theme="dark"]{
+  --bg:#0b1020; --bg-grad:radial-gradient(1000px 500px at 10% -10%,#1e1b4b 0%,transparent 60%),
+            radial-gradient(900px 500px at 110% 10%,#3b0764 0%,transparent 55%), #0b1020;
+  --card:#111827; --card-2:#0f172a;
+  --border:#1f2937; --border-2:#1a2231;
+  --text:#e5e7eb; --text-2:#cbd5e1; --muted:#64748b;
+  --primary:#818cf8; --primary-2:#a5b4fc; --primary-soft:#1e1b4b;
+  --success:#34d399; --success-soft:#064e3b;
+  --danger:#f87171; --danger-soft:#450a0a;
+  --warn:#fbbf24; --warn-soft:#451a03;
+  --info:#60a5fa; --info-soft:#1e3a8a;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow:0 6px 20px rgba(0,0,0,.5); --shadow-lg:0 24px 60px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html,body{height:100%;overflow-x:hidden}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg-grad);margin:0;color:var(--text);min-height:100vh;
+  transition:background .4s ease,color .3s ease;padding-bottom:40px;
+}
+.wrap{max-width:1400px;margin:0 auto;padding:20px}
+
+/* HEADER */
+.header{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.header .title-block{display:flex;align-items:center;gap:14px}
+.logo-badge{width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,var(--primary),#8b5cf6);
+  display:grid;place-items:center;font-size:24px;color:#fff;
+  box-shadow:0 8px 24px rgba(79,70,229,.35);flex-shrink:0;}
+h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+.sub{font-size:13px;color:var(--text-2);margin-top:4px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.icon-btn{width:42px;height:42px;border-radius:12px;padding:0;font-size:18px;
+  background:var(--card);border:1px solid var(--border);color:var(--text-2);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  transition:all .15s;box-shadow:var(--shadow-sm);}
+.icon-btn:hover{background:var(--card-2);color:var(--text)}
+
+/* BUTTONS */
+button{font-family:inherit;cursor:pointer;border:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;
+  transition:all .15s;white-space:nowrap;}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px rgba(79,70,229,.45)}
+.btn-secondary{background:var(--card);color:var(--text-2);
+  border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.btn-secondary:hover:not(:disabled){background:var(--card-2);color:var(--text);border-color:var(--primary)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-2)}
+.btn-ghost:hover{background:var(--card);color:var(--text)}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;box-shadow:0 6px 18px rgba(239,68,68,.28);}
+.btn-success{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 6px 18px rgba(16,185,129,.28);}
+.btn-warn{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn-icon{width:36px;height:36px;padding:0;font-size:15px}
+.btn-block{width:100%;justify-content:center}
+
+/* MAIN TABS */
+.main-tabs{display:flex;gap:6px;margin-bottom:16px;padding:5px;
+  background:var(--card-2);border-radius:14px;border:1px solid var(--border);}
+.main-tab{flex:1;padding:13px 16px;border-radius:10px;border:none;
+  background:transparent;color:var(--text-2);font-size:14px;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;}
+.main-tab:hover{background:var(--card);color:var(--text)}
+.main-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35);}
+
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap input{width:100%;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--card);color:var(--text);
+  font-size:14px;font-family:inherit;box-shadow:var(--shadow-sm);}
+.search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+
+/* GROUP HIRARKI */
+.group-wrap{margin-bottom:16px;background:var(--card);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.group-head{display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;background:var(--card-2);cursor:pointer;transition:background .15s}
+.group-head:hover{background:var(--border-2)}
+.group-head .g-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--text)}
+.group-head .g-meta{font-size:12px;color:var(--muted);font-weight:600;background:var(--card);padding:4px 10px;border-radius:999px;border:1px solid var(--border)}
+.group-head .g-arrow{transition:transform .3s;font-size:14px;color:var(--muted)}
+.group-wrap.collapsed .g-arrow{transform:rotate(-90deg)}
+.group-wrap.collapsed .group-body{display:none}
+.group-body{display:flex;flex-direction:column;gap:10px;padding:14px}
+
+/* FORM CARDS */
+.form-list{display:flex;flex-direction:column;gap:12px}
+.form-card{display:flex;align-items:flex-start;gap:16px;padding:16px;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  transition:all .15s;cursor:pointer;}
+.form-card:hover{box-shadow:var(--shadow);border-color:var(--primary)}
+.form-card .thumb{width:72px;height:72px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;
+  font-size:30px;overflow:hidden;}
+html[data-theme="dark"] .form-card .thumb{background:linear-gradient(135deg,#3730a3,#6b21a8)}
+.form-card .thumb img{width:100%;height:100%;object-fit:cover}
+.form-card .info{flex:1;min-width:0}
+.form-card .info h3{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.3}
+.form-card .info .meta{font-size:12.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.form-card .info .meta span{display:inline-flex;align-items:center;gap:4px}
+.form-card .info .meta b{color:var(--text-2);font-weight:600}
+.form-card .badges{display:flex;gap:6px;flex-wrap:wrap}
+.form-card .actions{display:flex;gap:6px;flex-shrink:0}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge.pub{background:var(--success-soft);color:var(--success)}
+.badge.draft{background:var(--warn-soft);color:var(--warn)}
+.badge.verif{background:var(--info-soft);color:var(--info)}
+.badge.st-wait{background:var(--warn-soft);color:var(--warn)}
+.badge.st-ok{background:var(--success-soft);color:var(--success)}
+.badge.st-rev{background:var(--danger-soft);color:var(--danger)}
+.badge.st-none{background:var(--danger-soft);color:var(--danger)} /* Belum verifikasi merah */
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--text-2);
+  background:var(--card);border-radius:var(--radius);border:1px dashed var(--border)}
+.empty .ico{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;
+  background:var(--primary-soft);display:grid;place-items:center;font-size:32px;}
+.empty h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--text)}
+.empty p{margin:0;font-size:13px;color:var(--muted);max-width:400px;margin:0 auto}
+
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;
+  z-index:100;padding:20px;animation:fadeIn .18s ease;}
+.modal-bg.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border-radius:20px;width:100%;max-width:760px;
+  max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  border:1px solid var(--border);animation:slideUp .22s cubic-bezier(.2,.8,.2,1);}
+.modal-lg{max-width:1050px}
+.modal-xl{max-width:1200px}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--card);z-index:5;border-radius:20px 20px 0 0;}
+.modal-head h2{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+.close-x{background:var(--border-2);color:var(--text-2);border:none;
+  width:34px;height:34px;padding:0;border-radius:9px;font-size:15px;
+  display:grid;place-items:center;cursor:pointer;}
+.close-x:hover{background:var(--border);color:var(--text)}
+.modal-body{padding:22px 24px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+  padding:16px 24px;border-top:1px solid var(--border);
+  position:sticky;bottom:0;background:var(--card);border-radius:0 0 20px 20px;}
+
+/* FORMS */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:11.5px;font-weight:600;color:var(--text-2);
+  margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase;}
+.fg label .req{color:var(--danger);margin-left:2px}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border-radius:10px;
+  border:1px solid var(--border);background:var(--card-2);
+  color:var(--text);font-size:14px;font-family:inherit;transition:all .15s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);
+  background:var(--card);box-shadow:0 0 0 4px rgba(79,70,229,.12);}
+.fg textarea{resize:vertical;min-height:70px}
+.fg .hint{font-size:11.5px;color:var(--muted);margin-top:5px;display:block}
+.fg input[readonly],.fg select[disabled]{background:var(--border-2);color:var(--muted);cursor:not-allowed}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-2 .full{grid-column:1/-1}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+
+/* BUILDER FIELDS */
+.field-item{background:var(--card-2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-bottom:10px;}
+.field-item .f-head{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;gap:8px;}
+.field-item .f-num{background:var(--primary-soft);color:var(--primary);
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:12px;font-weight:800;flex-shrink:0;}
+.field-item .f-actions{display:flex;gap:4px}
+.field-item .f-actions .btn{width:30px;height:30px;padding:0;font-size:13px}
+.field-item .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.field-item .row.one{grid-template-columns:1fr}
+.field-item .row.three{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:600px){.field-item .row,.field-item .row.three{grid-template-columns:1fr}}
+.field-item .row label{font-size:10.5px;font-weight:700;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
+.field-item .row input,.field-item .row select,.field-item .row textarea{
+  width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:13px;font-family:inherit;}
+.field-item .opts-wrap,.field-item .up-wrap,.field-item .peta-wrap{margin-top:6px;display:none}
+.field-item .opts-wrap.show,.field-item .up-wrap.show,.field-item .peta-wrap.show{display:block}
+.field-item .up-wrap.show{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-item .peta-wrap.show{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+.thumb-up{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.thumb-prev{width:80px;height:80px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;
+  font-size:30px;overflow:hidden;cursor:pointer;border:2px dashed var(--border)}
+html[data-theme="dark"] .thumb-prev{background:linear-gradient(135deg,#3730a3,#6b21a8)}
+.thumb-prev img{width:100%;height:100%;object-fit:cover}
+.thumb-prev.filled{border-style:solid}
+.thumb-info{font-size:12px;color:var(--muted)}
+
+/* FILL FORM */
+.fill-form .form-field{margin-bottom:16px;padding:14px;background:var(--card-2);
+  border-radius:10px;border:1px solid var(--border-2);}
+.fill-form .form-field .lbl{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.fill-form .form-field .req{color:var(--danger);margin-left:2px}
+.fill-form .form-field input,.fill-form .form-field select,.fill-form .form-field textarea{
+  width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:14px;font-family:inherit;}
+.fill-form .form-field textarea{resize:vertical;min-height:80px}
+.fill-form .form-field .hint{font-size:11px;color:var(--muted);margin-top:4px;display:block}
+
+.upload-area{border:2px dashed var(--border);border-radius:10px;padding:20px;
+  text-align:center;cursor:pointer;transition:all .15s;background:var(--card);}
+.upload-area:hover{border-color:var(--primary);background:var(--primary-soft)}
+.upload-area .big{font-size:32px;margin-bottom:6px}
+.upload-area .txt{font-size:12px;color:var(--muted)}
+.file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.file-item{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--border-2);
+  font-size:12.5px;}
+.file-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.file-item .del{background:transparent;color:var(--danger);border:none;
+  padding:4px 8px;cursor:pointer;font-size:14px;border-radius:6px;}
+.file-item .del:hover{background:var(--danger-soft)}
+
+/* PETA */
+.peta-toolbar{display:flex;gap:6px;margin-bottom:8px}
+.peta-toggle{padding:6px 12px;border-radius:8px;border:1px solid var(--border);
+  background:var(--card);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;}
+.peta-toggle.active{background:var(--primary);color:#fff;border-color:transparent}
+.peta-map{width:100%;height:280px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.peta-coord{font-family:monospace;font-size:11px;color:var(--muted);margin-top:6px;display:block}
+
+.peta-thumb{width:120px;height:80px;border-radius:8px;overflow:hidden;border:1px solid var(--border);
+  cursor:pointer;position:relative;background:#eee}
+.peta-thumb .leaflet-container{width:120px;height:80px}
+.peta-thumb .coord-label{position:absolute;bottom:0;left:0;right:0;
+  background:rgba(15,23,42,.75);color:#fff;font-size:9px;padding:2px 4px;
+  text-align:center;z-index:500}
+.peta-thumb-empty{width:120px;height:80px;border-radius:8px;border:1px dashed var(--border);
+  display:grid;place-items:center;font-size:10px;color:var(--muted);background:var(--card-2)}
+
+/* TABLE DATA */
+.table-wrap{overflow-x:auto;width:100%;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+thead th{background:var(--card-2);color:var(--text-2);padding:12px 14px;
+  text-align:left;white-space:nowrap;font-weight:600;font-size:11.5px;
+  letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border-2);
+  color:var(--text);vertical-align:middle;}
+tbody tr:hover td{background:var(--card-2)}
+
+/* LOG */
+.log-list{display:flex;flex-direction:column;gap:8px}
+.log-item{display:flex;gap:12px;padding:12px 14px;border-radius:10px;
+  background:var(--card);border:1px solid var(--border-2);font-size:12.5px;}
+.log-item .log-ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:16px;}
+.log-item .log-body{flex:1;min-width:0}
+.log-item .log-body .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.log-item .log-body .uname{font-weight:700;color:var(--text)}
+.log-item .log-body .badge-act{font-size:10px;font-weight:800;padding:2px 8px;
+  border-radius:6px;background:var(--primary-soft);color:var(--primary);text-transform:uppercase;}
+.log-item .log-body .badge-act.ok{background:var(--success-soft);color:var(--success)}
+.log-item .log-body .badge-act.err{background:var(--danger-soft);color:var(--danger)}
+.log-item .log-body .time{margin-left:auto;font-size:11px;color:var(--muted)}
+.log-item .log-body .detail{color:var(--text-2);margin-top:2px}
+.log-item .log-body .form-tag{display:inline-block;padding:1px 7px;border-radius:5px;
+  background:var(--card-2);border:1px solid var(--border-2);font-size:10.5px;color:var(--text-2);margin-left:6px;}
+
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;
+  border-radius:14px;color:#fff;font-size:14px;font-weight:600;
+  opacity:0;transform:translateY(20px) scale(.95);
+  transition:all .3s cubic-bezier(.2,.8,.2,1);
+  z-index:200;max-width:400px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:10px;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+.toast .ico{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);
+  display:grid;place-items:center;font-size:13px;flex-shrink:0;}
+.toast.success{background:linear-gradient(135deg,#059669,#10b981)}
+.toast.error{background:linear-gradient(135deg,#dc2626,#ef4444)}
+.toast.info{background:linear-gradient(135deg,#2563eb,#4f46e5)}
+.toast.warn{background:linear-gradient(135deg,#f59e0b,#f97316)}
+
+.spinner{width:34px;height:34px;border:3px solid var(--border);
+  border-top-color:var(--primary);border-radius:50%;
+  animation:spin 1s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:40px 20px;color:var(--text-2);font-size:13px}
+
+.detail-row{display:grid;grid-template-columns:180px 1fr;gap:8px;
+  padding:10px 0;border-bottom:1px solid var(--border-2);font-size:13px;}
+.detail-row:last-child{border-bottom:none}
+.detail-row .lbl{font-weight:700;color:var(--text-2)}
+.detail-row .val{color:var(--text);word-break:break-word}
+
+@media(max-width:768px){
+  .wrap{padding:14px}
+  h1{font-size:18px}
+  .logo-badge{width:44px;height:44px;font-size:20px}
+  .form-card{flex-wrap:wrap}
+  .form-card .actions{width:100%;justify-content:flex-end}
+  .main-tab{font-size:12px;padding:11px 8px}
+  .detail-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="title-block">
+      <div class="logo-badge">📝</div>
+      <div>
+        <h1>Editor Form</h1>
+        <div class="sub" id="userInfo">Memuat…</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
+      <button class="btn btn-secondary" onclick="reloadPage()" title="Muat ulang">
+        <span>🔄</span> Refresh
+      </button>
+      <button class="btn btn-danger btn-sm" onclick="logout()" title="Keluar">
+        <span>⏻</span> Logout
+      </button>
+    </div>
+  </div>
+
+  <div id="loading" class="loading-box">
+    <div class="spinner"></div>
+    <div>Memuat data form…</div>
+  </div>
+
+  <div id="mainContent" style="display:none">
+    <div class="main-tabs">
+      <button class="main-tab active" data-main-tab="forms" onclick="switchMainTab('forms')">
+        📋 Daftar Form
+      </button>
+      <button class="main-tab" data-main-tab="log" id="tabLogBtn" onclick="switchMainTab('log')" style="display:none">
+        📜 Log Aktivitas
+      </button>
+    </div>
+
+    <div id="tabForms">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="search" placeholder="Cari judul form…" autocomplete="off"/>
+        </div>
+        <span class="badge pub" id="totalForm">0 form</span>
+        <button class="btn btn-primary" id="btnAdd" onclick="openFormBuilder()" style="display:none">
+          <span>➕</span> Buat Form Baru
+        </button>
+      </div>
+      <div id="formGroupedList"></div>
+    </div>
+
+    <div id="tabLog" style="display:none">
+      <div class="toolbar">
+        <span class="badge pub" id="logCount">0 aktivitas</span>
+        <div style="flex:1"></div>
+        <button class="btn btn-secondary btn-sm" onclick="loadLog()">🔄 Refresh Log</button>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: FORM BUILDER -->
+<div class="modal-bg" id="modalBuilder">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h2><span id="builderIcon">➕</span> <span id="builderTitle">Buat Form Baru</span></h2>
+      <button class="close-x" onclick="closeBuilder()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="fg full">
+          <label>Judul Form <span class="req">*</span></label>
+          <input id="bJudul" placeholder="Contoh: Pendataan Barang Milik Daerah 2025"/>
+        </div>
+        <div class="fg full">
+          <label>Deskripsi Form</label>
+          <textarea id="bDeskripsi" placeholder="Penjelasan singkat tentang form ini…"></textarea>
+        </div>
+        <div class="fg full">
+          <label>Thumbnail Form (opsional)</label>
+          <div class="thumb-up">
+            <div class="thumb-prev" id="thumbPrev" onclick="document.getElementById('thumbInput').click()">🖼️</div>
+            <div>
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('thumbInput').click()">📷 Pilih Gambar</button>
+              <div class="thumb-info" id="thumbInfo">Belum ada gambar. Maks 2 MB.</div>
+              <input type="file" id="thumbInput" accept="image/*" style="display:none"/>
+            </div>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Instansi Target <span class="req">*</span></label>
+          <select id="bInstansi"></select>
+        </div>
+        <div class="fg">
+          <label>Butuh Verifikasi?</label>
+          <select id="bButuhVerif" onchange="onButuhVerifChange()">
+            <option value="0">Tidak</option>
+            <option value="1">Ya</option>
+          </select>
+        </div>
+
+        <div class="fg full" id="verifWrap" style="display:none">
+          <div style="padding:10px 14px;background:var(--info-soft);border-radius:8px;font-size:12px;color:var(--info);margin-bottom:12px">
+            ℹ️ Verifikator 1 dipilih manual. Verifikator 2 & 3 akan <b>terkunci otomatis</b> saat user mengisi form (menyesuaikan Lurah/Camat instansi penginput).
+          </div>
+          <label>Verifikator 1 (bebas)</label>
+          <select id="bVerif1"></select>
+          <span class="hint" id="verif2Info"></span>
+        </div>
+
+        <div class="fg full">
+          <label>Pegawai Penanggung Jawab <span class="req">*</span></label>
+          <select id="bPJ"></select>
+          <span class="hint">Otomatis ditampilkan di akhir form sebagai field wajib.</span>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0"/>
+      <h3 style="margin:0 0 12px;font-size:15px;font-weight:700">🧩 Field Isian Form</h3>
+      <div id="fieldsWrap"></div>
+      <button class="btn btn-secondary btn-block" onclick="addField()" style="margin-top:8px">➕ Tambah Field</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeBuilder()">Batal</button>
+      <button class="btn btn-secondary" id="btnSaveDraft" onclick="saveForm('draft')">💾 Simpan Draft</button>
+      <button class="btn btn-primary" id="btnSavePublish" onclick="saveForm('publish')">📢 Publish Form</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ISI FORM -->
+<div class="modal-bg" id="modalFill">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h2>📝 <span id="fillTitle">Isi Form</span></h2>
+      <button class="close-x" onclick="closeFill()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fill-form" id="fillFormBody"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeFill()">Batal</button>
+      <button class="btn btn-primary" id="btnSubmitFill" onclick="submitFill()">📤 Kirim Form</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LIHAT DATA -->
+<div class="modal-bg" id="modalData">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <h2>📊 <span id="dataTitle">Data Inputan</span></h2>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="printReport()">🖨️ Cetak PDF</button>
+        <button class="close-x" onclick="closeData()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="table-wrap">
+        <table>
+          <thead id="dataThead"></thead>
+          <tbody id="dataTbody"></tbody>
+        </table>
+      </div>
+      <div id="dataEmpty" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+        Belum ada inputan untuk form ini.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETAIL SUBMISSION / VERIFIKASI -->
+<div class="modal-bg" id="modalDetailSub">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h2>🔍 Detail Inputan</h2>
+      <button class="close-x" onclick="closeDetailSub()">✕</button>
+    </div>
+    <div class="modal-body" id="detailSubBody"></div>
+    <div class="modal-foot" id="detailSubFoot"></div>
+  </div>
+</div>
+
+<!-- MODAL: PETA FULL PREVIEW -->
+<div class="modal-bg" id="modalPeta">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <h2>🗺️ Peta Lokasi</h2>
+      <button class="close-x" onclick="closePeta()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="peta-toolbar" id="petaFullToggle">
+        <button class="peta-toggle active" onclick="switchPetaFullLayer('street', this)">🗺️ Street</button>
+        <button class="peta-toggle" onclick="switchPetaFullLayer('satellite', this)">🛰️ Satelit</button>
+      </div>
+      <div class="peta-map" id="petaFullMap" style="height:440px"></div>
+      <div id="petaFullInfo" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: HAPUS FORM -->
+<div class="modal-bg" id="modalDelete">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🗑️ Hapus Form</h2>
+      <button class="close-x" onclick="closeDelete()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:14px;background:var(--danger-soft);border-radius:10px;
+        border-left:4px solid var(--danger);margin-bottom:16px;color:var(--danger);font-size:13px;font-weight:600">
+        ⚠️ Menghapus form akan menghapus semua data, sheet, dan folder terkait. Tidak bisa dibatalkan.
+      </div>
+      <div class="fg">
+        <label>Konfirmasi Password Admin <span class="req">*</span></label>
+        <input id="delPwd" type="password" placeholder="Masukkan password login Anda"/>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeDelete()">Batal</button>
+      <button class="btn btn-danger" id="btnDelConfirm" onclick="confirmDelete()">🗑️ Hapus Form</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================ */
+const API_URL_FORM   = 'https://script.google.com/macros/s/AKfycbw7RFbs5Oet8Wbza9l0KOj3Phtk6CfZy9JXrC2austtCY64hTveGNViRMBB-Yu6sae1/exec';
+const API_URL_PUSAT  = 'https://script.google.com/macros/s/AKfycbz6EI_x4njwYfZw-jvwLM2DHOsrUbCyjuUdr54-WW1E8r3yN3fX68HrmidDf5SIVuAQ5A/exec';
+/* ============================================================ */
+
+const Session = (function(){
+  const KEY = 'app_session_v1';
+  function _read(){
+    try {
+      const raw = localStorage.getItem(KEY); if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.data || !obj.data.username){ localStorage.removeItem(KEY); return null; }
+      if (obj.mode === 'short' && obj.expiresAt && Date.now() > obj.expiresAt){ localStorage.removeItem(KEY); return null; }
+      return obj;
+    } catch(_){ localStorage.removeItem(KEY); return null; }
+  }
+  return { get(f){ const s=_read(); return s ? (s.data[f]||null) : null; }, clear(){ localStorage.removeItem(KEY); } };
+})();
+
+const U = {
+  username: Session.get('username') || '',
+  nama: Session.get('nama_user') || '',
+  role: Session.get('role') || 'User'
+};
+let IS_ADMIN = (String(U.role).toLowerCase() === 'admin');
+
+let ALL_FORMS = [];
+let ALL_PEGAWAI = [];
+let ALL_INSTANSI = [];
+let MASTER_KASUS = [];
+let MAIN_TAB = 'forms';
+let CURRENT_FORM = null;
+let BUILDER_MODE = 'add';
+let BUILDER_ID = null;
+let BUILDER_FIELDS = [];
+let BUILDER_THUMB_FILE = null;
+let BUILDER_THUMB_URL = '';
+let FILL_FORM = null;
+let FILL_FILES = {};
+let FILL_PETA = {};
+let DELETE_ID = null;
+let DETAIL_SUB_ID = null;
+let MINI_MAPS = [];
+
+const PEKANBARU_CENTER = [0.5071, 101.4478];
+const TILE_STREET = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const ATTR_STREET = '© OpenStreetMap';
+const ATTR_SAT = '© Esri, Maxar';
+
+// Hirarki Jabatan untuk pengurutan grup
+const JABATAN_ORDER = [
+  'camat', 'sekretaris camat', 'sekretariat kecamatan', 'sub bagian umum', 'sub bagian keuangan',
+  'seksi pemerintahan', 'seksi trantib', 'seksi ppm', 'seksi kesos', 'seksi pelayanan terpadu',
+  'lurah', 'sekretaris lurah', 'kasi pemerintahan', 'kasi trantib', 'kasi ppm', 'kasi kesos',
+  'pelaksana', 'staf', 'pppk penuh waktu', 'pppk paruh waktu', 'pegawai nib'
+];
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return (v==null?'':v.toString()).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function driveImg(url, size){
+  if (!url) return '';
+  const s = size || 800;
+  if (/drive\.google\.com\/thumbnail/.test(url)) return url;
+  let m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^/]+)/);
+  if (m && m[1]) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w' + s;
+  return url;
+}
+function toast(msg, type){
+  const el = $('toast');
+  const icons = { success:'✓', error:'✕', info:'ℹ', warn:'⚠' };
+  el.innerHTML = '<span class="ico">'+(icons[type]||'ℹ')+'</span><span>'+esc(msg)+'</span>';
+  el.className = 'toast '+(type||'info')+' show';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=> el.className='toast '+(type||'info'), 3500);
+}
+function fileToDataUrl(file){
+  return new Promise((res, rej)=>{
+    const r = new FileReader();
+    r.onerror = () => rej(new Error('Gagal baca file'));
+    r.onload = () => res(r.result);
+    r.readAsDataURL(file);
+  });
+}
+function fmtTime(s){
+  if (!s) return '—';
+  try {
+    const d = new Date(String(s).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return s;
+    return d.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta' }) + ' WIB';
+  } catch(_){ return s; }
+}
+function getJabatanWeight(jab){
+  const j = String(jab||'').toLowerCase();
+  for (let i=0; i<JABATAN_ORDER.length; i++) {
+    if (j.includes(JABATAN_ORDER[i])) return i;
+  }
+  return 99;
+}
+
+async function apiForm(payload){
+  const res = await fetch(API_URL_FORM, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const text = await res.text();
+  let json; try { json = JSON.parse(text); } catch(_) { throw new Error('Respon backend form bukan JSON: ' + text.slice(0,120)); }
+  if (json.ok === false) throw new Error(json.error || 'Gagal');
+  return json;
+}
+async function apiPusat(payload){
+  const res = await fetch(API_URL_PUSAT, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  const text = await res.text();
+  let json; try { json = JSON.parse(text); } catch(_) { throw new Error('Respon backend pusat bukan JSON'); }
+  if (json.ok === false) throw new Error(json.error || 'Gagal');
+  return json;
+}
+
+function initTheme(){
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  $('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  $('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+function logout(){ if (!confirm('Keluar?')) return; Session.clear(); try{sessionStorage.clear();}catch(_){} location.replace('loginApp.html'); }
+function reloadPage(){ location.reload(); }
+
+async function initApp(){
+  initTheme();
+  if (!U.username){ location.replace('loginApp.html'); return; }
+  try {
+    const res = await apiPusat({ action:'getUsers' });
+    ALL_PEGAWAI = (res.data || []).filter(p => String(p.STATUS_AKUN||'AKTIF').toUpperCase() === 'AKTIF');
+    
+    // Buat list instansi unik
+    const setI = {};
+    ALL_PEGAWAI.forEach(p => { if (p.INSTANSI) setI[p.INSTANSI] = true; });
+    ALL_INSTANSI = Object.keys(setI).sort();
+
+    try {
+      const rk = await apiForm({ action:'getMasterKasus' });
+      MASTER_KASUS = rk.data || [];
+    } catch(_){}
+
+    $('userInfo').innerHTML = '<strong>' + esc(U.nama || U.username) + '</strong>'
+      + ' &middot; <span style="color:var(--primary);font-weight:700">' + esc(IS_ADMIN ? 'Admin' : 'User') + '</span>';
+    $('loading').style.display = 'none';
+    $('mainContent').style.display = 'block';
+
+    if (IS_ADMIN){ $('btnAdd').style.display='inline-flex'; $('tabLogBtn').style.display='flex'; }
+    await loadForms();
+  } catch (err){
+    $('loading').style.display = 'none';
+    $('loading').innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px">Gagal memuat: ' + esc(err.message) + '</div>';
+  }
+}
+
+function switchMainTab(tab){
+  MAIN_TAB = tab;
+  document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.dataset.mainTab === tab));
+  $('tabForms').style.display = tab === 'forms' ? 'block' : 'none';
+  $('tabLog').style.display = tab === 'log' ? 'block' : 'none';
+  if (tab === 'log') loadLog();
+}
+
+async function loadForms(){
+  try {
+    const res = await apiForm({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN });
+    ALL_FORMS = res.data || [];
+    $('totalForm').textContent = ALL_FORMS.length + ' form';
+    renderGroupedForms();
+  } catch (err){
+    $('formGroupedList').innerHTML = '<div class="empty"><div class="ico">⚠️</div><h3>Gagal</h3><p>'+esc(err.message)+'</p></div>';
+  }
+}
+
+function renderGroupedForms(){
+  const q = ($('search').value || '').toLowerCase().trim();
+  const data = ALL_FORMS.filter(f => !q || String(f.JUDUL||'').toLowerCase().includes(q));
+  
+  if (!data.length){
+    $('formGroupedList').innerHTML = '<div class="empty"><div class="ico">📝</div><h3>Belum ada form</h3>'
+      + '<p>' + (IS_ADMIN ? 'Klik "Buat Form Baru" untuk mulai.' : 'Belum ada form tersedia.') + '</p></div>';
+    return;
+  }
+
+  // Kelompokkan berdasarkan PJ Jabatan + Instansi
+  const groups = {};
+  data.forEach(f => {
+    const jab = f.PJ_INFO && f.PJ_INFO.jabatan ? f.PJ_INFO.jabatan : 'Tanpa Jabatan';
+    const inst = f.PJ_INFO && f.PJ_INFO.instansi ? f.PJ_INFO.instansi : '';
+    const key = jab + '|' + inst;
+    if (!groups[key]) groups[key] = { jabatan: jab, instansi: inst, weight: getJabatanWeight(jab), forms: [] };
+    groups[key].forms.push(f);
+  });
+
+  // Sort groups based on hierarchy
+  const sortedGroups = Object.values(groups).sort((a, b) => {
+    if (a.weight !== b.weight) return a.weight - b.weight;
+    return a.instansi.localeCompare(b.instansi);
+  });
+
+  let html = '';
+  sortedGroups.forEach((g, idx) => {
+    const gTitle = g.instansi ? `Jabatan [${esc(g.jabatan)}, ${esc(g.instansi)}]` : `Jabatan [${esc(g.jabatan)}]`;
+    html += '<div class="group-wrap" id="group_'+idx+'">';
+    html += '<div class="group-head" onclick="toggleGroup(\'group_'+idx+'\')">';
+    html += '<div class="g-title"><span class="g-arrow">▼</span> '+gTitle+'</div>';
+    html += '<div class="g-meta">'+g.forms.length+' form</div>';
+    html += '</div>';
+    html += '<div class="group-body">';
+    
+    g.forms.forEach(f => {
+      const thumb = f.THUMBNAIL_URL ? '<img src="'+esc(driveImg(f.THUMBNAIL_URL,200))+'" alt=""/>' : '📝';
+      const statusBadge = String(f.STATUS).toUpperCase() === 'PUBLISHED'
+        ? '<span class="badge pub">● Published</span>' : '<span class="badge draft">● Draft</span>';
+      const verifBadge = f.BUTUH_VERIFIKASI ? '<span class="badge verif">✓ Butuh Verifikasi</span>' : '';
+      
+      // Status Verifikasi (dinamis)
+      let vStat = '';
+      const sum = f.SUBMISSION_SUMMARY;
+      if (sum && sum.total > 0) {
+        if (sum.belum > 0) vStat = '<span class="badge st-none">✗ Belum Verifikasi</span>';
+        else if (sum.menunggu_v1 > 0) vStat = '<span class="badge st-wait">⏳ Menunggu V1</span>';
+        else if (sum.menunggu_v2 > 0) vStat = '<span class="badge st-wait">⏳ Menunggu V2</span>';
+        else if (sum.menunggu_v3 > 0) vStat = '<span class="badge st-wait">⏳ Menunggu V3</span>';
+        else if (sum.revisi > 0) vStat = '<span class="badge st-rev">✗ Revisi</span>';
+        else if (sum.terverifikasi > 0) vStat = '<span class="badge st-ok">✓ Terverifikasi</span>';
+      }
+
+      const pjInfo = f.PJ_INFO ? `<b>PJ:</b> ${esc(f.PJ_INFO.nama)} (${esc(f.PJ_INFO.jabatan||'-')})` : '';
+
+      const actions = IS_ADMIN
+        ? '<button class="btn btn-secondary btn-sm btn-icon" title="Edit" onclick="event.stopPropagation();editForm(\''+esc(f.ID)+'\')">✏️</button>'
+          + (String(f.STATUS).toUpperCase()==='DRAFT' ? '<button class="btn btn-success btn-sm btn-icon" title="Publish" onclick="event.stopPropagation();publishForm(\''+esc(f.ID)+'\')">📢</button>' : '')
+          + '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>'
+          + '<button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="event.stopPropagation();openDelete(\''+esc(f.ID)+'\')">🗑️</button>'
+        : '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openFill(\''+esc(f.ID)+'\')">📝 Isi</button>'
+          + '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>';
+
+      html += '<div class="form-card" onclick="'+(String(f.STATUS).toUpperCase()==='PUBLISHED' && !IS_ADMIN ? 'openFill(\''+esc(f.ID)+'\')' : 'openDataForm(\''+esc(f.ID)+'\')')+'">'
+        + '<div class="thumb">'+thumb+'</div>'
+        + '<div class="info"><h3>'+esc(f.JUDUL)+'</h3>'
+          + '<div class="meta"><span>🏢 '+esc(f.INSTANSI_TARGET||'—')+'</span><span>📄 '+(f.FIELDS?f.FIELDS.length:0)+' field</span></div>'
+          + '<div class="meta" style="color:var(--text-2)">'+pjInfo+'</div>'
+          + '<div class="badges" style="margin-top:10px">'+statusBadge+verifBadge+vStat+'</div></div>'
+        + '<div class="actions">'+actions+'</div></div>';
+    });
+    html += '</div></div>';
+  });
+  $('formGroupedList').innerHTML = html;
+}
+
+function toggleGroup(id) {
+  const el = $(id);
+  if (el) el.classList.toggle('collapsed');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initApp();
+  $('search').addEventListener('input', renderGroupedForms);
+  $('thumbInput').addEventListener('change', async (e)=>{
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    if (!/^image\//.test(file.type)){ toast('Harus gambar','error'); return; }
+    if (file.size > 2*1024*1024){ toast('Maks 2 MB','error'); return; }
+    BUILDER_THUMB_FILE = file;
+    const r = new FileReader();
+    r.onload = () => { $('thumbPrev').innerHTML = '<img src="'+r.result+'"/>'; $('thumbPrev').classList.add('filled'); $('thumbInfo').textContent = '✓ '+file.name; };
+    r.readAsDataURL(file);
+  });
+});
+
+/* ===== BUILDER ===== */
+function openFormBuilder(){
+  BUILDER_MODE = 'add'; BUILDER_ID = null; BUILDER_FIELDS = [];
+  BUILDER_THUMB_FILE = null; BUILDER_THUMB_URL = '';
+  $('builderIcon').textContent = '➕';
+  $('builderTitle').textContent = 'Buat Form Baru';
+  $('bJudul').value=''; $('bDeskripsi').value=''; $('bButuhVerif').value='0';
+  $('thumbPrev').innerHTML='🖼️'; $('thumbPrev').classList.remove('filled');
+  $('thumbInfo').textContent='Belum ada gambar. Maks 2 MB.'; $('thumbInput').value='';
+
+  // Opsi Instansi (termasuk Semua)
+  let instOpts = '<option value="">— Pilih Instansi —</option>'
+    + '<option value="Semua Instansi" style="font-weight:bold;color:var(--primary)">★ Semua Instansi</option>'
+    + '<option value="Semua Kelurahan" style="font-weight:bold;color:var(--primary)">★ Semua Kelurahan</option>';
+  ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'">'+esc(i)+'</option>');
+  $('bInstansi').innerHTML = instOpts;
+
+  const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA_LENGKAP)+'">'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+  $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
+  $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>' + buildPegawaiOpts();
+
+  $('bInstansi').onchange = onInstansiChange;
+  $('verifWrap').style.display = 'none';
+  renderBuilderFields();
+  $('modalBuilder').classList.add('show');
+}
+
+function onInstansiChange(){
+  const inst = $('bInstansi').value;
+  if (!inst){ $('verifWrap').style.display='none'; return; }
+  if ($('bButuhVerif').value !== '1'){ $('verifWrap').style.display='none'; return; }
+  $('verifWrap').style.display = 'block';
+  const isKec = /kecamatan/i.test(inst);
+  const isSemua = inst.includes('Semua');
+  
+  if (isSemua) {
+    $('verif2Info').innerHTML = 'Verifikator 2 & 3 akan <b>dikunci otomatis</b> mengikuti instansi user pengisi (Lurah / Camat).';
+  } else if (isKec){
+    $('verif2Info').innerHTML = 'Verifikator 2: Camat (terkunci otomatis).';
+  } else {
+    $('verif2Info').innerHTML = 'Verifikator 2: Lurah instansi (terkunci), Verifikator 3: Camat (terkunci).';
+  }
+}
+function onButuhVerifChange(){
+  if ($('bButuhVerif').value === '1') $('verifWrap').style.display = 'block';
+  else $('verifWrap').style.display = 'none';
+  onInstansiChange();
+}
+
+function addField(){
+  BUILDER_FIELDS.push({ LABEL:'', TIPE:'teks', WAJIB:false, OPSI:'', UPLOAD_TIPE:'foto', UPLOAD_MAX_FILE:10, PETA_CFG:{ alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false } });
+  renderBuilderFields();
+}
+function removeField(i){ BUILDER_FIELDS.splice(i,1); renderBuilderFields(); }
+function moveField(i, dir){
+  const j = dir === 'up' ? i-1 : i+1;
+  if (j<0 || j>=BUILDER_FIELDS.length) return;
+  const t = BUILDER_FIELDS[i]; BUILDER_FIELDS[i]=BUILDER_FIELDS[j]; BUILDER_FIELDS[j]=t;
+  renderBuilderFields();
+}
+function updateField(i, k, v){ BUILDER_FIELDS[i][k] = v; if (k==='TIPE') renderBuilderFields(); }
+function updatePetaCfg(i, k, v){ if (!BUILDER_FIELDS[i].PETA_CFG) BUILDER_FIELDS[i].PETA_CFG={}; BUILDER_FIELDS[i].PETA_CFG[k] = v; }
+
+function renderBuilderFields(){
+  const wrap = $('fieldsWrap');
+  if (!BUILDER_FIELDS.length){
+    wrap.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Belum ada field. Klik "Tambah Field".</div>';
+    return;
+  }
+  wrap.innerHTML = BUILDER_FIELDS.map((f, i) => {
+    const optsShow = f.TIPE === 'pilihan' ? 'show' : '';
+    const upShow = f.TIPE === 'upload' ? 'show' : '';
+    const petaShow = f.TIPE === 'peta' ? 'show' : '';
+    const cfg = f.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false };
+    return '<div class="field-item">'
+      + '<div class="f-head"><div style="display:flex;align-items:center;gap:8px"><span class="f-num">'+(i+1)+'</span><strong style="font-size:13px">Field '+(i+1)+'</strong></div>'
+        + '<div class="f-actions">'
+          + '<button class="btn btn-secondary btn-sm" onclick="moveField('+i+',\'up\')" '+(i===0?'disabled':'')+'>▲</button>'
+          + '<button class="btn btn-secondary btn-sm" onclick="moveField('+i+',\'down\')" '+(i===BUILDER_FIELDS.length-1?'disabled':'')+'>▼</button>'
+          + '<button class="btn btn-danger btn-sm" onclick="removeField('+i+')">🗑️</button>'
+        + '</div></div>'
+      + '<div class="row"><div><label>Label Field</label><input value="'+esc(f.LABEL)+'" oninput="updateField('+i+',\'LABEL\',this.value)"/></div>'
+        + '<div><label>Tipe</label><select onchange="updateField('+i+',\'TIPE\',this.value)">'
+          + ['teks','teks_panjang','angka','tanggal','pilihan','upload','peta'].map(t =>
+              '<option value="'+t+'" '+(f.TIPE===t?'selected':'')+'>'+({teks:'Teks',teks_panjang:'Teks Panjang',angka:'Angka',tanggal:'Tanggal',pilihan:'Pilihan',upload:'Upload File',peta:'Peta'}[t])+'</option>').join('')
+        + '</select></div></div>'
+      + '<div class="row"><div><label>Wajib?</label><select onchange="updateField('+i+',\'WAJIB\',this.value===\'1\')">'
+          + '<option value="0" '+(f.WAJIB?'':'selected')+'>Tidak</option>'
+          + '<option value="1" '+(f.WAJIB?'selected':'')+'>Ya</option></select></div><div></div></div>'
+      + '<div class="opts-wrap '+optsShow+'"><div class="row one"><label>Pilihan (pisah koma)</label>'
+          + '<input value="'+esc(f.OPSI||'')+'" oninput="updateField('+i+',\'OPSI\',this.value)" placeholder="Opsi 1, Opsi 2"/></div></div>'
+      + '<div class="up-wrap '+upShow+'"><div><label>Jenis File</label><select onchange="updateField('+i+',\'UPLOAD_TIPE\',this.value)">'
+          + ['foto','file','video','pdf','semua'].map(t=>'<option value="'+t+'" '+(f.UPLOAD_TIPE===t?'selected':'')+'>'+({foto:'Foto',file:'File',video:'Video',pdf:'PDF',semua:'Semua'}[t])+'</option>').join('')
+          + '</select></div>'
+        + '<div><label>Maks File</label><input type="number" min="1" max="10" value="'+(f.UPLOAD_MAX_FILE||10)+'" oninput="updateField('+i+',\'UPLOAD_MAX_FILE\',parseInt(this.value)||10)"/></div></div>'
+      + '<div class="peta-wrap '+petaShow+'">'
+        + '<div><label>Alamat Wajib?</label><select onchange="updatePetaCfg('+i+',\'alamat_wajib\',this.value===\'1\')">'
+          + '<option value="1" '+(cfg.alamat_wajib?'selected':'')+'>Ya</option><option value="0" '+(cfg.alamat_wajib?'':'selected')+'>Tidak</option></select></div>'
+        + '<div><label>Kejadian Wajib?</label><select onchange="updatePetaCfg('+i+',\'kejadian_wajib\',this.value===\'1\')">'
+          + '<option value="0" '+(cfg.kejadian_wajib?'':'selected')+'>Tidak</option><option value="1" '+(cfg.kejadian_wajib?'selected':'')+'>Ya</option></select></div>'
+        + '<div><label>Kasus Wajib?</label><select onchange="updatePetaCfg('+i+',\'kasus_wajib\',this.value===\'1\')">'
+          + '<option value="0" '+(cfg.kasus_wajib?'':'selected')+'>Tidak</option><option value="1" '+(cfg.kasus_wajib?'selected':'')+'>Ya</option></select></div>'
+      + '</div></div>';
+  }).join('');
+}
+function closeBuilder(){ $('modalBuilder').classList.remove('show'); }
+
+async function saveForm(mode){
+  const judul = $('bJudul').value.trim();
+  if (!judul){ toast('Judul wajib','error'); return; }
+  if (!BUILDER_FIELDS.length){ toast('Minimal 1 field','error'); return; }
+  for (let i=0;i<BUILDER_FIELDS.length;i++){
+    if (!BUILDER_FIELDS[i].LABEL.trim()){ toast('Field '+(i+1)+' belum diberi label','error'); return; }
+  }
+  const instansi = $('bInstansi').value;
+  if (!instansi){ toast('Instansi target wajib','error'); return; }
+  const pj = $('bPJ').value;
+  if (!pj){ toast('Pegawai PJ wajib','error'); return; }
+  const butuhVerif = $('bButuhVerif').value === '1';
+  const v1 = butuhVerif ? $('bVerif1').value : '';
+  if (butuhVerif && !v1){ toast('Verifikator 1 wajib','error'); return; }
+
+  const btn = mode==='publish' ? $('btnSavePublish') : $('btnSaveDraft');
+  btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='⏳ Menyimpan…';
+  try {
+    let thumbUrl = BUILDER_THUMB_URL;
+    if (BUILDER_THUMB_FILE){
+      const dataUrl = await fileToDataUrl(BUILDER_THUMB_FILE);
+      const up = await apiForm({ action:'formUploadThumb', username:U.username, dataUrl });
+      if (up.ok) thumbUrl = up.url;
+    }
+    const payload = {
+      JUDUL: judul, DESKRIPSI: $('bDeskripsi').value.trim(),
+      THUMBNAIL_URL: thumbUrl, INSTANSI_TARGET: instansi,
+      BUTUH_VERIFIKASI: butuhVerif, PEGAWAI_PENANGGUNG_JAWAB: pj,
+      VERIFIKATOR_1: v1, VERIFIKATOR_2: '', VERIFIKATOR_3: '',
+      FIELDS: BUILDER_FIELDS
+    };
+    let res;
+    if (BUILDER_MODE === 'edit') res = await apiForm({ action:'formUpdate', username:U.username, id: BUILDER_ID, payload });
+    else res = await apiForm({ action:'formCreate', username:U.username, payload });
+    const newId = res.id || BUILDER_ID;
+    if (mode==='publish'){ await apiForm({ action:'formPublish', username:U.username, id: newId }); toast('Form dipublish','success'); }
+    else toast('Form tersimpan sebagai draft','success');
+    closeBuilder();
+    await loadForms();
+  } catch (err){ toast('Gagal: '+err.message,'error'); }
+  finally { btn.disabled=false; btn.innerHTML=old; }
+}
+
+async function editForm(id){
+  try {
+    const res = await apiForm({ action:'formGet', username: U.username, id });
+    const f = res.data;
+    BUILDER_MODE='edit'; BUILDER_ID=id;
+    BUILDER_FIELDS = (f.FIELDS||[]).map(x=>({
+      LABEL:x.LABEL, TIPE:x.TIPE, WAJIB:!!x.WAJIB, OPSI:x.OPSI||'',
+      UPLOAD_TIPE:x.UPLOAD_TIPE||'foto', UPLOAD_MAX_FILE:x.UPLOAD_MAX_FILE||10,
+      PETA_CFG: x.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false }
+    }));
+    BUILDER_THUMB_URL = f.THUMBNAIL_URL || ''; BUILDER_THUMB_FILE = null;
+    $('builderIcon').textContent = '✏️';
+    $('builderTitle').textContent = 'Edit Form';
+    $('bJudul').value = f.JUDUL||''; $('bDeskripsi').value = f.DESKRIPSI||'';
+    $('bButuhVerif').value = f.BUTUH_VERIFIKASI ? '1' : '0';
+    $('thumbPrev').innerHTML = BUILDER_THUMB_URL ? '<img src="'+esc(driveImg(BUILDER_THUMB_URL,200))+'"/>' : '🖼️';
+    $('thumbPrev').classList.toggle('filled', !!BUILDER_THUMB_URL);
+    $('thumbInfo').textContent = BUILDER_THUMB_URL ? '✓ Thumbnail saat ini' : 'Belum ada gambar';
+    
+    let instOpts = '<option value="">— Pilih Instansi —</option>'
+      + '<option value="Semua Instansi" '+(f.INSTANSI_TARGET==='Semua Instansi'?'selected':'')+'>★ Semua Instansi</option>'
+      + '<option value="Semua Kelurahan" '+(f.INSTANSI_TARGET==='Semua Kelurahan'?'selected':'')+'>★ Semua Kelurahan</option>';
+    ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'" '+(i===f.INSTANSI_TARGET?'selected':'')+'>'+esc(i)+'</option>');
+    $('bInstansi').innerHTML = instOpts;
+    
+    const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.PEGAWAI_PENANGGUNG_JAWAB?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+    $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
+    
+    $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>'
+      + ALL_PEGAWAI.map(p=>'<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.VERIFIKATOR_1?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+    
+    onInstansiChange();
+    renderBuilderFields();
+    $('modalBuilder').classList.add('show');
+  } catch (err){ toast('Gagal load form: '+err.message,'error'); }
+}
+
+async function publishForm(id){
+  if (!confirm('Publish form ini?')) return;
+  try { await apiForm({ action:'formPublish', username:U.username, id }); toast('Form dipublish','success'); await loadForms(); }
+  catch (err){ toast('Gagal: '+err.message,'error'); }
+}
+
+function openDelete(id){ DELETE_ID=id; $('delPwd').value=''; $('modalDelete').classList.add('show'); setTimeout(()=>$('delPwd').focus(),100); }
+function closeDelete(){ $('modalDelete').classList.remove('show'); DELETE_ID=null; }
+async function confirmDelete(){
+  const pwd = $('delPwd').value.trim();
+  if (!pwd){ toast('Password wajib','error'); return; }
+  const btn = $('btnDelConfirm'); btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='⏳ Menghapus…';
+  try { await apiForm({ action:'formDelete', username:U.username, password: pwd, id: DELETE_ID }); toast('Form dihapus','success'); closeDelete(); await loadForms(); }
+  catch (err){ toast('Gagal: '+err.message,'error'); }
+  finally { btn.disabled=false; btn.innerHTML=old; }
+}
+
+/* ===== ISI FORM ===== */
+async function openFill(id){
+  try {
+    const res = await apiForm({ action:'formGet', username:U.username, id });
+    FILL_FORM = res.data; FILL_FILES = {}; FILL_PETA = {};
+    $('fillTitle').textContent = FILL_FORM.JUDUL;
+    renderFillForm();
+    $('modalFill').classList.add('show');
+  } catch (err){ toast('Gagal load form: '+err.message,'error'); }
+}
+function closeFill(){ $('modalFill').classList.remove('show'); FILL_FORM=null; }
+
+function renderFillForm(){
+  const f = FILL_FORM;
+  let html = '';
+  if (f.DESKRIPSI) html += '<div style="padding:12px 14px;background:var(--info-soft);border-radius:10px;margin-bottom:14px;font-size:13px;color:var(--text-2)">'+esc(f.DESKRIPSI)+'</div>';
+
+  f.FIELDS.forEach((field, i) => {
+    const req = field.WAJIB ? '<span class="req">*</span>' : '';
+    html += '<div class="form-field" data-fidx="'+i+'">'
+      + '<div class="lbl">'+esc(field.LABEL)+' '+req+'</div>';
+    if (field.TIPE === 'teks') html += '<input data-ans="'+esc(field.LABEL)+'" placeholder="Masukkan '+esc(field.LABEL)+'"/>';
+    else if (field.TIPE === 'teks_panjang') html += '<textarea data-ans="'+esc(field.LABEL)+'" placeholder="Masukkan '+esc(field.LABEL)+'"></textarea>';
+    else if (field.TIPE === 'angka') html += '<input type="text" inputmode="numeric" data-ans="'+esc(field.LABEL)+'" placeholder="Masukkan angka"/>';
+    else if (field.TIPE === 'tanggal') html += '<input type="date" data-ans="'+esc(field.LABEL)+'"/>';
+    else if (field.TIPE === 'pilihan'){
+      const opts = String(field.OPSI||'').split(',').map(s=>s.trim()).filter(Boolean);
+      html += '<select data-ans="'+esc(field.LABEL)+'"><option value="">— Pilih —</option>'
+        + opts.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('') + '</select>';
+    } else if (field.TIPE === 'upload'){
+      html += '<div class="upload-area" onclick="pickFillFile('+i+')">'
+        + '<div class="big">📎</div><div class="txt">Klik untuk upload (maks '+field.UPLOAD_MAX_FILE+' file, 10 MB/file)</div></div>'
+        + '<div class="file-list" id="fileList_'+i+'"></div>';
+      FILL_FILES[i] = [];
+    } else if (field.TIPE === 'peta'){
+      html += renderPetaInput(i, field);
+      FILL_PETA[i] = { lat:null, lng:null, alamat:'', kejadian:'', kasus:'' };
+    }
+    html += '</div>';
+  });
+
+  html += '<hr style="border:none;border-top:1px dashed var(--border);margin:16px 0"/>';
+  html += '<div class="form-field"><div class="lbl">Pegawai Penanggung Jawab <span class="req">*</span></div>'
+    + '<input data-ans="__PJ__" value="'+esc(f.PEGAWAI_PENANGGUNG_JAWAB)+'" readonly/></div>';
+  if (f.BUTUH_VERIFIKASI){
+    html += '<div class="form-field"><div class="lbl">Verifikator 1</div><input value="'+esc(f.VERIFIKATOR_1||'')+'" readonly/></div>';
+    html += '<div class="form-field"><div class="lbl">Verifikator 2 & 3</div><input value="(Dikunci otomatis oleh sistem sesuai instansi Anda)" readonly style="font-size:12px;color:var(--muted)"/></div>';
+  }
+  $('fillFormBody').innerHTML = html;
+
+  // init peta setelah render
+  setTimeout(() => {
+    f.FIELDS.forEach((field, i) => {
+      if (field.TIPE === 'peta') initFillPeta(i);
+    });
+  }, 100);
+}
+
+function renderPetaInput(i, field){
+  const cfg = field.PETA_CFG || {};
+  return '<div class="peta-toolbar">'
+    + '<button type="button" class="peta-toggle active" id="pt_street_'+i+'" onclick="switchFillPeta('+i+',\'street\')">🗺️ Street</button>'
+    + '<button type="button" class="peta-toggle" id="pt_sat_'+i+'" onclick="switchFillPeta('+i+',\'satellite\')">🛰️ Satelit</button>'
+    + '</div>'
+    + '<div class="peta-map" id="peta_'+i+'"></div>'
+    + '<span class="peta-coord" id="coord_'+i+'">Klik peta untuk memilih titik</span>'
+    + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Alamat / Nama Lokasi '+(cfg.alamat_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
+    + '<input id="alamat_'+i+'" placeholder="Contoh: Jl. Melati No. 5"/></div>'
+    + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Kejadian '+(cfg.kejadian_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
+    + '<input id="kejadian_'+i+'" placeholder="Tanggal / deskripsi kejadian"/></div>'
+    + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Kasus '+(cfg.kasus_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
+    + '<select id="kasus_'+i+'"><option value="">— Pilih Kasus —</option>'
+    + MASTER_KASUS.map(k=>'<option value="'+esc(k.NAMA_KASUS)+'">'+esc(k.NAMA_KASUS)+' ('+esc(k.KATEGORI)+')</option>').join('')
+    + '</select></div>';
+}
+
+function initFillPeta(i){
+  const el = $('peta_'+i); if (!el || el._leaflet_id) return;
+  const map = L.map(el).setView(PEKANBARU_CENTER, 12);
+  L.tileLayer(TILE_SAT, { maxZoom: 19, attribution: ATTR_SAT }).addTo(map);
+  let marker = null;
+  map.on('click', (e)=>{
+    const lat = e.latlng.lat.toFixed(6);
+    const lng = e.latlng.lng.toFixed(6);
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lng]).addTo(map);
+    FILL_PETA[i].lat = lat; FILL_PETA[i].lng = lng;
+    const c = $('coord_'+i); if (c) c.textContent = lat + ', ' + lng;
+  });
+  el._petaMap = map; el._petaMarker = marker;
+  setTimeout(()=>map.invalidateSize(), 100);
+  // default mode satelit, update tombol
+  const btnSt = $('pt_street_'+i), btnSat = $('pt_sat_'+i);
+  if (btnSt) btnSt.classList.remove('active');
+  if (btnSat) btnSat.classList.add('active');
+}
+function switchFillPeta(i, mode){
+  const el = $('peta_'+i); if (!el || !el._petaMap) return;
+  el._petaMap.eachLayer(l => { if (l instanceof L.TileLayer) el._petaMap.removeLayer(l); });
+  const url = mode === 'satellite' ? TILE_SAT : TILE_STREET;
+  const attr = mode === 'satellite' ? ATTR_SAT : ATTR_STREET;
+  L.tileLayer(url, { maxZoom: 19, attribution: attr }).addTo(el._petaMap);
+  const btnSt = $('pt_street_'+i), btnSat = $('pt_sat_'+i);
+  if (btnSt) btnSt.classList.toggle('active', mode === 'street');
+  if (btnSat) btnSat.classList.toggle('active', mode === 'satellite');
+}
+
+function pickFillFile(idx){
+  const field = FILL_FORM.FIELDS[idx];
+  const input = document.createElement('input');
+  input.type = 'file'; input.multiple = true;
+  if (field.UPLOAD_TIPE === 'foto') input.accept = 'image/*';
+  else if (field.UPLOAD_TIPE === 'video') input.accept = 'video/*';
+  else if (field.UPLOAD_TIPE === 'pdf') input.accept = 'application/pdf';
+  input.onchange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    const max = field.UPLOAD_MAX_FILE || 10;
+    for (const f of files){
+      if (FILL_FILES[idx].length >= max){ toast('Maks '+max+' file','warn'); break; }
+      if (f.size > 10*1024*1024){ toast(f.name+' > 10MB','error'); continue; }
+      try {
+        const dataUrl = await fileToDataUrl(f);
+        FILL_FILES[idx].push({ file: f, name: f.name, dataUrl });
+        renderFillFileList(idx);
+      } catch(_){}
+    }
+  };
+  input.click();
+}
+function renderFillFileList(idx){
+  const el = $('fileList_'+idx); if (!el) return;
+  el.innerHTML = (FILL_FILES[idx]||[]).map((f, j)=>
+    '<div class="file-item"><span class="name">📎 '+esc(f.name)+'</span>'
+    + '<button class="del" onclick="event.stopPropagation();removeFillFile('+idx+','+j+')">✕</button></div>'
+  ).join('');
+}
+function removeFillFile(idx, j){ FILL_FILES[idx].splice(j,1); renderFillFileList(idx); }
+
+async function submitFill(){
+  const f = FILL_FORM;
+  const data = {};
+  const files = [];
+  for (let i=0;i<f.FIELDS.length;i++){
+    const field = f.FIELDS[i];
+    if (field.TIPE === 'upload'){
+      const list = FILL_FILES[i] || [];
+      if (field.WAJIB && list.length === 0){ toast('File "'+field.LABEL+'" wajib','error'); return; }
+      list.forEach(fi => files.push({ fieldLabel: field.LABEL, name: fi.name, dataUrl: fi.dataUrl }));
+    } else if (field.TIPE === 'peta'){
+      const p = FILL_PETA[i] || {};
+      const alamatEl = $('alamat_'+i), kejEl = $('kejadian_'+i), kasusEl = $('kasus_'+i);
+      p.alamat = alamatEl ? alamatEl.value : '';
+      p.kejadian = kejEl ? kejEl.value : '';
+      p.kasus = kasusEl ? kasusEl.value : '';
+      const cfg = field.PETA_CFG || {};
+      if (!p.lat || !p.lng){ toast('Klik peta untuk memilih titik "'+field.LABEL+'"','error'); return; }
+      if (cfg.alamat_wajib && !p.alamat.trim()){ toast('Alamat "'+field.LABEL+'" wajib','error'); return; }
+      if (cfg.kejadian_wajib && !p.kejadian.trim()){ toast('Kejadian "'+field.LABEL+'" wajib','error'); return; }
+      if (cfg.kasus_wajib && !p.kasus){ toast('Kasus "'+field.LABEL+'" wajib','error'); return; }
+      data[field.LABEL] = { lat: p.lat, lng: p.lng, alamat: p.alamat, kejadian: p.kejadian, kasus: p.kasus };
+    } else {
+      const el = document.querySelector('[data-ans="'+CSS.escape(field.LABEL)+'"]');
+      const val = el ? el.value : '';
+      if (field.WAJIB && !String(val).trim()){ toast('Field "'+field.LABEL+'" wajib','error'); return; }
+      data[field.LABEL] = val;
+    }
+  }
+  const pjEl = document.querySelector('[data-ans="__PJ__"]');
+  const pj = pjEl ? pjEl.value : f.PEGAWAI_PENANGGUNG_JAWAB;
+
+  const btn = $('btnSubmitFill');
+  btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '⏳ Mengirim…';
+  try {
+    await apiForm({ action:'submissionAdd', username: U.username, form_id: f.ID, payload: { DATA: data, PENANGGUNG_JAWAB: pj, FILES: files } });
+    toast('Form berhasil dikirim','success');
+    closeFill();
+    await loadForms();
+  } catch (err){ toast('Gagal: '+err.message,'error'); }
+  finally { btn.disabled=false; btn.innerHTML=old; }
+}
+
+/* ===== LIHAT DATA ===== */
+async function openDataForm(id){
+  try {
+    const fRes = await apiForm({ action:'formGet', username:U.username, id });
+    const form = fRes.data;
+    const sRes = await apiForm({ action:'submissionList', username: U.username, form_id: id });
+    const subs = sRes.data || [];
+    $('dataTitle').textContent = 'Data: ' + form.JUDUL;
+    CURRENT_FORM = form;
+
+    let html = '<tr><th>No</th><th>Waktu</th><th>Pengisi</th>';
+    form.FIELDS.forEach(f => html += '<th>'+esc(f.LABEL)+'</th>');
+    html += '<th>Status</th><th>Aksi</th></tr>';
+    $('dataThead').innerHTML = html;
+
+    if (!subs.length){
+      $('dataTbody').innerHTML = '';
+      $('dataEmpty').style.display = 'block';
+    } else {
+      $('dataEmpty').style.display = 'none';
+      $('dataTbody').innerHTML = subs.map((s, i) => {
+        let data = {};
+        try { data = JSON.parse(s.DATA_JSON||'{}'); } catch(_){}
+        let tr = '<tr><td>'+(i+1)+'</td><td style="font-size:11px">'+esc(fmtTime(s.CREATED_AT))+'</td><td>'+esc(s.NAMA_PENGISI||s.USERNAME_PENGISI)+'</td>';
+        form.FIELDS.forEach(f => {
+          const v = data[f.LABEL];
+          if (v == null){ tr += '<td>—</td>'; return; }
+          if (f.TIPE === 'upload'){
+            if (Array.isArray(v)) tr += '<td>'+v.map(x=>'<a href="'+esc(x.url||x)+'" target="_blank">📎</a>').join(' ')+'</td>';
+            else tr += '<td>'+esc(String(v))+'</td>';
+          } else if (f.TIPE === 'peta'){
+            if (v && v.lat && v.lng){
+              tr += '<td><div class="peta-thumb" id="pth_'+i+'_'+f.URUTAN+'" onclick="openPetaFull(\''+esc(f.LABEL).replace(/'/g,"\\'")+'\','+i+',\''+esc(s.ID)+'\')"></div></td>';
+            } else { tr += '<td><div class="peta-thumb-empty">Titik kosong</div></td>'; }
+          } else {
+            tr += '<td>'+esc(String(v).substring(0,80))+'</td>';
+          }
+        });
+        tr += '<td>'+statusVerifBadge(s)+'</td>';
+        let actions = '<button class="btn btn-secondary btn-sm btn-icon" onclick="openDetailSub(\''+esc(s.ID)+'\')" title="Detail">👁️</button>';
+        if (s.CAN_VERIFY){
+          actions += '<button class="btn btn-success btn-sm btn-icon" onclick="quickVerify(\''+esc(s.ID)+'\',\'approve\')" title="Setujui">✅</button>';
+          actions += '<button class="btn btn-danger btn-sm btn-icon" onclick="quickVerify(\''+esc(s.ID)+'\',\'reject\')" title="Tolak">❌</button>';
+        }
+        if (IS_ADMIN) actions += '<button class="btn btn-danger btn-sm btn-icon" onclick="deleteSubmission(\''+esc(s.ID)+'\')" title="Hapus">🗑️</button>';
+        tr += '<td style="white-space:nowrap">'+actions+'</td></tr>';
+        return tr;
+      }).join('');
+
+      setTimeout(() => {
+        subs.forEach((s, i) => {
+          let data = {};
+          try { data = JSON.parse(s.DATA_JSON||'{}'); } catch(_){}
+          form.FIELDS.forEach(f => {
+            if (f.TIPE === 'peta'){
+              const v = data[f.LABEL];
+              const elId = 'pth_'+i+'_'+f.URUTAN;
+              const el = $(elId);
+              if (el && v && v.lat && v.lng){
+                try {
+                  const m = L.map(el, { zoomControl:false, dragging:false, attributionControl:false, scrollWheelZoom:false, doubleClickZoom:false }).setView([v.lat, v.lng], 15);
+                  L.tileLayer(TILE_SAT, { maxZoom:19, attribution:ATTR_SAT }).addTo(m);
+                  L.marker([v.lat, v.lng]).addTo(m);
+                  el.innerHTML += '<div class="coord-label">'+esc(v.kasus||'Lihat Peta')+'</div>';
+                  MINI_MAPS.push(m);
+                  setTimeout(()=>m.invalidateSize(), 100);
+                } catch(_){}
+              }
+            }
+          });
+        });
+      }, 150);
+    }
+    $('modalData').classList.add('show');
+  } catch (err){ toast('Gagal load data: '+err.message,'error'); }
+}
+function closeData(){ $('modalData').classList.remove('show'); CURRENT_FORM=null; MINI_MAPS.forEach(m=>{try{m.remove();}catch(_){}}); MINI_MAPS=[]; }
+
+function statusVerifBadge(s){
+  const st = String(s.STATUS||'').toUpperCase();
+  if (st === 'TERVERIFIKASI') return '<span class="badge st-ok">✓ Terverifikasi</span>';
+  if (st === 'REVISI') return '<span class="badge st-rev">✗ Revisi</span>';
+  if (st === 'SELESAI') return '<span class="badge st-ok">✓ Selesai</span>';
+  const lvl = Number(s.LEVEL_SAAT_INI||0);
+  if (lvl > 0) return '<span class="badge st-wait">⏳ Menunggu V'+lvl+'</span>';
+  return '<span class="badge draft">'+esc(s.STATUS||'')+'</span>';
+}
+
+/* ===== DETAIL SUB ===== */
+async function openDetailSub(id){
+  try {
+    const res = await apiForm({ action:'submissionGet', username: U.username, id });
+    const { submission, form } = res.data;
+    DETAIL_SUB_ID = id;
+    let data = {};
+    try { data = JSON.parse(submission.DATA_JSON||'{}'); } catch(_){}
+    let html = '';
+    html += '<div class="detail-row"><div class="lbl">Pengisi</div><div class="val">'+esc(submission.NAMA_PENGISI||submission.USERNAME_PENGISI)+'</div></div>';
+    html += '<div class="detail-row"><div class="lbl">Waktu</div><div class="val">'+esc(fmtTime(submission.CREATED_AT))+'</div></div>';
+    html += '<div class="detail-row"><div class="lbl">Status</div><div class="val">'+statusVerifBadge(submission)+'</div></div>';
+    html += '<div class="detail-row"><div class="lbl">Penanggung Jawab</div><div class="val">'+esc(submission.PENANGGUNG_JAWAB||'—')+'</div></div>';
+    if (form) form.FIELDS.forEach(f => {
+      const v = data[f.LABEL];
+      let disp = '—';
+      if (v != null){
+        if (f.TIPE === 'upload'){
+          disp = Array.isArray(v) ? v.map(x=>'<a href="'+esc(x.url||x)+'" target="_blank">📎 '+esc(x.name||'File')+'</a>').join('<br>') : esc(String(v));
+        } else if (f.TIPE === 'peta' && v && v.lat && v.lng){
+          disp = '<div style="padding:8px;background:var(--card-2);border-radius:8px">'
+            + '<div><strong>Koordinat:</strong> '+esc(v.lat)+', '+esc(v.lng)+'</div>'
+            + '<div><strong>Alamat:</strong> '+esc(v.alamat||'—')+'</div>'
+            + '<div><strong>Kejadian:</strong> '+esc(v.kejadian||'—')+'</div>'
+            + '<div><strong>Kasus:</strong> '+esc(v.kasus||'—')+'</div>'
+            + '<button class="btn btn-secondary btn-sm" style="margin-top:6px" onclick="openPetaFromData('+JSON.stringify(JSON.stringify(v)).replace(/"/g,'&quot;')+')">🗺️ Lihat Peta</button></div>';
+        } else disp = esc(String(v));
+      }
+      html += '<div class="detail-row"><div class="lbl">'+esc(f.LABEL)+'</div><div class="val">'+disp+'</div></div>';
+    });
+    html += '<div class="detail-row"><div class="lbl">Verifikator 1</div><div class="val">'+esc(submission.VERIFIKATOR_1||'—')+' ('+esc(submission.STATUS_V1||'—')+')</div></div>';
+    if (submission.VERIFIKATOR_2) html += '<div class="detail-row"><div class="lbl">Verifikator 2</div><div class="val">'+esc(submission.VERIFIKATOR_2)+' ('+esc(submission.STATUS_V2||'—')+')</div></div>';
+    if (submission.VERIFIKATOR_3) html += '<div class="detail-row"><div class="lbl">Verifikator 3</div><div class="val">'+esc(submission.VERIFIKATOR_3)+' ('+esc(submission.STATUS_V3||'—')+')</div></div>';
+    if (submission.CATATAN_ADMIN) html += '<div class="detail-row"><div class="lbl">Catatan</div><div class="val" style="color:var(--danger)">'+esc(submission.CATATAN_ADMIN)+'</div></div>';
+    $('detailSubBody').innerHTML = html;
+
+    let foot = '<button class="btn btn-ghost" onclick="closeDetailSub()">Tutup</button>';
+    if (submission.CAN_VERIFY){
+      foot += '<button class="btn btn-danger" onclick="quickVerify(\''+esc(submission.ID)+'\',\'reject\')">❌ Tolak</button>';
+      foot += '<button class="btn btn-success" onclick="quickVerify(\''+esc(submission.ID)+'\',\'approve\')">✅ Setujui</button>';
+    }
+    $('detailSubFoot').innerHTML = foot;
+    $('modalDetailSub').classList.add('show');
+  } catch (err){ toast('Gagal: '+err.message,'error'); }
+}
+function closeDetailSub(){ $('modalDetailSub').classList.remove('show'); DETAIL_SUB_ID=null; }
+
+async function quickVerify(id, decision){
+  let catatan = '';
+  if (decision === 'reject'){
+    catatan = prompt('Catatan penolakan (wajib diisi):');
+    if (!catatan || !catatan.trim()){ toast('Catatan wajib saat menolak','error'); return; }
+  }
+  if (!confirm(decision === 'approve' ? 'Setujui inputan ini?' : 'Tolak inputan ini?')) return;
+  try {
+    await apiForm({ action:'submissionVerify', username: U.username, id, decision, catatan });
+    toast(decision === 'approve' ? 'Disetujui' : 'Ditolak','success');
+    closeDetailSub();
+    if (CURRENT_FORM) openDataForm(CURRENT_FORM.ID);
+  } catch (err){ toast('Gagal: '+err.message,'error'); }
+}
+
+async function deleteSubmission(id){
+  if (!confirm('Hapus inputan ini? File terkait juga akan dihapus.')) return;
+  try {
+    await apiForm({ action:'submissionDelete', username: U.username, id });
+    toast('Inputan dihapus','success');
+    if (CURRENT_FORM) openDataForm(CURRENT_FORM.ID);
+  } catch (err){ toast('Gagal: '+err.message,'error'); }
+}
+
+/* ===== PETA FULL PREVIEW ===== */
+let PETA_FULL_MAP = null;
+function openPetaFull(label, idx, subId){
+  apiForm({ action:'submissionGet', username: U.username, id: subId }).then(res => {
+    const sub = res.data.submission;
+    let data = {};
+    try { data = JSON.parse(sub.DATA_JSON||'{}'); } catch(_){}
+    const v = data[label];
+    if (!v || !v.lat){ toast('Titik tidak ada','error'); return; }
+    openPetaFromData(JSON.stringify(v));
+  }).catch(err => toast('Gagal: '+err.message,'error'));
+}
+
+function openPetaFromData(jsonStr){
+  const v = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+  if (!v || !v.lat || !v.lng){ toast('Titik tidak ada','error'); return; }
+  $('modalPeta').classList.add('show');
+  setTimeout(() => {
+    const el = $('petaFullMap');
+    if (PETA_FULL_MAP){ try { PETA_FULL_MAP.remove(); } catch(_){} }
+    PETA_FULL_MAP = L.map(el).setView([v.lat, v.lng], 17);
+    L.tileLayer(TILE_SAT, { maxZoom: 19, attribution: ATTR_SAT }).addTo(PETA_FULL_MAP);
+    L.marker([v.lat, v.lng]).addTo(PETA_FULL_MAP);
+    setTimeout(()=>PETA_FULL_MAP.invalidateSize(), 100);
+
+    $('petaFullInfo').innerHTML = '<div class="detail-row"><div class="lbl">Koordinat</div><div class="val">'+esc(v.lat)+', '+esc(v.lng)+'</div></div>'
+      + '<div class="detail-row"><div class="lbl">Alamat</div><div class="val">'+esc(v.alamat||'—')+'</div></div>'
+      + '<div class="detail-row"><div class="lbl">Kejadian</div><div class="val">'+esc(v.kejadian||'—')+'</div></div>'
+      + '<div class="detail-row"><div class="lbl">Kasus</div><div class="val">'+esc(v.kasus||'—')+'</div></div>';
+
+    document.querySelectorAll('#petaFullToggle .peta-toggle').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#petaFullToggle .peta-toggle')[1].classList.add('active');
+  }, 100);
+}
+function switchPetaFullLayer(mode, btn){
+  if (!PETA_FULL_MAP) return;
+  PETA_FULL_MAP.eachLayer(l => { if (l instanceof L.TileLayer) PETA_FULL_MAP.removeLayer(l); });
+  const url = mode === 'satellite' ? TILE_SAT : TILE_STREET;
+  const attr = mode === 'satellite' ? ATTR_SAT : ATTR_STREET;
+  L.tileLayer(url, { maxZoom: 19, attribution: attr }).addTo(PETA_FULL_MAP);
+  document.querySelectorAll('#petaFullToggle .peta-toggle').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+function closePeta(){ $('modalPeta').classList.remove('show'); if (PETA_FULL_MAP){ try { PETA_FULL_MAP.remove(); } catch(_){} PETA_FULL_MAP=null; } }
+
+/* ===== PRINT ===== */
+function printReport(){
+  if (!CURRENT_FORM) return;
+  toast('Menyiapkan laporan…','info');
+  const form = CURRENT_FORM;
+  const headers = ['No','Waktu','Pengisi'].concat(form.FIELDS.map(f => f.LABEL)).concat(['Status']);
+  const rows = document.querySelectorAll('#dataTbody tr');
+  let bodyRows = '';
+  rows.forEach(tr => {
+    const cells = tr.querySelectorAll('td');
+    let row = '<tr>';
+    cells.forEach((td, idx) => {
+      if (idx === cells.length-1) return; // skip Aksi
+      row += '<td>' + td.innerHTML + '</td>';
+    });
+    row += '</tr>';
+    bodyRows += row;
+  });
+  const today = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Laporan '+esc(form.JUDUL)+'</title>'
+    + '<style>body{font-family:Arial,sans-serif;margin:24px;color:#111;font-size:11px}'
+    + '.head{text-align:center;border-bottom:3px double #333;padding-bottom:12px;margin-bottom:16px}'
+    + '.head h1{margin:0;font-size:18px}.head h2{margin:4px 0 0;font-size:14px;color:#555}'
+    + '.meta{text-align:center;font-size:11px;color:#666;margin-bottom:14px}'
+    + 'table{width:100%;border-collapse:collapse;font-size:10px}'
+    + 'th,td{border:1px solid #bbb;padding:5px 6px;vertical-align:top}'
+    + 'th{background:#e8eaf6;text-align:left}'
+    + '@media print{body{margin:12mm}.no-print{display:none}}'
+    + '.btn{position:fixed;top:16px;right:16px;background:#4f46e5;color:#fff;border:none;'
+    + 'padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}'
+    + '</style></head><body>'
+    + '<button class="btn no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>'
+    + '<div class="head"><h1>LAPORAN '+esc(String(form.JUDUL).toUpperCase())+'</h1>'
+    + '<h2>'+esc(form.INSTANSI_TARGET||'')+'</h2></div>'
+    + '<div class="meta">Dicetak: '+today+' · Total: '+rows.length+' data</div>'
+    + '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead>'
+    + '<tbody>'+bodyRows+'</tbody></table></body></html>';
+  const w = window.open('', '_blank');
+  if (!w){ toast('Popup diblokir','error'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+/* ===== LOG ===== */
+async function loadLog(){
+  const el = $('logList');
+  el.innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat log…</div>';
+  try {
+    const res = await apiForm({ action:'logList', username: U.username, limit: 300 });
+    const rows = res.data || [];
+    $('logCount').textContent = rows.length + ' aktivitas';
+    if (!rows.length){ el.innerHTML = '<div class="empty"><div class="ico">📜</div><h3>Belum ada log</h3></div>'; return; }
+    const icons = { FORM_CREATE:'➕', FORM_UPDATE:'✏️', FORM_PUBLISH:'📢', FORM_DELETE:'🗑️',
+      SUBMISSION_ADD:'📤', SUBMISSION_UPDATE:'✏️', SUBMISSION_DELETE:'🗑️',
+      SUBMISSION_VERIFY_L1:'✅', SUBMISSION_VERIFY_L2:'✅', SUBMISSION_VERIFY_L3:'✅', FORM_LIST:'📋' };
+    el.innerHTML = rows.map(l => {
+      const ic = icons[l.ACTION] || 'ℹ️';
+      const ok = String(l.STATUS||'').toUpperCase() === 'OK';
+      return '<div class="log-item"><div class="log-ic">'+ic+'</div>'
+        + '<div class="log-body"><div class="top">'
+          + '<span class="uname">'+esc(l.NAMA_USER||l.USERNAME||'—')+'</span>'
+          + '<span class="badge-act '+(ok?'ok':'err')+'">'+esc(l.ACTION||'')+'</span>'
+          + (l.FORM_JUDUL ? '<span class="form-tag">📝 '+esc(l.FORM_JUDUL)+'</span>' : '')
+          + '<span class="time">'+esc(fmtTime(l.TIMESTAMP))+'</span>'
+        + '</div><div class="detail">'+esc(l.DETAIL||'')+'</div></div></div>';
+    }).join('');
+  } catch (err){
+    el.innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px">Gagal: '+esc(err.message)+'</div>';
+  }
+}
+
+/* EXPOSE */
+window.logout=logout; window.reloadPage=reloadPage; window.toggleTheme=toggleTheme;
+window.switchMainTab=switchMainTab; window.openFormBuilder=openFormBuilder; window.closeBuilder=closeBuilder;
+window.addField=addField; window.removeField=removeField; window.moveField=moveField;
+window.updateField=updateField; window.updatePetaCfg=updatePetaCfg; window.saveForm=saveForm;
+window.editForm=editForm; window.publishForm=publishForm; window.openDelete=openDelete;
+window.closeDelete=closeDelete; window.confirmDelete=confirmDelete;
+window.onButuhVerifChange=onButuhVerifChange; window.openFill=openFill; window.closeFill=closeFill;
+window.pickFillFile=pickFillFile; window.removeFillFile=removeFillFile; window.submitFill=submitFill;
+window.switchFillPeta=switchFillPeta; window.openDataForm=openDataForm; window.closeData=closeData;
+window.openDetailSub=openDetailSub; window.closeDetailSub=closeDetailSub; window.quickVerify=quickVerify;
+window.deleteSubmission=deleteSubmission; window.openPetaFull=openPetaFull;
+window.openPetaFromData=openPetaFromData; window.switchPetaFullLayer=switchPetaFullLayer;
+window.closePeta=closePeta; window.printReport=printReport; window.loadLog=loadLog;
+window.toggleGroup=toggleGroup;
+</script>
+</body>
+</html>
