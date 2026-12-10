@@ -282,6 +282,7 @@ html[data-theme="dark"] .thumb-prev{background:linear-gradient(135deg,#3730a3,#6
 .peta-toggle{padding:6px 12px;border-radius:8px;border:1px solid var(--border);
   background:var(--card);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;}
 .peta-toggle.active{background:var(--primary);color:#fff;border-color:transparent}
+.peta-toggle:disabled{opacity:.6;cursor:wait}
 .peta-map{width:100%;height:280px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
 .peta-coord{font-family:monospace;font-size:11px;color:var(--muted);margin-top:6px;display:block}
 
@@ -1129,9 +1130,10 @@ function renderPetaInput(i, field){
   return '<div class="peta-toolbar">'
     + '<button type="button" class="peta-toggle active" id="pt_street_'+i+'" onclick="switchFillPeta('+i+',\'street\')">🗺️ Street</button>'
     + '<button type="button" class="peta-toggle" id="pt_sat_'+i+'" onclick="switchFillPeta('+i+',\'satellite\')">🛰️ Satelit</button>'
+    + '<button type="button" class="peta-toggle" id="pt_loc_'+i+'" onclick="locateMe('+i+')" style="margin-left:auto" title="Gunakan lokasi GPS saat ini">📍 Lokasi Saya</button>'
     + '</div>'
     + '<div class="peta-map" id="peta_'+i+'"></div>'
-    + '<span class="peta-coord" id="coord_'+i+'">Klik peta untuk memilih titik</span>'
+    + '<span class="peta-coord" id="coord_'+i+'">Klik peta atau tekan "📍 Lokasi Saya" untuk memilih titik</span>'
     + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Alamat / Nama Lokasi '+(cfg.alamat_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
     + '<input id="alamat_'+i+'" placeholder="Contoh: Jl. Melati No. 5"/></div>'
     + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Kejadian '+(cfg.kejadian_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
@@ -1146,22 +1148,83 @@ function initFillPeta(i){
   const el = $('peta_'+i); if (!el || el._leaflet_id) return;
   const map = L.map(el).setView(PEKANBARU_CENTER, 12);
   L.tileLayer(TILE_SAT, { maxZoom: 19, attribution: ATTR_SAT }).addTo(map);
-  let marker = null;
   map.on('click', (e)=>{
-    const lat = e.latlng.lat.toFixed(6);
-    const lng = e.latlng.lng.toFixed(6);
-    if (marker) map.removeLayer(marker);
-    marker = L.marker([lat, lng]).addTo(map);
-    FILL_PETA[i].lat = lat; FILL_PETA[i].lng = lng;
-    const c = $('coord_'+i); if (c) c.textContent = lat + ', ' + lng;
+    setPetaPoint(i, e.latlng.lat, e.latlng.lng, false);
   });
-  el._petaMap = map; el._petaMarker = marker;
+  el._petaMap = map;
+  el._petaMarker = null;
   setTimeout(()=>map.invalidateSize(), 100);
-  // default mode satelit, update tombol
   const btnSt = $('pt_street_'+i), btnSat = $('pt_sat_'+i);
   if (btnSt) btnSt.classList.remove('active');
   if (btnSat) btnSat.classList.add('active');
 }
+
+/* Set titik peta terpusat (dipakai klik peta & tombol lokasi saya) */
+function setPetaPoint(i, lat, lng, autoAlamat){
+  const el = $('peta_'+i); if (!el || !el._petaMap) return;
+  const map = el._petaMap;
+  lat = Number(lat); lng = Number(lng);
+  if (isNaN(lat) || isNaN(lng)) return;
+
+  if (el._petaMarker) map.removeLayer(el._petaMarker);
+  el._petaMarker = L.marker([lat, lng]).addTo(map);
+  map.setView([lat, lng], Math.max(map.getZoom(), 16));
+
+  if (!FILL_PETA[i]) FILL_PETA[i] = { lat:null, lng:null, alamat:'', kejadian:'', kasus:'' };
+  FILL_PETA[i].lat = lat.toFixed(6);
+  FILL_PETA[i].lng = lng.toFixed(6);
+  const c = $('coord_'+i); if (c) c.textContent = FILL_PETA[i].lat + ', ' + FILL_PETA[i].lng;
+
+  if (autoAlamat) reverseGeocode(i, lat, lng);
+}
+
+/* Ambil lokasi GPS user */
+function locateMe(i){
+  if (!navigator.geolocation){
+    toast('Browser tidak mendukung geolokasi','error'); return;
+  }
+  const btn = $('pt_loc_'+i);
+  const old = btn ? btn.innerHTML : '';
+  if (btn){ btn.disabled = true; btn.innerHTML = '⏳ Mencari…'; }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (btn){ btn.disabled = false; btn.innerHTML = old; }
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const acc = Math.round(pos.coords.accuracy || 0);
+      setPetaPoint(i, lat, lng, true);
+      toast('Lokasi ditemukan (±'+acc+' m)','success');
+    },
+    (err) => {
+      if (btn){ btn.disabled = false; btn.innerHTML = old; }
+      let msg = 'Gagal ambil lokasi';
+      if (err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin lokasi di browser.';
+      else if (err.code === 2) msg = 'Lokasi tidak tersedia (GPS mati?).';
+      else if (err.code === 3) msg = 'Waktu habis mengambil lokasi. Coba lagi.';
+      toast(msg,'error');
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+/* Reverse geocode (opsional) pakai Nominatim OSM */
+async function reverseGeocode(i, lat, lng){
+  try {
+    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng+'&accept-language=id';
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) return;
+    const j = await res.json();
+    const addr = j.display_name || '';
+    if (addr){
+      const el = $('alamat_'+i);
+      if (el && !el.value.trim()){   // jangan timpa jika user sudah isi manual
+        el.value = addr;
+      }
+    }
+  } catch(_){ /* diamkan, alamat bisa diisi manual */ }
+}
+
 function switchFillPeta(i, mode){
   const el = $('peta_'+i); if (!el || !el._petaMap) return;
   el._petaMap.eachLayer(l => { if (l instanceof L.TileLayer) el._petaMap.removeLayer(l); });
@@ -1536,6 +1599,8 @@ window.deleteSubmission=deleteSubmission; window.openPetaFull=openPetaFull;
 window.openPetaFromData=openPetaFromData; window.switchPetaFullLayer=switchPetaFullLayer;
 window.closePeta=closePeta; window.printReport=printReport; window.loadLog=loadLog;
 window.toggleGroup=toggleGroup;
+/* FITUR BARU: Lokasi Saya */
+window.locateMe=locateMe; window.setPetaPoint=setPetaPoint;
 </script>
 </body>
 </html>
