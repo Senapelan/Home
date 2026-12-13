@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Monitoring Beras - Padang Terubuk</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #e8f5e9;
+      --danger: #c62828;
+      --danger-light: #ffebee;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --bg: #f3f4f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-dark);
+      padding: 1rem;
+      padding-bottom: 3rem;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      text-align: center;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+    .header h1 { font-size: 1.25rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+    .header p { font-size: 0.85rem; opacity: 0.9; font-style: italic; }
+
+    /* METRICS */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .metric-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      text-align: center;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      border-top: 4px solid var(--primary);
+      transition: transform 0.2s;
+    }
+    .metric-card:hover { transform: translateY(-3px); }
+    .metric-card.alert { border-top-color: var(--danger); background: var(--danger-light); }
+    .metric-title { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .metric-value { font-size: 2.5rem; font-weight: 700; color: var(--primary); line-height: 1; }
+    .metric-card.alert .metric-value { color: var(--danger); }
+    .metric-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; }
+
+    /* CONTENT GRID */
+    .content-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+    @media (max-width: 1024px) { .content-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      border-left: 4px solid var(--primary);
+      padding-left: 0.75rem;
+    }
+
+    /* TABEL REKAP */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 0.75rem 0.5rem; text-align: center; border-bottom: 1px solid #e5e7eb; }
+    th { background-color: var(--primary); color: white; font-weight: 600; white-space: nowrap; }
+    tr:last-child td { font-weight: 700; background-color: var(--accent); }
+
+    /* CHART */
+    .chart-container { position: relative; height: 300px; width: 100%; }
+
+    /* TABEL PENERIMA */
+    .table-penerima th { background-color: #374151; }
+    .table-penerima td { text-align: left; }
+    .table-penerima th:first-child, .table-penerima td:first-child { text-align: center; }
+    
+    /* BADGES */
+    .badge { display: inline-block; padding: 0.35rem 0.6rem; border-radius: 0.5rem; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+    .badge-warning { background-color: #fef3c7; color: #d97706; }
+    .badge-info { background-color: #dbeafe; color: #2563eb; }
+    .badge-success { background-color: #dcfce7; color: #16a34a; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      body { padding: 0.75rem; }
+      .header h1 { font-size: 1rem; }
+      .metric-value { font-size: 2rem; }
+      
+      .table-penerima thead { display: none; }
+      .table-penerima tr { display: block; margin-bottom: 1rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.5rem; }
+      .table-penerima td { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; text-align: right; border-bottom: 1px solid #f3f4f6; }
+      .table-penerima td::before { content: attr(data-label); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 0.7rem; margin-right: 1rem; }
+      .table-penerima td:last-child { border-bottom: none; }
+    }
+
+    /* LOADER */
+    .loader-wrapper { display: flex; justify-content: center; align-items: center; height: 200px; flex-direction: column; gap: 1rem; color: var(--text-muted); }
+    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header class="header">
+    <h1>PANEL MONITORING & DISTRIBUSI BANTUAN BERAS</h1>
+    <p>Kelurahan Padang Terubuk | Kec. Senapelan, Kota Pekanbaru | ID: 1471051006</p>
+  </header>
+
+  <div id="loading" class="loader-wrapper">
+    <div class="spinner"></div>
+    <p>Membaca data dari spreadsheet...</p>
+  </div>
+
+  <main id="main-content" style="display: none;">
+    
+    <section class="metrics-grid" id="metrics-container"></section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <h2 class="panel-title">Rekapitulasi Penyaluran per Wilayah RW</h2>
+        <div class="table-responsive">
+          <table id="tabel-rekap">
+            <thead>
+              <tr>
+                <th>WILAYAH RW</th>
+                <th>TOTAL WARGA</th>
+                <th>KARTU DICETAK</th>
+                <th>BELUM CETAK</th>
+                <th>% KARTU</th>
+                <th>BERAS TERSALUR</th>
+                <th>SISA BERAS</th>
+                <th>% PENYALURAN</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-rekap-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Komparasi Cetak Kartu vs Penyaluran</h2>
+        <div class="chart-container">
+          <canvas id="chartRW"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Daftar Penerima Beras (Data Induk)</h2>
+      <div class="table-responsive">
+        <table class="table-penerima" id="tabel-penerima">
+          <thead>
+            <tr>
+              <th style="width:50px;">NO</th>
+              <th>NAMA PENERIMA</th>
+              <th>ALAMAT</th>
+              <th>RT</th>
+              <th>RW</th>
+              <th>STATUS PENYALURAN</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-penerima-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ⚠️ GANTI URL INI DENGAN URL WEB APP DARI code.gs ANDA
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzxw2UgSsggFORzt9mtw_BBDBPDOKKBsSgHl0NqH2uZ5xyKUVmkAHctEC0jonwVdWg/exec';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    fetchData();
+  });
+
+  async function fetchData() {
+    try {
+      const response = await fetch(API_URL);
+      const result = await response.json();
+
+      if (!result.success) throw new Error(result.message);
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
+
+      renderMetrics(result.dashboard, result.summaryHitung, result.rwBelumLengkap);
+      renderRekapTable(result.rekapRW);
+      renderChart(result.rekapRW);
+      renderPenerimaTable(result.dataInduk);
+
+    } catch (error) {
+      document.getElementById('loading').innerHTML = `
+        <div style="color:var(--danger); text-align:center;">
+          <i class="fas fa-exclamation-triangle" style="font-size:2rem; margin-bottom:1rem;"></i>
+          <p><strong>Gagal memuat data.</strong></p>
+          <p style="font-size:0.8rem; margin-top:0.5rem;">${error.message}</p>
+        </div>
+      `;
+    }
+  }
+
+  // 1. RENDER METRICS
+  function renderMetrics(dash, fallback, rwBelumLengkapDariSheet) {
+    const container = document.getElementById('metrics-container');
+    
+    let totalPenerima = dash['Total Penerima Beras'] || dash['TOTAL PENERIMA BERAS'] || 0;
+    let kartuDicetak = dash['Kartu Sudah Dicetak'] || dash['KARTU SUDAH DICETAK'] || 0;
+    let berasTersalur = dash['Beras Telah Disalurkan'] || dash['BERAS TELAH DISALURKAN'] || 0;
+    let rwBelumLengkap = dash['Data RW/RT Belum Lengkap'] || dash['DATA RWRT BELUM LENGKAP'] || dash['DATA RW/RT BELUM LENGKAP'] || 0;
+
+    if (!totalPenerima || totalPenerima == 0) totalPenerima = fallback.total;
+    if (!kartuDicetak || kartuDicetak == 0) kartuDicetak = fallback.kartuDicetak;
+    if (!berasTersalur || berasTersalur == 0) berasTersalur = fallback.berasTersalur;
+    if (!rwBelumLengkap || rwBelumLengkap == 0) rwBelumLengkap = rwBelumLengkapDariSheet || 0;
+
+    const cards = [
+      { title: 'Total Penerima Beras', value: totalPenerima, alert: false },
+      { title: 'Kartu Sudah Dicetak', value: kartuDicetak, alert: false },
+      { title: 'Beras Telah Disalurkan', value: berasTersalur, alert: false },
+      { title: 'RW / RT Belum Lengkap', value: rwBelumLengkap, alert: true }
+    ];
+
+    container.innerHTML = cards.map(c => `
+      <div class="metric-card ${c.alert ? 'alert' : ''}">
+        <div class="metric-title">${c.title}</div>
+        <div class="metric-value">${c.value}</div>
+        <div class="metric-sub">${c.alert ? 'Perlu Perbaikan Data' : 'Data Terkini'}</div>
+      </div>
+    `).join('');
+  }
+
+  // 2. RENDER TABEL REKAP RW
+  function renderRekapTable(rekap) {
+    const tbody = document.getElementById('tabel-rekap-body');
+    let totalWarga = 0, totalKartu = 0, totalBelumCetak = 0, totalTersalur = 0, totalSisa = 0;
+
+    const rows = rekap.map(r => {
+      totalWarga += r.total;
+      totalKartu += r.kartuDicetak;
+      totalBelumCetak += r.belumCetak;
+      totalTersalur += r.berasTersalur;
+      totalSisa += r.sisaBeras;
+
+      return `
+        <tr>
+          <td><strong>${r.rw}</strong></td>
+          <td>${r.total}</td>
+          <td>${r.kartuDicetak}</td>
+          <td>${r.belumCetak}</td>
+          <td>${r.persenKartu}</td>
+          <td>${r.berasTersalur}</td>
+          <td>${r.sisaBeras}</td>
+          <td>${r.persenPenyaluran}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const persenKartuTotal = totalWarga > 0 ? ((totalKartu/totalWarga)*100).toFixed(1) + '%' : '0%';
+    const persenPenyaluranTotal = totalWarga > 0 ? ((totalTersalur/totalWarga)*100).toFixed(1) + '%' : '0%';
+
+    tbody.innerHTML = rows + `
+      <tr>
+        <td>TOTAL KESELURUHAN</td>
+        <td>${totalWarga}</td>
+        <td>${totalKartu}</td>
+        <td>${totalBelumCetak}</td>
+        <td>${persenKartuTotal}</td>
+        <td>${totalTersalur}</td>
+        <td>${totalSisa}</td>
+        <td>${persenPenyaluranTotal}</td>
+      </tr>
+    `;
+  }
+
+  // 3. RENDER CHART
+  let chartInstance = null;
+  function renderChart(rekap) {
+    const ctx = document.getElementById('chartRW').getContext('2d');
+    
+    if (chartInstance) chartInstance.destroy();
+
+    const labels = rekap.map(r => r.rw);
+    const dataKartu = rekap.map(r => r.kartuDicetak);
+    const dataTersalur = rekap.map(r => r.berasTersalur);
+
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Kartu Dicetak', data: dataKartu, backgroundColor: '#3b82f6', borderRadius: 4 },
+          { label: 'Beras Tersalur', data: dataTersalur, backgroundColor: '#1b5e20', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 } } } },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Poppins' } }, grid: { color: '#e5e7eb' } },
+          x: { ticks: { font: { family: 'Poppins', size: 11 } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // 4. RENDER TABEL PENERIMA (DATA INDUK)
+  function renderPenerimaTable(data) {
+    const tbody = document.getElementById('tabel-penerima-body');
+    
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem;">Belum ada data penerima.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map((d, i) => {
+      let badge = '';
+      
+      if (d.terimaBeras) {
+        badge = `<span class="badge badge-success"><i class="fas fa-check-circle"></i> Selesai</span>`;
+      } else if (d.cetakKartu) {
+        badge = `<span class="badge badge-info"><i class="fas fa-box-open"></i> Silahkan ambil beras di Kantor Lurah</span>`;
+      } else {
+        badge = `<span class="badge badge-warning"><i class="fas fa-hourglass-half"></i> Penerima Belum Konfirmasi</span>`;
+      }
+
+      return `
+        <tr>
+          <td data-label="No">${i + 1}</td>
+          <td data-label="Nama"><strong>${d.nama}</strong></td>
+          <td data-label="Alamat">${d.alamat}</td>
+          <td data-label="RT">${d.rt}</td>
+          <td data-label="RW">${d.rw}</td>
+          <td data-label="Status">${badge}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Form Penyaluran Petugas - Padang Terubuk</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #e8f5e9;
+      --danger: #c62828;
+      --danger-light: #ffebee;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --bg: #f3f4f6;
+      --blue: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-dark);
+      padding: 1rem;
+      padding-bottom: 3rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      text-align: center;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+    .header h1 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+    .header p { font-size: 0.8rem; opacity: 0.9; font-style: italic; }
+
+    /* SEARCH BOX */
+    .search-container {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      margin-bottom: 1.5rem;
+    }
+    .search-container label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+      background-color: #f0fdf4;
+    }
+    .search-box button {
+      padding: 1rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-box button:hover { background: var(--primary-light); }
+    .search-box button:active { transform: scale(0.97); }
+
+    /* SUGGESTIONS DROPDOWN */
+    .suggestions {
+      position: relative;
+      margin-top: 0.5rem;
+      max-height: 250px;
+      overflow-y: auto;
+      border-radius: 0.5rem;
+      border: 1px solid #e5e7eb;
+      background: white;
+      display: none;
+      z-index: 10;
+    }
+    .suggestions.active { display: block; }
+    .suggestion-item {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: var(--accent); }
+    .suggestion-item strong { display: block; color: var(--text-dark); }
+    .suggestion-item span { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* RESULT CARD */
+    .result-card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+      border-top: 6px solid var(--blue);
+      display: none;
+      animation: slideUp 0.3s ease-out;
+    }
+    .result-card.active { display: block; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px dashed #e5e7eb;
+    }
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .card-header h2 { font-size: 1.2rem; color: var(--text-dark); margin-bottom: 0.2rem; line-height: 1.2; }
+    .card-header p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid #f9fafb;
+      font-size: 0.9rem;
+    }
+    .data-row:last-child { border-bottom: none; }
+    .data-row .label { color: var(--text-muted); font-weight: 500; }
+    .data-row .value { font-weight: 600; text-align: right; color: var(--text-dark); }
+
+    /* STATUS BADGES */
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-pending { background: #fef3c7; color: #d97706; }
+    .status-done { background: #dcfce7; color: #16a34a; }
+
+    /* ACTION BUTTONS */
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .btn {
+      padding: 1.1rem;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-salurkan { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(27, 94, 32, 0.3); }
+    .btn-salurkan:hover { background: var(--primary-light); }
+    .btn-batalkan { background: var(--danger-light); color: var(--danger); border: 2px solid var(--danger); }
+    .btn-batalkan:hover { background: #fecaca; }
+
+    /* LOADING & EMPTY */
+    .loading-state, .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      display: none;
+    }
+    .loading-state.active, .empty-state.active { display: block; }
+    
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-dark);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: bottom 0.3s ease;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 90%;
+      max-width: 400px;
+    }
+    .toast.show { bottom: 2rem; }
+    .toast.success { background: var(--primary); }
+    .toast.error { background: var(--danger); }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+      body { padding: 0.75rem; }
+      .header h1 { font-size: 1rem; }
+      .action-buttons { grid-template-columns: 1fr; }
+      .search-box { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header class="header">
+    <h1><i class="fas fa-box-open"></i> Form Penyaluran Beras</h1>
+    <p>Kelurahan Padang Terubuk | Petugas Lapangan</p>
+  </header>
+
+  <!-- SEARCH SECTION -->
+  <div class="search-container">
+    <label><i class="fas fa-search"></i> Cari Nama Penerima</label>
+    <div class="search-box">
+      <input type="text" id="inputNama" placeholder="Ketik nama warga..." autocomplete="off" />
+      <button onclick="cariPenerima()"><i class="fas fa-arrow-right"></i></button>
+    </div>
+    <div class="suggestions" id="suggestionsBox"></div>
+  </div>
+
+  <!-- RESULT CARD -->
+  <div class="result-card" id="resultCard">
+    <div class="card-header">
+      <div class="card-icon"><i class="fas fa-user"></i></div>
+      <div>
+        <h2 id="resNama">Nama Penerima</h2>
+        <p id="resNoUrut">No. Urut: -</p>
+      </div>
+    </div>
+    
+    <div class="data-row">
+      <span class="label">Alamat</span>
+      <span class="value" id="resAlamat">-</span>
+    </div>
+    <div class="data-row">
+      <span class="label">RT / RW</span>
+      <span class="value" id="resRtRw">-</span>
+    </div>
+    <div class="data-row">
+      <span class="label">Status</span>
+      <span class="value"><span id="resStatus" class="status-badge status-pending">-</span></span>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn btn-salurkan" onclick="updateStatus('salurkan')">
+        <i class="fas fa-check-circle"></i> Salurkan
+      </button>
+      <button class="btn btn-batalkan" onclick="updateStatus('batalkan')">
+        <i class="fas fa-times-circle"></i> Batalkan
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING & EMPTY -->
+  <div class="loading-state" id="loadingState">
+    <div class="spinner"></div>
+    <p>Memproses data...</p>
+  </div>
+  <div class="empty-state" id="emptyState">
+    <i class="fas fa-search-minus" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+    <p>Warga tidak ditemukan. Coba ketik nama lain.</p>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i> <span id="toastMessage">Berhasil</span>
+</div>
+
+<script>
+  // ⚠️ GANTI URL INI DENGAN URL WEB APP ANDA (SAMA SEPERTI DI DASHBOARD)
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzxw2UgSsggFORzt9mtw_BBDBPDOKKBsSgHl0NqH2uZ5xyKUVmkAHctEC0jonwVdWg/exec';
+
+  let allData = [];      // Menyimpan semua data induk untuk pencarian lokal
+  let selectedData = null; // Data warga yang sedang dipilih
+
+  // Fetch data saat halaman dimuat
+  document.addEventListener('DOMContentLoaded', () => {
+    fetchData();
+  });
+
+  async function fetchData() {
+    try {
+      const response = await fetch(API_URL);
+      const result = await response.json();
+      if (result.success) {
+        allData = result.dataInduk;
+      } else {
+        showToast('Gagal memuat data dari server.', 'error');
+      }
+    } catch (error) {
+      showToast('Koneksi gagal. Periksa internet Anda.', 'error');
+    }
+  }
+
+  // Fitur Autocomplete (Suggestion saat ngetik)
+  const inputNama = document.getElementById('inputNama');
+  const suggestionsBox = document.getElementById('suggestionsBox');
+
+  inputNama.addEventListener('input', function() {
+    const query = this.value.toLowerCase().trim();
+    suggestionsBox.innerHTML = '';
+    
+    if (query.length < 2) {
+      suggestionsBox.classList.remove('active');
+      return;
+    }
+
+    // Filter data yang namanya mengandung kata kunci
+    const filtered = allData.filter(d => d.nama.toLowerCase().includes(query)).slice(0, 5);
+    
+    if (filtered.length > 0) {
+      filtered.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.innerHTML = `<strong>${d.nama}</strong><span>RT ${d.rt} / RW ${d.rw} - ${d.alamat}</span>`;
+        div.onclick = () => pilihWarga(d);
+        suggestionsBox.appendChild(div);
+      });
+      suggestionsBox.classList.add('active');
+    } else {
+      suggestionsBox.classList.remove('active');
+    }
+  });
+
+  // Sembunyikan suggestions kalau klik di luar
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-container')) {
+      suggestionsBox.classList.remove('active');
+    }
+  });
+
+  // Fungsi saat salah satu saran diklik
+  function pilihWarga(data) {
+    selectedData = data;
+    suggestionsBox.classList.remove('active');
+    inputNama.value = data.nama;
+    tampilkanKartu(data);
+  }
+
+  // Tombol panah / enter untuk mencari (jika petugas tidak klik saran)
+  function cariPenerima() {
+    const query = inputNama.value.toLowerCase().trim();
+    if (!query) {
+      showToast('Silakan ketik nama warga terlebih dahulu.', 'error');
+      return;
+    }
+
+    const found = allData.find(d => d.nama.toLowerCase() === query) || 
+                  allData.find(d => d.nama.toLowerCase().includes(query));
+    
+    if (found) {
+      pilihWarga(found);
+    } else {
+      document.getElementById('resultCard').classList.remove('active');
+      document.getElementById('emptyState').classList.add('active');
+    }
+  }
+
+  // Tampilkan Card Data Warga
+  function tampilkanKartu(data) {
+    document.getElementById('emptyState').classList.remove('active');
+    
+    document.getElementById('resNama').innerText = data.nama;
+    document.getElementById('resNoUrut').innerText = `No. Urut: ${data.noUrut}`;
+    document.getElementById('resAlamat').innerText = data.alamat;
+    document.getElementById('resRtRw').innerText = `RT ${data.rt} / RW ${data.rw}`;
+    
+    const statusEl = document.getElementById('resStatus');
+    if (data.terimaBeras) {
+      statusEl.innerText = 'SUDAH DITERIMA';
+      statusEl.className = 'status-badge status-done';
+    } else if (data.cetakKartu) {
+      statusEl.innerText = 'KARTU DICETAK';
+      statusEl.className = 'status-badge status-pending';
+    } else {
+      statusEl.innerText = 'SIAP SALUR';
+      statusEl.className = 'status-badge status-pending';
+    }
+
+    document.getElementById('resultCard').classList.add('active');
+  }
+
+  // Fungsi Update Status ke Backend (Salurkan / Batalkan)
+  async function updateStatus(action) {
+    if (!selectedData) return;
+
+    const btnSalurkan = document.querySelector('.btn-salurkan');
+    const btnBatalkan = document.querySelector('.btn-batalkan');
+    
+    // Disable tombol & tunjukkan loading
+    btnSalurkan.disabled = true;
+    btnBatalkan.disabled = true;
+    btnSalurkan.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Proses...';
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: action,
+          noUrut: selectedData.noUrut,
+          nama: selectedData.nama
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        showToast(action === 'salurkan' ? 'Beras berhasil disalurkan!' : 'Penyaluran dibatalkan.', 'success');
+        
+        // Update data lokal agar UI langsung berubah tanpa fetch ulang
+        selectedData.terimaBeras = (action === 'salurkan');
+        selectedData.cetakKartu = (action === 'salurkan');
+        tampilkanKartu(selectedData);
+        
+        // Reset input
+        // inputNama.value = ''; (Opsional: komentar jika ingin input tetap ada)
+      } else {
+        showToast(result.message || 'Gagal menyimpan data.', 'error');
+      }
+    } catch (error) {
+      showToast('Koneksi gagal. Coba lagi.', 'error');
+    } finally {
+      // Kembalikan tombol ke normal
+      btnSalurkan.disabled = false;
+      btnBatalkan.disabled = false;
+      btnSalurkan.innerHTML = '<i class="fas fa-check-circle"></i> Salurkan';
+    }
+  }
+
+  // Helper untuk menampilkan notifikasi (Toast)
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMessage');
+    
+    toastMsg.innerText = message;
+    toast.className = `toast ${type} show`;
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  }
+</script>
+
+</body>
+</html>
