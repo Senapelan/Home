@@ -207,6 +207,16 @@ const KATEGORI_INFO = {
   'Olahraga':       { color:'#84cc16', icon:'fa-futbol' }
 };
 
+/* Mapping kategori per zona KML
+   - null = semua kategori tampil
+   - array = hanya kategori tertentu yang tampil */
+const ZONA_KATEGORI = {
+  batas:     null,
+  bencana:   ['Kebencanaan'],
+  pemukiman: ['Pemerintahan','Kesehatan','Pendidikan','Tempat Ibadah','Keamanan','Olahraga','Pariwisata'],
+  industri:  ['Ekonomi','Infrastruktur']
+};
+
 /* ================== STATE ================== */
 let map, currentLayer = null, streetLayer, satLayer, markerLayer, allData = [], activePopupId = null, countdownTimer = null;
 
@@ -233,8 +243,10 @@ function loadKML(zona) {
     .on('ready', () => { try { map.fitBounds(currentLayer.getBounds(), { padding:[20,20] }); } catch(e){} })
     .on('error', (e) => console.warn('KML load error:', e))
     .addTo(map);
-  if (zona === 'batas') markerLayer.addTo(map);
-  else map.removeLayer(markerLayer);
+
+  // Render marker sesuai zona
+  renderMarkers(zona);
+  updateStats(zona);
 }
 
 /* ================== DATA ================== */
@@ -243,15 +255,22 @@ async function loadAllData() {
     const res = await fetch(API_URL + '?action=getAll');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
-    if (json.ok) { allData = json.data || []; renderMarkers(); updateStats(); }
-    else console.warn('API error:', json.error);
+    if (json.ok) {
+      allData = json.data || [];
+      const zonaAktif = document.getElementById('zonaSelect').value || 'batas';
+      renderMarkers(zonaAktif);
+      updateStats(zonaAktif);
+    } else console.warn('API error:', json.error);
   } catch (e) { console.error('loadAllData error:', e); }
 }
 
-function renderMarkers() {
+function renderMarkers(zona) {
   markerLayer.clearLayers();
+  const filter = ZONA_KATEGORI[zona];
   allData.forEach(item => {
     if (!item.Lat || !item.Lon) return;
+    if (filter && filter.indexOf(item.Kategori) < 0) return;
+
     const info = KATEGORI_INFO[item.Kategori] || { color:'#6b7280', icon:'fa-location-dot' };
     const prio = (item.Prioritas || 'Normal').toLowerCase();
     const pulseClass = prio === 'kritis' ? 'kritis' : prio === 'tinggi' ? 'tinggi' : prio === 'sedang' ? 'sedang' : '';
@@ -262,6 +281,7 @@ function renderMarkers() {
     marker.on('click', () => openPopup(item, marker));
     markerLayer.addLayer(marker);
   });
+  markerLayer.addTo(map);
 }
 
 /* ================== POPUP ================== */
@@ -351,7 +371,7 @@ window.promptEdit = function(id) {
   openModal('Verifikasi NoHP', 'Masukkan NoHP yang digunakan saat input:', 'text', async (val) => {
     if (!val) return;
     if (val.replace(/^'/,'') !== item.NoHP) { showModalMsg('NoHP tidak cocok'); return false; }
-    window.location.href = 'editor.html?edit=' + encodeURIComponent(JSON.stringify(item));
+    window.location.href = 'editpeta.html?edit=' + encodeURIComponent(JSON.stringify(item));
   });
 };
 window.promptDelete = function(id) {
@@ -388,10 +408,13 @@ function buildLegendKategori() {
   document.getElementById('legendKategori').innerHTML = Object.entries(KATEGORI_INFO).map(([name, info]) => `
     <div class="legend-item"><div class="legend-icon" style="background:${info.color};"><i class="fa-solid ${info.icon}"></i></div><span>${name}</span></div>`).join('');
 }
-function updateStats() {
-  document.getElementById('statTotal').textContent = allData.length;
-  document.getElementById('statKritis').textContent = allData.filter(d => (d.Prioritas||'').toLowerCase()==='kritis').length;
-  document.getElementById('statTempo').textContent = allData.filter(d => d.TipeWaktu && d.TipeWaktu !== 'Permanen').length;
+function updateStats(zona) {
+  const z = zona || document.getElementById('zonaSelect').value || 'batas';
+  const filter = ZONA_KATEGORI[z];
+  const list = filter ? allData.filter(d => filter.indexOf(d.Kategori) >= 0) : allData;
+  document.getElementById('statTotal').textContent = list.length;
+  document.getElementById('statKritis').textContent = list.filter(d => (d.Prioritas||'').toLowerCase()==='kritis').length;
+  document.getElementById('statTempo').textContent = list.filter(d => d.TipeWaktu && d.TipeWaktu !== 'Permanen').length;
 }
 
 /* ================== UI EVENTS ================== */
