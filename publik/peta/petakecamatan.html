@@ -4,19 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Peta Wilayah Senapelan</title>
+<link rel="icon" href="https://senapelan.github.io/Home/assets/metatag/petadministrasikecamatan/petaadministrasi512x512.png">
+<meta property="og:image" content="https://senapelan.github.io/Home/assets/metatag/petadministrasikecamatan/petaadministrasi512x512.png">
+<meta property="og:title" content="Peta Wilayah Senapelan">
+<meta property="og:description" content="Peta interaktif wilayah Kecamatan Senapelan">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 <style>
-  * { box-sizing: border-box; margin:0; padding:0; }
-  html, body { height:100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
   #map { position:absolute; inset:0; }
+
+  /* Floating Logo Kiri Atas */
+  .float-logo {
+  position:absolute; top:12px; left:50%; transform:translateX(-50%);
+  z-index:1100;
+  width:48px; height:48px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));
+  animation:floatLogo 3s ease-in-out infinite;
+  pointer-events:none;
+}
+  @keyframes floatLogo {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-6px); }
+  }
+
+  /* Zona Dropdown */
   .zona-dropdown {
     position:absolute; top:12px; right:12px; z-index:1000;
     background:#fff; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.15);
     padding:8px 12px; display:flex; align-items:center; gap:8px;
-    font-size:13px; font-weight:600; color:#1f2937; cursor:pointer; border:1px solid #e5e7eb;
+    font-size:13px; font-weight:600; color:#1f2937; border:1px solid #e5e7eb;
   }
   .zona-dropdown select { border:none; background:transparent; font-weight:600; font-size:13px; color:#1f2937; outline:none; cursor:pointer; }
+
+  /* Daftar Urgensi Panel */
+  .urgensi-panel {
+    position:absolute; top:64px; right:12px; z-index:1000;
+    width:280px; max-width:80vw; background:#fff; border-radius:12px;
+    box-shadow:0 4px 16px rgba(0,0,0,.15); border:1px solid #e5e7eb;
+    overflow:hidden; display:none;
+  }
+  .urgensi-panel.open { display:block; }
+  .urgensi-header {
+    padding:10px 12px; background:linear-gradient(135deg,#dc2626,#f97316);
+    color:#fff; font-size:12px; font-weight:700; display:flex; justify-content:space-between; align-items:center;
+  }
+  .urgensi-header button { background:rgba(255,255,255,.25); border:none; color:#fff; width:24px; height:24px; border-radius:50%; cursor:pointer; font-size:11px; }
+  .urgensi-list { max-height:280px; overflow-y:auto; }
+  .urgensi-item {
+    padding:10px 12px; border-bottom:1px solid #f3f4f6; cursor:pointer;
+    display:flex; align-items:center; gap:8px; font-size:12px;
+  }
+  .urgensi-item:hover { background:#f9fafb; }
+  .urgensi-item:last-child { border-bottom:none; }
+  .urgensi-badge {
+    padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; color:#fff; flex-shrink:0;
+  }
+  .urgensi-badge.kritis { background:#dc2626; }
+  .urgensi-badge.tinggi { background:#f97316; }
+  .urgensi-badge.sedang { background:#eab308; }
+  .urgensi-name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; color:#1f2937; }
+  .urgensi-kat { font-size:10px; color:#6b7280; }
+
+  /* Tombol toggle urgensi di bawah dropdown */
+  .urgensi-toggle {
+    position:absolute; top:64px; right:12px; z-index:999;
+    background:#fff; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,.15);
+    padding:6px 10px; font-size:11px; font-weight:700; color:#dc2626;
+    border:1px solid #e5e7eb; cursor:pointer; display:flex; align-items:center; gap:6px;
+  }
+
+  /* View Toggle */
   .view-toggle {
     position:absolute; bottom:24px; right:12px; z-index:1000;
     background:#fff; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.15);
@@ -24,12 +82,44 @@
   }
   .view-toggle button { border:none; background:#fff; padding:10px 14px; font-size:12px; font-weight:600; color:#6b7280; cursor:pointer; display:flex; align-items:center; gap:6px; transition:.2s; }
   .view-toggle button.active { background:#2563eb; color:#fff; }
+
+  /* Legend Toggle */
   .legend-toggle {
     position:absolute; bottom:24px; left:12px; z-index:1000;
     background:#fff; border-radius:50%; width:48px; height:48px;
     box-shadow:0 4px 16px rgba(0,0,0,.2); border:none; cursor:pointer;
     display:flex; align-items:center; justify-content:center; font-size:18px; color:#2563eb;
   }
+
+  /* Tombol + (Kiri Bawah, di atas legend toggle) */
+  .plus-toggle {
+    position:absolute; bottom:84px; left:12px; z-index:1000;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8); border-radius:50%;
+    width:52px; height:52px; box-shadow:0 6px 20px rgba(37,99,235,.4);
+    border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-size:22px; color:#fff; transition:.2s;
+  }
+  .plus-toggle:hover { transform:scale(1.08); }
+
+  /* Radial Menu */
+  .radial-menu {
+    position:absolute; bottom:84px; left:12px; z-index:1050;
+    width:0; height:0; pointer-events:none;
+  }
+  .radial-menu.open { pointer-events:auto; }
+  .radial-item {
+    position:absolute; width:56px; height:56px; border-radius:50%;
+    background:#fff; box-shadow:0 6px 20px rgba(0,0,0,.25);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; opacity:0; transform:scale(0.3); transition:all .25s;
+    font-size:9px; font-weight:700; color:#1f2937; text-align:center; line-height:1.1;
+  }
+  .radial-menu.open .radial-item { opacity:1; transform:scale(1); }
+  .radial-item i { font-size:16px; margin-bottom:2px; }
+  .radial-item.item1 { background:#2563eb; color:#fff; bottom:0; left:66px; }
+  .radial-item.item2 { background:#10b981; color:#fff; bottom:52px; left:52px; }
+
+  /* Sidebar Legend */
   .sidebar {
     position:absolute; top:0; left:0; bottom:0; width:320px; max-width:85vw;
     background:#fff; z-index:1200; box-shadow:4px 0 24px rgba(0,0,0,.15);
@@ -43,9 +133,31 @@
   .sidebar-body { flex:1; overflow-y:auto; padding:16px; }
   .legend-section { margin-bottom:20px; }
   .legend-section h3 { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:#6b7280; margin-bottom:10px; font-weight:700; }
-  .legend-item { display:flex; align-items:center; gap:10px; padding:8px 6px; border-radius:8px; font-size:13px; color:#1f2937; }
-  .legend-item:hover { background:#f3f4f6; }
-  .legend-icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; flex-shrink:0; }
+
+  /* Kategori Tree */
+  .kat-tree-item { margin-bottom:4px; }
+  .kat-tree-head {
+    display:flex; align-items:center; gap:8px; padding:8px 6px; border-radius:8px;
+    cursor:pointer; font-size:13px; color:#1f2937; font-weight:600;
+  }
+  .kat-tree-head:hover { background:#f3f4f6; }
+  .kat-tree-head .legend-icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; flex-shrink:0; }
+  .kat-tree-head .arrow { margin-left:auto; font-size:10px; color:#9ca3af; transition:.2s; }
+  .kat-tree-item.open .arrow { transform:rotate(90deg); }
+  .kat-tree-count { background:#e5e7eb; color:#374151; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:700; }
+  .kat-tree-children { display:none; padding-left:36px; }
+  .kat-tree-item.open .kat-tree-children { display:block; }
+  .kat-tree-child {
+    padding:6px 8px; font-size:12px; color:#4b5563; cursor:pointer; border-radius:6px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .kat-tree-child:hover { background:#eff6ff; color:#2563eb; }
+
+  /* Warna Batas Legend */
+  .warna-item { display:flex; align-items:center; gap:8px; padding:6px 4px; font-size:12px; color:#374151; }
+  .warna-swatch { width:22px; height:22px; border-radius:6px; border:1px solid #e5e7eb; flex-shrink:0; }
+
+  /* Pulse samples */
   .pulse-sample { width:28px; height:28px; border-radius:50%; position:relative; flex-shrink:0; }
   .pulse-kritis { background:#dc2626; }
   .pulse-kritis::after { content:''; position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 0 rgba(220,38,38,.7); animation:pulseKritis 1s infinite; }
@@ -57,15 +169,38 @@
   @keyframes pulseKritis { 0%{box-shadow:0 0 0 0 rgba(220,38,38,.7)} 70%{box-shadow:0 0 0 18px rgba(220,38,38,0)} 100%{box-shadow:0 0 0 0 rgba(220,38,38,0)} }
   @keyframes pulseTinggi { 0%{box-shadow:0 0 0 0 rgba(249,115,22,.7)} 70%{box-shadow:0 0 0 14px rgba(249,115,22,0)} 100%{box-shadow:0 0 0 0 rgba(249,115,22,0)} }
   @keyframes pulseSedang { 0%{box-shadow:0 0 0 0 rgba(234,179,8,.7)} 70%{box-shadow:0 0 0 10px rgba(234,179,8,0)} 100%{box-shadow:0 0 0 0 rgba(234,179,8,0)} }
+
   .stat-box { background:#f3f4f6; border-radius:10px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; font-size:13px; }
   .stat-box b { color:#2563eb; }
-  .marker-wrapper { position:relative; }
-  .marker-icon { width:40px; height:40px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.3); display:flex; align-items:center; justify-content:center; border:2px solid #fff; overflow:hidden; font-size:16px; color:#fff; }
+
+  /* Marker */
+  .marker-wrapper { position:relative; display:flex; flex-direction:column; align-items:center; }
+  .marker-label {
+    background:rgba(255,255,255,.95); padding:2px 6px; border-radius:6px;
+    font-size:10px; font-weight:700; color:#1f2937; white-space:nowrap;
+    box-shadow:0 2px 6px rgba(0,0,0,.2); margin-bottom:2px; max-width:120px;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .marker-countdown {
+    background:rgba(254,243,199,.95); border:1px solid #fde68a;
+    padding:2px 6px; border-radius:6px; font-size:9px; font-weight:700;
+    color:#92400e; font-family:monospace; margin-bottom:2px;
+    box-shadow:0 2px 6px rgba(0,0,0,.2);
+  }
+  .marker-countdown.expired { background:#fee2e2; border-color:#fecaca; color:#dc2626; }
+  .marker-icon {
+    width:40px; height:40px; border-radius:50%; background:#fff;
+    box-shadow:0 2px 8px rgba(0,0,0,.3); display:flex; align-items:center;
+    justify-content:center; border:2px solid #fff; overflow:hidden;
+    font-size:16px; color:#fff; position:relative;
+  }
   .marker-icon img { width:100%; height:100%; object-fit:cover; }
   .marker-pulse { position:absolute; inset:-4px; border-radius:50%; pointer-events:none; }
   .marker-pulse.kritis { animation:pulseKritis 1s infinite; border:2px solid #dc2626; }
   .marker-pulse.tinggi { animation:pulseTinggi 1.5s infinite; border:2px solid #f97316; }
   .marker-pulse.sedang { animation:pulseSedang 2s infinite; border:2px solid #eab308; }
+
+  /* Popup */
   .leaflet-popup-content-wrapper { border-radius:16px; padding:0; overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,.25); }
   .leaflet-popup-content { margin:0; width:300px !important; max-width:85vw; }
   .popup-header { padding:14px 16px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; display:flex; align-items:center; gap:12px; position:relative; }
@@ -95,39 +230,59 @@
   .countdown-box .time { font-size:16px; font-weight:700; color:#92400e; font-family:monospace; }
   .countdown-box.expired { background:#fee2e2; border-color:#fecaca; }
   .countdown-box.expired .time { color:#dc2626; }
-  .popup-actions { display:flex; gap:8px; padding:12px 16px; border-top:1px solid #e5e7eb; }
-  .popup-actions button { flex:1; padding:10px; border-radius:8px; border:none; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .popup-actions { display:flex; gap:8px; padding:12px 16px; border-top:1px solid #e5e7eb; flex-wrap:wrap; }
+  .popup-actions button { flex:1; min-width:80px; padding:10px; border-radius:8px; border:none; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
   .btn-edit { background:#2563eb; color:#fff; }
   .btn-edit:disabled { background:#d1d5db; cursor:not-allowed; }
   .btn-delete { background:#dc2626; color:#fff; }
+  .btn-sunting { background:#10b981; color:#fff; width:100%; }
+
+  /* Modal */
   .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:2000; display:none; align-items:center; justify-content:center; padding:16px; }
   .modal-overlay.open { display:flex; }
-  .modal { background:#fff; border-radius:16px; max-width:400px; width:100%; padding:20px; box-shadow:0 16px 48px rgba(0,0,0,.3); }
+  .modal { background:#fff; border-radius:16px; max-width:420px; width:100%; padding:20px; box-shadow:0 16px 48px rgba(0,0,0,.3); max-height:90vh; overflow-y:auto; }
   .modal h3 { font-size:16px; margin-bottom:12px; }
-  .modal input { width:100%; padding:12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; margin-bottom:12px; outline:none; }
-  .modal input:focus { border-color:#2563eb; }
-  .modal-actions { display:flex; gap:8px; }
+  .modal input, .modal textarea, .modal select { width:100%; padding:11px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; margin-bottom:10px; outline:none; font-family:inherit; }
+  .modal input:focus, .modal textarea:focus { border-color:#2563eb; }
+  .modal-actions { display:flex; gap:8px; margin-top:8px; }
   .modal-actions button { flex:1; padding:10px; border-radius:8px; border:none; font-weight:600; cursor:pointer; font-size:13px; }
   .modal-actions .cancel { background:#f3f4f6; color:#374151; }
-  .modal-actions .confirm { background:#dc2626; color:#fff; }
+  .modal-actions .confirm { background:#2563eb; color:#fff; }
   .modal-msg { font-size:12px; color:#dc2626; margin-bottom:8px; display:none; }
   .modal-msg.show { display:block; }
+
+  /* Loading */
   .loading { position:absolute; inset:0; background:rgba(255,255,255,.85); z-index:1500; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; }
   .loading.hidden { display:none; }
   .spinner { width:40px; height:40px; border:4px solid #e5e7eb; border-top-color:#2563eb; border-radius:50%; animation:spin 1s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  @media (max-width: 480px) {
+
+  /* Distance label */
+  .dist-tooltip { background:#1f2937; color:#fff; border:none; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; }
+  .dist-tooltip::before { display:none; }
+
+  @media (max-width:480px) {
     .sidebar { width:100vw; max-width:100vw; }
     .zona-dropdown { top:8px; right:8px; padding:6px 10px; font-size:12px; }
+    .urgensi-toggle { top:56px; right:8px; }
+    .urgensi-panel { top:56px; right:8px; }
     .view-toggle { bottom:16px; right:8px; }
     .view-toggle button { padding:8px 10px; font-size:11px; }
     .legend-toggle { bottom:16px; left:8px; width:44px; height:44px; }
+    .plus-toggle { bottom:68px; left:8px; width:46px; height:46px; font-size:18px; }
+    .radial-item { width:50px; height:50px; font-size:8px; }
+    .radial-item.item1 { left:56px; }
+    .radial-item.item2 { bottom:46px; left:46px; }
+    .float-logo { width:38px; height:38px; top:8px; left:8px; }
     .leaflet-popup-content { width:280px !important; }
   }
 </style>
 </head>
 <body>
 <div id="map"></div>
+
+<img class="float-logo" src="https://senapelan.github.io/Home/assets/metatag/petadministrasikecamatan/petaadministrasi512x512.png" alt="Logo">
+
 <div class="zona-dropdown">
   <i class="fa-solid fa-layer-group" style="color:#2563eb;"></i>
   <select id="zonaSelect">
@@ -137,11 +292,26 @@
     <option value="industri">Zona Industri</option>
   </select>
 </div>
+
+<button class="urgensi-toggle" id="urgensiToggle"><i class="fa-solid fa-triangle-exclamation"></i> Daftar Urgensi</button>
+<div class="urgensi-panel" id="urgensiPanel">
+  <div class="urgensi-header"><span>🚨 Daftar Urgensi</span><button onclick="document.getElementById('urgensiPanel').classList.remove('open')"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="urgensi-list" id="urgensiList"></div>
+</div>
+
 <div class="view-toggle">
   <button id="btnStreet" class="active"><i class="fa-solid fa-road"></i> Street</button>
   <button id="btnSat"><i class="fa-solid fa-satellite"></i> Satelit</button>
 </div>
+
 <button class="legend-toggle" id="legendToggle"><i class="fa-solid fa-list"></i></button>
+
+<button class="plus-toggle" id="plusToggle"><i class="fa-solid fa-plus"></i></button>
+<div class="radial-menu" id="radialMenu">
+  <div class="radial-item item1" onclick="goInputData()"><i class="fa-solid fa-pen-to-square"></i>Input Data</div>
+  <div class="radial-item item2" onclick="openSayaDisini()"><i class="fa-solid fa-location-dot"></i>Saya di Sini</div>
+</div>
+
 <div class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2><i class="fa-solid fa-map-location-dot"></i> Legenda Peta</h2>
@@ -149,8 +319,12 @@
   </div>
   <div class="sidebar-body">
     <div class="legend-section">
-      <h3>Kategori</h3>
+      <h3>Kategori (Klik untuk lihat titik)</h3>
       <div id="legendKategori"></div>
+    </div>
+    <div class="legend-section">
+      <h3>Warna Batas Wilayah</h3>
+      <div id="legendWarna"></div>
     </div>
     <div class="legend-section">
       <h3>Status Denyut (Prioritas)</h3>
@@ -167,6 +341,8 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Verifikasi -->
 <div class="modal-overlay" id="modal">
   <div class="modal">
     <h3 id="modalTitle">Verifikasi</h3>
@@ -178,6 +354,44 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Saya di Sini -->
+<div class="modal-overlay" id="modalSaya">
+  <div class="modal">
+    <h3><i class="fa-solid fa-location-dot" style="color:#10b981;"></i> Saya di Sini</h3>
+    <div class="modal-msg" id="sayaMsg"></div>
+    <input type="text" id="sayaNama" placeholder="Nama Anda *">
+    <input type="text" id="sayaSedang" placeholder="Sedang apa? *">
+    <textarea id="sayaPenjelasan" placeholder="Jelaskan kenapa Anda di sini..."></textarea>
+    <div style="margin-bottom:10px;">
+      <button class="btn" style="background:#10b981;color:#fff;padding:10px;border:none;border-radius:8px;width:100%;cursor:pointer;font-weight:600;" onclick="sayaGetLoc()"><i class="fa-solid fa-location-crosshairs"></i> Ambil Lokasi Saya</button>
+      <div id="sayaLocStatus" style="font-size:11px;color:#6b7280;margin-top:6px;">Belum ada lokasi</div>
+    </div>
+    <div id="sayaMap" style="height:180px;border-radius:10px;margin-bottom:10px;"></div>
+    <input type="file" id="sayaFoto" accept="image/*" multiple style="margin-bottom:10px;">
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeSayaDisini()">Batal</button>
+      <button class="confirm" style="background:#10b981;" onclick="submitSayaDisini()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Sunting (Bantu Lengkapi) -->
+<div class="modal-overlay" id="modalSunting">
+  <div class="modal">
+    <h3><i class="fa-solid fa-pen" style="color:#10b981;"></i> Bantu Lengkapi Data</h3>
+    <div class="modal-msg" id="suntingMsg"></div>
+    <p style="font-size:12px;color:#6b7280;margin-bottom:10px;">Beri tahu penginput apa yang salah/kurang. Pesan akan dikirim via WhatsApp ke NoHP penginput.</p>
+    <input type="text" id="suntingNoHP" placeholder="NoHP Anda (penyunting) *">
+    <textarea id="suntingKoreksi" placeholder="Apa yang salah / kurang? *"></textarea>
+    <div id="suntingInfo" style="font-size:11px;color:#6b7280;margin-bottom:10px;"></div>
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeSunting()">Batal</button>
+      <button class="confirm" style="background:#10b981;" onclick="submitSunting()">Kirim via WA</button>
+    </div>
+  </div>
+</div>
+
 <div class="loading" id="loading">
   <div class="spinner"></div>
   <div style="font-size:13px;color:#6b7280;">Memuat peta...</div>
@@ -187,7 +401,7 @@
 <script src="https://unpkg.com/leaflet-omnivore@0.3.4/leaflet-omnivore.min.js"></script>
 <script>
 /* ================== KONFIGURASI ================== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzJSbB9Zka0-I_wqttDlZBCl_PPDiP9mPwemeMsh5EQMRJci8siuPfKujyfLFsHuelgew/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwxerxMfSdBp0Uywkltsph7igm_wuFTH0-J-3AABw8cJzBXvbNtoPNl6kKe02i-ZyNAkg/exec';
 const KML_URLS = {
   batas:     'https://senapelan.github.io/Home/publik/peta/bataswilayah.kml',
   bencana:   'https://senapelan.github.io/Home/publik/peta/bencana.kml',
@@ -204,23 +418,32 @@ const KATEGORI_INFO = {
   'Keamanan':       { color:'#374151', icon:'fa-shield-halved' },
   'Kebencanaan':    { color:'#991b1b', icon:'fa-triangle-exclamation' },
   'Pariwisata':     { color:'#06b6d4', icon:'fa-camera-retro' },
-  'Olahraga':       { color:'#84cc16', icon:'fa-futbol' }
+  'Olahraga':       { color:'#84cc16', icon:'fa-futbol' },
+  'Saya Disini':    { color:'#10b981', icon:'fa-location-dot' }
 };
-
-/* Mapping kategori per zona KML
-   - null = semua kategori tampil
-   - array = hanya kategori tertentu yang tampil */
 const ZONA_KATEGORI = {
   batas:     null,
   bencana:   ['Kebencanaan'],
   pemukiman: ['Pemerintahan','Kesehatan','Pendidikan','Tempat Ibadah','Keamanan','Olahraga','Pariwisata'],
   industri:  ['Ekonomi','Infrastruktur']
 };
+const WARNA_BATAS_DEFAULT = {
+  batas:     { warna:'#2563eb', opacity:0.15, keterangan:'Batas Wilayah' },
+  bencana:   { warna:'#dc2626', opacity:0.15, keterangan:'Zona Bencana' },
+  pemukiman: { warna:'#16a34a', opacity:0.15, keterangan:'Zona Pemukiman' },
+  industri:  { warna:'#f97316', opacity:0.15, keterangan:'Zona Industri' }
+};
 
 /* ================== STATE ================== */
 let map, currentLayer = null, streetLayer, satLayer, markerLayer, allData = [], activePopupId = null, countdownTimer = null;
+let markerMap = {};
+let warnaBatas = Object.assign({}, WARNA_BATAS_DEFAULT);
+let currentZona = 'batas';
+let distMode = false, distPoints = [], distLine = null, distMarkers = [];
+let sayaMiniMap = null, sayaMiniMarker = null, sayaLat = null, sayaLng = null;
+let suntingTarget = null;
 
-/* ================== INIT MAP ================== */
+/* ================== INIT ================== */
 function initMap() {
   map = L.map('map', { zoomControl: true }).setView([0.5321, 101.4512], 14);
   streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap', maxZoom:19 });
@@ -228,25 +451,68 @@ function initMap() {
   streetLayer.addTo(map);
   markerLayer = L.layerGroup().addTo(map);
   buildLegendKategori();
-  try { loadKML('batas'); } catch(e) { console.warn('KML error:', e); }
+
+  // Tombol Ukur Jarak
+  L.Control.Distance = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd: function() {
+      const btn = L.DomUtil.create('button', '');
+      btn.innerHTML = '<i class="fa-solid fa-ruler"></i>';
+      btn.title = 'Ukur Jarak';
+      btn.style.cssText = 'background:#fff;border:none;width:34px;height:34px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;font-size:14px;color:#2563eb;';
+      btn.onclick = toggleDistMode;
+      return btn;
+    }
+  });
+  map.addControl(new L.Control.Distance());
+
+  loadWarnaBatas().then(() => {
+    try { loadKML('batas'); } catch(e) { console.warn('KML error:', e); }
+  });
   loadAllData().finally(() => document.getElementById('loading').classList.add('hidden'));
   setTimeout(() => document.getElementById('loading').classList.add('hidden'), 6000);
 }
 
+async function loadWarnaBatas() {
+  try {
+    const res = await fetch(API_URL + '?action=getWarnaBatas');
+    const json = await res.json();
+    if (json.ok && json.data) {
+      warnaBatas = Object.assign({}, WARNA_BATAS_DEFAULT, json.data);
+    }
+  } catch(e) { console.warn('warna error:', e); }
+  buildLegendWarna();
+}
+
 /* ================== KML ================== */
 function loadKML(zona) {
+  currentZona = zona;
   if (currentLayer) { map.removeLayer(currentLayer); currentLayer = null; }
   if (typeof omnivore === 'undefined') { setTimeout(() => loadKML(zona), 500); return; }
   const url = KML_URLS[zona];
   if (!url) return;
+
   currentLayer = omnivore.kml(url)
-    .on('ready', () => { try { map.fitBounds(currentLayer.getBounds(), { padding:[20,20] }); } catch(e){} })
+    .on('ready', () => {
+      try { map.fitBounds(currentLayer.getBounds(), { padding:[20,20] }); } catch(e){}
+      applyKMLStyle(zona);
+    })
     .on('error', (e) => console.warn('KML load error:', e))
     .addTo(map);
 
-  // Render marker sesuai zona
   renderMarkers(zona);
   updateStats(zona);
+}
+
+function applyKMLStyle(zona) {
+  if (!currentLayer) return;
+  const w = warnaBatas[zona] || WARNA_BATAS_DEFAULT[zona];
+  if (!w) return;
+  currentLayer.eachLayer(layer => {
+    if (layer.setStyle) {
+      layer.setStyle({ color: w.warna, fillColor: w.warna, fillOpacity: w.opacity, weight: 2 });
+    }
+  });
 }
 
 /* ================== DATA ================== */
@@ -257,31 +523,86 @@ async function loadAllData() {
     const json = await res.json();
     if (json.ok) {
       allData = json.data || [];
-      const zonaAktif = document.getElementById('zonaSelect').value || 'batas';
-      renderMarkers(zonaAktif);
-      updateStats(zonaAktif);
+      renderMarkers(currentZona);
+      updateStats(currentZona);
+      buildLegendKategori();
+      buildUrgensi();
     } else console.warn('API error:', json.error);
   } catch (e) { console.error('loadAllData error:', e); }
 }
 
+function getFilteredData(zona) {
+  const filter = ZONA_KATEGORI[zona];
+  if (!filter) return allData;
+  return allData.filter(d => filter.indexOf(d.Kategori) >= 0);
+}
+
 function renderMarkers(zona) {
   markerLayer.clearLayers();
-  const filter = ZONA_KATEGORI[zona];
-  allData.forEach(item => {
+  markerMap = {};
+  const list = getFilteredData(zona);
+  list.forEach(item => {
     if (!item.Lat || !item.Lon) return;
-    if (filter && filter.indexOf(item.Kategori) < 0) return;
-
     const info = KATEGORI_INFO[item.Kategori] || { color:'#6b7280', icon:'fa-location-dot' };
     const prio = (item.Prioritas || 'Normal').toLowerCase();
     const pulseClass = prio === 'kritis' ? 'kritis' : prio === 'tinggi' ? 'tinggi' : prio === 'sedang' ? 'sedang' : '';
+
+    let countdownHtml = '';
+    if (item.TipeWaktu && item.TipeWaktu !== 'Permanen' && item.ExpiredAt) {
+      countdownHtml = `<div class="marker-countdown" id="mcd-${item.ID}">⏳ --</div>`;
+    }
+    const labelHtml = item.Nama ? `<div class="marker-label">${escapeHtml(item.Nama)}</div>` : '';
     const iconHtml = item.IconURL ? `<img src="${item.IconURL}" alt="">` : `<i class="fa-solid ${info.icon}" style="color:${info.color};font-size:18px;"></i>`;
-    const markerHtml = `<div class="marker-wrapper"><div class="marker-pulse ${pulseClass}"></div><div class="marker-icon" style="border-color:${info.color};">${iconHtml}</div></div>`;
-    const icon = L.divIcon({ html:markerHtml, className:'', iconSize:[40,40], iconAnchor:[20,20], popupAnchor:[0,-20] });
+
+    const markerHtml = `
+      <div class="marker-wrapper">
+        ${countdownHtml}
+        ${labelHtml}
+        <div style="position:relative;">
+          <div class="marker-pulse ${pulseClass}"></div>
+          <div class="marker-icon" style="border-color:${info.color};">${iconHtml}</div>
+        </div>
+      </div>`;
+
+    const icon = L.divIcon({ html:markerHtml, className:'', iconSize:[40,40], iconAnchor:[20,20], popupAnchor:[0,-30] });
     const marker = L.marker([item.Lat, item.Lon], { icon });
     marker.on('click', () => openPopup(item, marker));
     markerLayer.addLayer(marker);
+    markerMap[item.ID] = marker;
+
+    if (item.TipeWaktu && item.TipeWaktu !== 'Permanen' && item.ExpiredAt) {
+      startMarkerCountdown(item);
+    }
   });
   markerLayer.addTo(map);
+}
+
+function startMarkerCountdown(item) {
+  const expired = new Date(item.ExpiredAt).getTime();
+  function tick() {
+    const el = document.getElementById('mcd-' + item.ID);
+    if (!el) return;
+    const diff = expired - Date.now();
+    if (diff <= 0) { el.textContent = 'EXPIRED'; el.classList.add('expired'); return; }
+    el.textContent = '⏳ ' + formatCountdownShort(diff);
+  }
+  tick();
+  const t = setInterval(tick, 1000);
+  // stop when marker removed
+  setTimeout(() => { if (!document.getElementById('mcd-' + item.ID)) clearInterval(t); }, 60000);
+}
+
+function formatCountdownShort(ms) {
+  const totalSec = Math.floor(ms/1000);
+  const days = Math.floor(totalSec/86400), hours = Math.floor((totalSec%86400)/3600), mins = Math.floor((totalSec%3600)/60), secs = totalSec%60;
+  if (days >= 365) return `${Math.floor(days/365)}Thn`;
+  if (days >= 30) return `${Math.floor(days/30)}Bln ${days%30}Hr`;
+  if (days >= 1) return `${days}Hr ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}`;
+  return `${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
 /* ================== POPUP ================== */
@@ -325,11 +646,13 @@ function openPopup(item, marker) {
     <div class="popup-actions">
       <button class="btn-edit" ${canEdit?'':'disabled'} onclick="promptEdit('${item.ID}')"><i class="fa-solid fa-pen"></i> Edit</button>
       <button class="btn-delete" onclick="promptDelete('${item.ID}')"><i class="fa-solid fa-trash"></i> Hapus</button>
+      <button class="btn-sunting" onclick="openSunting('${item.ID}')"><i class="fa-brands fa-whatsapp"></i> Bantu Lengkapi (WA)</button>
     </div>`;
   L.popup({ maxWidth:320, closeButton:false, className:'custom-popup' }).setLatLng([item.Lat, item.Lon]).setContent(popupHtml).openOn(map);
   map.on('popupclose', () => { if (activePopupId === item.ID) { activePopupId = null; if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; } } });
   if (item.TipeWaktu && item.TipeWaktu !== 'Permanen' && item.ExpiredAt) startCountdown(item);
 }
+
 function closePopup() { map.closePopup(); }
 window.slideMove = function(id, dir) {
   const slider = document.getElementById('slider-' + id); if (!slider) return;
@@ -340,7 +663,7 @@ window.slideMove = function(id, dir) {
   dots.forEach((d,i) => d.classList.toggle('active', i===idx));
 };
 
-/* ================== COUNTDOWN ================== */
+/* ================== COUNTDOWN POPUP ================== */
 function startCountdown(item) {
   if (countdownTimer) clearInterval(countdownTimer);
   const expired = new Date(item.ExpiredAt).getTime();
@@ -403,15 +726,241 @@ document.getElementById('modalConfirm').onclick = async () => {
   if (modalCallback) { const res = await modalCallback(val); if (res !== false) closeModal(); }
 };
 
-/* ================== LEGEND & STATS ================== */
+/* ================== LEGEND KATEGORI TREE ================== */
 function buildLegendKategori() {
-  document.getElementById('legendKategori').innerHTML = Object.entries(KATEGORI_INFO).map(([name, info]) => `
-    <div class="legend-item"><div class="legend-icon" style="background:${info.color};"><i class="fa-solid ${info.icon}"></i></div><span>${name}</span></div>`).join('');
+  const container = document.getElementById('legendKategori');
+  const cats = Object.keys(KATEGORI_INFO);
+  container.innerHTML = cats.map(kat => {
+    const info = KATEGORI_INFO[kat];
+    const list = allData.filter(d => d.Kategori === kat);
+    const children = list.map(d =>
+      `<div class="kat-tree-child" onclick="flyToItem('${d.ID}')">${escapeHtml(d.Nama || '(Tanpa nama)')}</div>`
+    ).join('') || '<div class="kat-tree-child" style="color:#9ca3af;cursor:default;">Belum ada data</div>';
+    return `
+      <div class="kat-tree-item" data-kat="${kat}">
+        <div class="kat-tree-head" onclick="toggleKatTree(this)">
+          <div class="legend-icon" style="background:${info.color};"><i class="fa-solid ${info.icon}"></i></div>
+          <span>${kat}</span>
+          <span class="kat-tree-count">${list.length}</span>
+          <i class="fa-solid fa-chevron-right arrow"></i>
+        </div>
+        <div class="kat-tree-children">${children}</div>
+      </div>`;
+  }).join('');
 }
+
+window.toggleKatTree = function(el) {
+  el.parentElement.classList.toggle('open');
+};
+
+window.flyToItem = function(id) {
+  const item = allData.find(d => d.ID === id);
+  if (!item) return;
+  document.getElementById('sidebar').classList.remove('open');
+  map.flyTo([item.Lat, item.Lon], 18, { duration: 1 });
+  setTimeout(() => {
+    const marker = markerMap[id];
+    if (marker) openPopup(item, marker);
+  }, 1100);
+};
+
+/* ================== LEGEND WARNA ================== */
+function buildLegendWarna() {
+  const el = document.getElementById('legendWarna');
+  const order = ['batas','bencana','pemukiman','industri'];
+  el.innerHTML = order.map(z => {
+    const w = warnaBatas[z] || WARNA_BATAS_DEFAULT[z];
+    return `<div class="warna-item"><div class="warna-swatch" style="background:${w.warna};opacity:${Math.max(w.opacity,0.3)};"></div><span>${w.keterangan}</span></div>`;
+  }).join('');
+}
+
+/* ================== URGENSI ================== */
+function buildUrgensi() {
+  const list = allData.filter(d => ['kritis','tinggi','sedang'].indexOf((d.Prioritas||'').toLowerCase()) >= 0);
+  const order = { kritis:0, tinggi:1, sedang:2 };
+  list.sort((a,b) => (order[(a.Prioritas||'').toLowerCase()]||9) - (order[(b.Prioritas||'').toLowerCase()]||9));
+  const el = document.getElementById('urgensiList');
+  if (!list.length) {
+    el.innerHTML = '<div style="padding:16px;text-align:center;color:#9ca3af;font-size:12px;">Tidak ada data urgensi</div>';
+    return;
+  }
+  el.innerHTML = list.map(d => {
+    const p = (d.Prioritas||'').toLowerCase();
+    return `<div class="urgensi-item" onclick="flyToItem('${d.ID}')">
+      <span class="urgensi-badge ${p}">${d.Prioritas}</span>
+      <div class="urgensi-name">${escapeHtml(d.Nama||'-')}<div class="urgensi-kat">${d.Kategori}</div></div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('urgensiToggle').onclick = () => {
+  document.getElementById('urgensiPanel').classList.toggle('open');
+};
+
+/* ================== UKUR JARAK ================== */
+function toggleDistMode() {
+  distMode = !distMode;
+  if (distMode) {
+    map.getContainer().style.cursor = 'crosshair';
+    map.on('click', onDistClick);
+  } else {
+    map.getContainer().style.cursor = '';
+    map.off('click', onDistClick);
+    clearDist();
+  }
+}
+function onDistClick(e) {
+  distPoints.push(e.latlng);
+  const m = L.circleMarker(e.latlng, { radius:5, color:'#2563eb', fillColor:'#2563eb', fillOpacity:1 }).addTo(map);
+  distMarkers.push(m);
+  if (distPoints.length > 1) {
+    if (distLine) map.removeLayer(distLine);
+    distLine = L.polyline(distPoints, { color:'#2563eb', weight:3, dashArray:'6,6' }).addTo(map);
+    let total = 0;
+    for (let i=1; i<distPoints.length; i++) total += distPoints[i-1].distanceTo(distPoints[i]);
+    const txt = total > 1000 ? (total/1000).toFixed(2) + ' km' : Math.round(total) + ' m';
+    distLine.bindTooltip('Total: ' + txt, { permanent:true, className:'dist-tooltip', direction:'center' }).openTooltip();
+  }
+  if (distPoints.length > 1) {
+    let total = 0;
+    for (let i=1; i<distPoints.length; i++) total += distPoints[i-1].distanceTo(distPoints[i]);
+    const txt = total > 1000 ? (total/1000).toFixed(2) + ' km' : Math.round(total) + ' m';
+    const last = distMarkers[distMarkers.length-1];
+    last.bindTooltip(txt, { permanent:true, className:'dist-tooltip', direction:'top' }).openTooltip();
+  }
+}
+function clearDist() {
+  distPoints.forEach((p, i) => { if (distMarkers[i]) map.removeLayer(distMarkers[i]); });
+  distPoints = []; distMarkers = [];
+  if (distLine) { map.removeLayer(distLine); distLine = null; }
+}
+
+/* ================== RADIAL MENU ================== */
+document.getElementById('plusToggle').onclick = () => {
+  document.getElementById('radialMenu').classList.toggle('open');
+};
+window.goInputData = function() {
+  window.location.href = 'https://senapelan.github.io/Home/publik/peta/editpeta.html';
+};
+window.openSayaDisini = function() {
+  document.getElementById('radialMenu').classList.remove('open');
+  document.getElementById('modalSaya').classList.add('open');
+  if (!sayaMiniMap) {
+    sayaMiniMap = L.map('sayaMap').setView([0.5321, 101.4512], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(sayaMiniMap);
+    sayaMiniMap.on('click', e => { sayaLat = e.latlng.lat; sayaLng = e.latlng.lng; setSayaMarker(sayaLat, sayaLng); });
+  }
+  setTimeout(() => sayaMiniMap.invalidateSize(), 100);
+};
+window.closeSayaDisini = function() {
+  document.getElementById('modalSaya').classList.remove('open');
+};
+function setSayaMarker(lat, lng) {
+  if (sayaMiniMarker) sayaMiniMap.removeLayer(sayaMiniMarker);
+  sayaMiniMarker = L.marker([lat,lng]).addTo(sayaMiniMap);
+  sayaMiniMap.setView([lat,lng], 16);
+  document.getElementById('sayaLocStatus').textContent = `📍 ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+}
+window.sayaGetLoc = function() {
+  if (!navigator.geolocation) { alert('Geolocation tidak didukung'); return; }
+  document.getElementById('sayaLocStatus').textContent = '⏳ Mendapatkan lokasi...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    sayaLat = pos.coords.latitude; sayaLng = pos.coords.longitude;
+    setSayaMarker(sayaLat, sayaLng);
+  }, err => { document.getElementById('sayaLocStatus').textContent = '❌ ' + err.message; }, { enableHighAccuracy:true, timeout:10000 });
+};
+window.submitSayaDisini = async function() {
+  const nama = document.getElementById('sayaNama').value.trim();
+  const sedang = document.getElementById('sayaSedang').value.trim();
+  const penjelasan = document.getElementById('sayaPenjelasan').value.trim();
+  const msg = document.getElementById('sayaMsg');
+  msg.classList.remove('show');
+  if (!nama || !sedang) { msg.textContent = 'Nama & Sedang apa wajib diisi'; msg.classList.add('show'); return; }
+  if (!sayaLat || !sayaLng) { msg.textContent = 'Lokasi wajib dipilih'; msg.classList.add('show'); return; }
+
+  const files = Array.from(document.getElementById('sayaFoto').files || []);
+  const fotos = [];
+  for (const f of files) {
+    if (f.size > 10*1024*1024) continue;
+    fotos.push({ data: await fileToBase64(f), mime: f.type });
+  }
+
+  const payload = {
+    action: 'saveSayaDisini',
+    Nama: nama,
+    SedangApa: sedang,
+    Penjelasan: penjelasan,
+    Latitude: sayaLat,
+    Longitude: sayaLng,
+    TipeWaktu: '1 Hari',
+    fotos: fotos
+  };
+  try {
+    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(payload) });
+    const json = await res.json();
+    if (json.ok) {
+      closeSayaDisini();
+      loadAllData();
+      setTimeout(() => { map.flyTo([sayaLat, sayaLng], 17); }, 500);
+    } else {
+      msg.textContent = json.error || 'Gagal menyimpan';
+      msg.classList.add('show');
+    }
+  } catch(e) { msg.textContent = 'Error: ' + e.message; msg.classList.add('show'); }
+};
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = e => resolve(e.target.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+/* ================== SUNTING (WA) ================== */
+window.openSunting = function(id) {
+  const item = allData.find(d => d.ID === id); if (!item) return;
+  suntingTarget = item;
+  document.getElementById('suntingNoHP').value = '';
+  document.getElementById('suntingKoreksi').value = '';
+  document.getElementById('suntingMsg').classList.remove('show');
+  document.getElementById('suntingInfo').textContent = `Target: ${item.Nama || '-'} (Penginput: ${item.Pelapor || '-'}, NoHP: ${item.NoHP || '-'})`;
+  document.getElementById('modalSunting').classList.add('open');
+};
+window.closeSunting = function() {
+  document.getElementById('modalSunting').classList.remove('open');
+};
+window.submitSunting = async function() {
+  const nohp = document.getElementById('suntingNoHP').value.trim();
+  const koreksi = document.getElementById('suntingKoreksi').value.trim();
+  const msg = document.getElementById('suntingMsg');
+  msg.classList.remove('show');
+  if (!nohp || !koreksi) { msg.textContent = 'NoHP & koreksi wajib diisi'; msg.classList.add('show'); return; }
+  if (!suntingTarget) return;
+  if (!suntingTarget.NoHP) { msg.textContent = 'Penginput tidak mencantumkan NoHP'; msg.classList.add('show'); return; }
+
+  // Kirim ke backend (log)
+  try {
+    await fetch(API_URL, { method:'POST', body: JSON.stringify({
+      action: 'saveSunting',
+      ID: suntingTarget.ID,
+      Nama: suntingTarget.Nama,
+      Koreksi: koreksi,
+      NoHP_Penyunting: nohp
+    })});
+  } catch(e) {}
+
+  // Buka WA
+  const pesan = `Halo, saya ${suntingTarget.Pelapor || 'pengunjung'} ingin membantu melengkapi data "${suntingTarget.Nama || '-'}".\n\nKoreksi: ${koreksi}\n\nDari penyunting (NoHP: ${nohp})`;
+  const waUrl = `https://wa.me/${suntingTarget.NoHP.replace(/^0/,'62')}?text=${encodeURIComponent(pesan)}`;
+  window.open(waUrl, '_blank');
+  closeSunting();
+};
+
+/* ================== STATS ================== */
 function updateStats(zona) {
-  const z = zona || document.getElementById('zonaSelect').value || 'batas';
-  const filter = ZONA_KATEGORI[z];
-  const list = filter ? allData.filter(d => filter.indexOf(d.Kategori) >= 0) : allData;
+  const z = zona || currentZona || 'batas';
+  const list = getFilteredData(z);
   document.getElementById('statTotal').textContent = list.length;
   document.getElementById('statKritis').textContent = list.filter(d => (d.Prioritas||'').toLowerCase()==='kritis').length;
   document.getElementById('statTempo').textContent = list.filter(d => d.TipeWaktu && d.TipeWaktu !== 'Permanen').length;
