@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Publik — TIM LESTARI SENAPELAN</title>
+
+<!-- SEO -->
+<meta name="title" content="Monitoring Publik TIM LESTARI SENAPELAN — Pembersihan Parit & Drainase">
+<meta name="description" content="Pantau progres operasi pembersihan parit & drainase Kecamatan Senapelan secara transparan. Data lokasi, jadwal, personil, dan foto lapangan.">
+<meta name="keywords" content="monitoring drainase, parit Senapelan, TIM LESTARI, Pekanbaru, transparansi publik">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Kecamatan Senapelan">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://senapelan.github.io/Home/publik/senapelankencana/monitoringtimlestarisenapelan.html">
+<meta property="og:title" content="Monitoring Publik TIM LESTARI SENAPELAN">
+<meta property="og:description" content="Pantau progres pembersihan parit & drainase Kecamatan Senapelan secara transparan.">
+<meta property="og:image" content="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Monitoring Publik TIM LESTARI SENAPELAN">
+<meta name="twitter:description" content="Pantau progres pembersihan parit & drainase Kecamatan Senapelan.">
+<meta name="twitter:image" content="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png">
+
+<link rel="icon" type="image/png" href="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png">
+<link rel="apple-touch-icon" href="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#667eea;--primary-dark:#5a67d8;--secondary:#764ba2;
+  --success:#48bb78;--warning:#ed8936;--danger:#fc8181;--info:#4299e1;
+  --dark:#1a202c;--gray-900:#2d3748;--gray-700:#4a5568;--gray-500:#a0aec0;
+  --gray-300:#e2e8f0;--gray-100:#f7fafc;--white:#fff;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,.1);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.15);
+  --shadow-xl:0 20px 60px rgba(0,0,0,.2);
+  --radius:16px;--radius-sm:10px;
+  --transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+body{font-family:'Inter',sans-serif;background:#f0f2f5;color:var(--dark);min-height:100vh}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--gray-100)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:10px}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--primary),var(--secondary));padding:14px 0;position:sticky;top:0;z-index:1000;box-shadow:var(--shadow-lg)}
+.header-content{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo-section{display:flex;align-items:center;gap:12px}
+.logo-icon{width:46px;height:46px;background:rgba(255,255,255,.95);border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-icon img{width:100%;height:100%;object-fit:contain}
+.logo-text h1{color:#fff;font-size:17px;font-weight:800}
+.logo-text span{color:rgba(255,255,255,.85);font-size:11px;font-weight:500}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-header{background:#fff;color:var(--primary);border:none;padding:9px 16px;border-radius:50px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:var(--transition);box-shadow:var(--shadow-sm);text-decoration:none}
+.btn-header:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-header.gray{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(10px)}
+.btn-header.gray:hover{background:rgba(255,255,255,.35)}
+.btn-refresh{background:rgba(255,255,255,.2);color:#fff;border:none;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:14px;transition:var(--transition);backdrop-filter:blur(10px)}
+.btn-refresh:hover{background:rgba(255,255,255,.35);transform:rotate(180deg)}
+.btn-refresh.loading i{animation:spin 1s linear infinite}
+
+/* MAIN */
+.main-content{max-width:1400px;margin:0 auto;padding:18px}
+
+/* HERO / BANNER */
+.hero{background:linear-gradient(135deg,rgba(102,126,234,.1),rgba(118,75,162,.1));border:1px solid rgba(102,126,234,.2);border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.hero-text h2{font-size:18px;font-weight:800;color:var(--dark);margin-bottom:4px}
+.hero-text p{font-size:12.5px;color:var(--gray-700);line-height:1.5;max-width:680px}
+.hero-badge{background:var(--success);color:#fff;padding:8px 16px;border-radius:50px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:var(--shadow-sm)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;padding:14px 16px;border-radius:var(--radius);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:12px;transition:var(--transition)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.stat-info h3{font-size:19px;font-weight:800;line-height:1.1}
+.stat-info p{font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+
+/* SECTION TITLE */
+.section-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--gray-700);margin:18px 0 10px;padding-left:4px}
+.section-title i{color:var(--primary)}
+.section-title .count{background:var(--primary);color:#fff;font-size:11px;padding:2px 9px;border-radius:50px;font-weight:700}
+
+/* MAP SECTION */
+.map-section{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.map-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.map-header h3{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.map-header h3 i{color:var(--primary)}
+.map-header .map-legend{display:flex;gap:12px;font-size:11px;color:var(--gray-700);flex-wrap:wrap}
+.map-header .map-legend span{display:flex;align-items:center;gap:4px}
+.map-header .map-legend .dot{width:10px;height:10px;border-radius:50%}
+.map-container{height:360px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--gray-300);z-index:1}
+
+/* FILTER */
+.filter-section{background:#fff;padding:12px 14px;border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:16px}
+.filter-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-group input,.filter-group select{padding:8px 12px;border:2px solid var(--gray-300);border-radius:var(--radius-sm);font-size:12px;font-family:inherit;transition:var(--transition);background:#fff;flex:1;min-width:120px;font-weight:500}
+.filter-group input:focus,.filter-group select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(102,126,234,.15)}
+.filter-group .btn-filter-reset{background:var(--gray-100);color:var(--gray-700);border:2px solid var(--gray-300);padding:8px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.filter-group .btn-filter-reset:hover{background:var(--gray-300)}
+
+/* CHARTS */
+.chart-section{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.chart-box{background:var(--gray-100);border-radius:var(--radius-sm);padding:12px;position:relative;min-height:220px}
+.chart-box h4{font-size:12px;font-weight:700;color:var(--gray-700);margin-bottom:8px;text-align:center}
+.chart-box canvas{max-height:180px}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition);animation:fadeInUp .45s ease;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.card.is-holiday{border-left:4px solid var(--warning);background:#fffbeb}
+.card.is-rentang{border-left:4px solid var(--info)}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card-slider{position:relative;height:210px;background:var(--gray-100);overflow:hidden;cursor:pointer}
+.card-slider .slides{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1);height:100%}
+.card-slider .slide{min-width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--gray-100)}
+.card-slider .slide img{width:100%;height:100%;object-fit:cover}
+.card-slider .slide .no-image{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gray-500);font-size:12px;height:100%;width:100%}
+.card-slider .slide .no-image i{font-size:34px;margin-bottom:8px;opacity:.4}
+.slider-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:11px;transition:var(--transition);z-index:5;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+.slider-btn:hover{background:rgba(0,0,0,.8)}
+.slider-btn.prev{left:6px}.slider-btn.next{right:6px}
+.slider-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:5}
+.slider-dots .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
+.slider-dots .dot.active{background:#fff;transform:scale(1.3)}
+.card-badge{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;z-index:5;backdrop-filter:blur(10px);box-shadow:var(--shadow-sm)}
+.badge-menunggu{background:rgba(66,153,225,.92);color:#fff}
+.badge-sedang{background:rgba(237,137,54,.92);color:#fff}
+.badge-selesai{background:rgba(72,187,120,.92);color:#fff}
+.badge-libur{background:rgba(252,129,129,.92);color:#fff}
+.card-holiday-badge{position:absolute;top:8px;left:8px;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;z-index:5;background:rgba(237,137,54,.95);color:#fff;display:flex;align-items:center;gap:4px}
+.card-rentang-badge{position:absolute;bottom:8px;left:8px;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;z-index:5;background:rgba(66,153,225,.95);color:#fff;display:flex;align-items:center;gap:4px}
+.card-body{padding:12px 15px 15px}
+.card-title{font-size:13.5px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:start;gap:8px}
+.card-title .location{color:var(--dark);flex:1;line-height:1.3}
+.card-title .date{color:var(--gray-700);font-size:11px;font-weight:700;white-space:nowrap}
+.card-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:8px 0;font-size:11.5px;color:var(--gray-700)}
+.card-meta .meta-item{display:flex;align-items:center;gap:4px}
+.card-meta .meta-item i{color:var(--primary);width:13px;font-size:11px;flex-shrink:0}
+.card-meta .meta-item .label{color:var(--gray-500);font-weight:400}
+.card-footer{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--gray-300);margin-top:4px;font-size:11px;color:var(--gray-700)}
+.card-footer .coordinator{display:flex;align-items:center;gap:4px;font-weight:600}
+.card-footer .coordinator i{color:var(--primary)}
+.card-footer .detail-btn{background:var(--primary);color:#fff;border:none;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:3px}
+.card-footer .detail-btn:hover{background:var(--primary-dark)}
+
+/* LOADING & EMPTY */
+.loading-container{display:none;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;color:var(--gray-500)}
+.loading-container.active{display:flex}
+.loader{width:40px;height:40px;border:4px solid var(--gray-300);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{margin-top:12px;font-size:13px;font-weight:600;color:var(--gray-700)}
+.loading-subtext{font-size:11px;color:var(--gray-500);margin-top:3px}
+.empty-state{text-align:center;padding:50px 20px;color:var(--gray-500);grid-column:1/-1}
+.empty-state i{font-size:50px;opacity:.25;margin-bottom:12px;display:block}
+.empty-state h3{font-size:15px;color:var(--gray-700);margin-bottom:4px}
+.empty-state p{font-size:12px}
+
+/* MODAL DETAIL */
+.modal{display:none;position:fixed;inset:0;z-index:9999;animation:fadeIn .25s ease}
+.modal.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+.modal-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:var(--radius);width:92%;max-width:860px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-xl);animation:slideUp .35s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,-44%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--gray-300);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10;border-radius:var(--radius) var(--radius) 0 0}
+.modal-header h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.modal-header h2 i{color:var(--primary)}
+.modal-close{background:none;border:none;font-size:18px;color:var(--gray-500);cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--gray-100);color:var(--dark)}
+.modal-body{padding:18px 20px}
+.detail-slider{position:relative;height:45vh;background:#000;border-radius:var(--radius-sm);overflow:hidden;margin-bottom:14px}
+.detail-slider .slides{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1);height:100%}
+.detail-slider .slide{min-width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.detail-slider .slide img{max-width:100%;max-height:100%;object-fit:contain}
+.detail-slider .slide .no-image{color:#fff;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;font-size:12.5px;color:var(--gray-700);margin-bottom:14px}
+.detail-meta .item{display:flex;align-items:start;gap:6px}
+.detail-meta .item i{color:var(--primary);width:16px;margin-top:2px}
+.detail-meta .item strong{color:var(--dark)}
+.detail-map{height:200px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--gray-300);margin-bottom:14px}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:18px;right:18px;z-index:99999;display:flex;flex-direction:column;gap:6px;max-width:340px;width:100%}
+.toast{padding:11px 16px;border-radius:var(--radius-sm);color:#fff;font-weight:600;font-size:12px;box-shadow:var(--shadow-lg);animation:slideInRight .35s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;gap:8px}
+.toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warning{background:var(--warning)}.toast.info{background:var(--info)}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast.hide{animation:slideOutRight .3s ease forwards}
+@keyframes slideOutRight{to{opacity:0;transform:translateX(40px)}}
+
+/* FOOTER */
+.footer{text-align:center;padding:24px 16px;font-size:12px;color:var(--gray-500);margin-top:20px}
+.footer strong{color:var(--gray-700)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .header-content{flex-direction:column;align-items:stretch;gap:8px}
+  .logo-section{justify-content:center}
+  .header-actions{justify-content:center}
+  .btn-header{padding:7px 12px;font-size:11px}
+  .cards-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .detail-meta{grid-template-columns:1fr}
+  .detail-slider{height:35vh}
+  .hero{flex-direction:column;align-items:flex-start}
+  .map-container{height:260px}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .filter-group{flex-direction:column}
+  .filter-group input,.filter-group select{width:100%}
+  .card-meta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-content">
+    <div class="logo-section">
+      <div class="logo-icon"><img src="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png" alt="Logo"></div>
+      <div class="logo-text">
+        <h1>Monitoring Publik — TIM LESTARI SENAPELAN</h1>
+        <span>Transparansi Operasi Parit & Drainase — Kecamatan Senapelan</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn-header gray" href="dashboardoperatorparit.html"><i class="fas fa-user-shield"></i> Dashboard Operator</a>
+      <button class="btn-refresh" id="btnRefresh" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+    </div>
+  </div>
+</header>
+
+<main class="main-content">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-text">
+      <h2><i class="fas fa-bullhorn" style="color:var(--primary)"></i> Pantau Pekerjaan Tim di Lapangan</h2>
+      <p>Dashboard ini menampilkan data operasi pembersihan parit & drainase di Kecamatan Senapelan secara transparan — lokasi, jadwal, jumlah personil, foto lapangan, dan progres pekerjaan.</p>
+    </div>
+    <div class="hero-badge"><i class="fas fa-circle" style="font-size:8px"></i> Data Real-time</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)"><i class="fas fa-tasks"></i></div><div class="stat-info"><h3 id="totalData">0</h3><p>Total Laporan</p></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#ed8936,#dd6b20)"><i class="fas fa-spinner"></i></div><div class="stat-info"><h3 id="totalSedang">0</h3><p>Sedang Dikerjakan</p></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#48bb78,#38a169)"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3 id="totalSelesai">0</h3><p>Selesai</p></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#4299e1,#2b6cb0)"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="totalPersonil">0</h3><p>Total Personil</p></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#9f7aea,#805ad5)"><i class="fas fa-calendar-day"></i></div><div class="stat-info"><h3 id="totalHariIni">0</h3><p>Aktivitas Hari Ini</p></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#fc8181,#e53e3e)"><i class="fas fa-calendar-times"></i></div><div class="stat-info"><h3 id="totalLibur">0</h3><p>Hari Libur</p></div></div>
+  </div>
+
+  <!-- MAP SECTION -->
+  <div class="map-section">
+    <div class="map-header">
+      <h3><i class="fas fa-map-marked-alt"></i> Peta Sebaran Lokasi Pekerjaan</h3>
+      <div class="map-legend">
+        <span><span class="dot" style="background:#ed8936"></span> Sedang Bekerja</span>
+        <span><span class="dot" style="background:#48bb78"></span> Selesai</span>
+        <span><span class="dot" style="background:#4299e1"></span> Menunggu</span>
+      </div>
+    </div>
+    <div class="map-container" id="publicMap"></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="chart-section">
+    <div class="chart-grid">
+      <div class="chart-box"><h4>Laporan per Kelurahan</h4><canvas id="chartKelurahan"></canvas></div>
+      <div class="chart-box"><h4>Distribusi Status Pekerjaan</h4><canvas id="chartStatus"></canvas></div>
+      <div class="chart-box"><h4>Total Personil per Kelurahan</h4><canvas id="chartPersonil"></canvas></div>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-section">
+    <div class="filter-group">
+      <input type="text" id="searchInput" placeholder="🔍 Cari lokasi, kelurahan, PJ...">
+      <select id="filterStatus">
+        <option value="">Semua Status</option>
+        <option value="Menunggu Jadwal">Menunggu Jadwal</option>
+        <option value="Sedang Bekerja">Sedang Bekerja</option>
+        <option value="Selesai Bekerja">Selesai Bekerja</option>
+        <option value="Hari Libur">Hari Libur</option>
+      </select>
+      <input type="date" id="filterTanggal">
+      <select id="filterKelurahan"><option value="">Semua Kelurahan</option></select>
+      <button class="btn-filter-reset" id="btnFilterReset"><i class="fas fa-undo"></i> Reset</button>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="section-title"><i class="fas fa-list"></i> Daftar Pekerjaan <span class="count" id="cardCount">0</span></div>
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <!-- LOADING -->
+  <div class="loading-container" id="loadingContainer">
+    <div class="loader"></div>
+    <div class="loading-text">Memuat data...</div>
+    <div class="loading-subtext">Mengambil laporan dari server</div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <strong>TIM LESTARI SENAPELAN</strong> — Kecamatan Senapelan, Pekanbaru<br>
+    Dashboard Monitoring Publik · Data diperbarui secara berkala
+  </div>
+</main>
+
+<!-- MODAL DETAIL -->
+<div class="modal" id="detailModal">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-info-circle"></i> Detail Pekerjaan</h2>
+      <button class="modal-close" id="detailClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbyvqofrSIDRhduUGv-Q3In-OqYE4Ul4cov1i4AVO5Co7qCkA1PMDb4YKk2E7PQLh53h5g/exec',
+  SPREADSHEET_ID: '1UgVsg58d3EIw0UTFrJDMrUhdbsqsXwQ4CEOX-2RS2PY',
+  DEFAULT_LAT: 0.5333,
+  DEFAULT_LNG: 101.4500
+};
+
+let allData = [];
+let kelurahanData = [];
+let sliderStates = {};
+let detailSliderIndex = 0;
+let currentDetailData = null;
+let charts = {};
+let publicMap = null;
+let markerLayer = null;
+
+const $ = id => document.getElementById(id);
+const cardsGrid = $('cardsGrid');
+const loadingContainer = $('loadingContainer');
+
+function getTodayWIB(){const n=new Date();return new Date(n.getTime()+(7*60+n.getTimezoneOffset())*60000)}
+function formatDateWIB(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function formatDateDisplay(s){if(!s)return '-';if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const p=s.split('-');const b=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return parseInt(p[2])+' '+b[parseInt(p[1])-1]+' '+p[0]}try{const d=new Date(s);if(!isNaN(d.getTime())){const b=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return d.getDate()+' '+b[d.getMonth()]+' '+d.getFullYear()}}catch(e){}return s}
+function formatTimeDisplay(s){if(!s)return '-';if(/^\d{1,2}:\d{2}$/.test(s))return s.length===4?'0'+s:s;try{const d=new Date(s);if(!isNaN(d.getTime()))return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){}return s}
+
+function showToast(msg,type='info'){
+  const c=$('toastContainer');const t=document.createElement('div');t.className='toast '+type;
+  const icons={success:'fa-check-circle',error:'fa-exclamation-circle',warning:'fa-exclamation-triangle',info:'fa-info-circle'};
+  t.innerHTML='<i class="fas '+(icons[type]||icons.info)+'"></i> '+msg;
+  c.appendChild(t);setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),300)},4000);
+}
+
+function setLoading(show,text='Memuat data...',sub=''){
+  if(show){
+    loadingContainer.classList.add('active');
+    const lt=loadingContainer.querySelector('.loading-text');
+    const ls=loadingContainer.querySelector('.loading-subtext');
+    if(lt)lt.textContent=text;if(ls)ls.textContent=sub||'';
+    cardsGrid.innerHTML='';
+  }else loadingContainer.classList.remove('active');
+}
+
+async function apiGet(action,params={}){
+  const url=new URL(CONFIG.API_URL);
+  url.searchParams.set('action',action);
+  url.searchParams.set('spreadsheetId',CONFIG.SPREADSHEET_ID);
+  Object.keys(params).forEach(k=>url.searchParams.set(k,params[k]));
+  const res=await fetch(url.toString(),{headers:{Accept:'application/json'}});
+  return res.json();
+}
+
+/* LOAD MASTER (kelurahan) */
+async function loadMaster(){
+  try{
+    const g=await apiGet('getKelurahan').catch(()=>({success:false}));
+    if(g.success) kelurahanData=g.data||[];
+    const fk=$('filterKelurahan');
+    fk.innerHTML='<option value="">Semua Kelurahan</option>';
+    kelurahanData.forEach(k=>{const o=document.createElement('option');o.value=k.namaKelurahan;o.textContent=k.namaKelurahan;fk.appendChild(o)});
+  }catch(e){console.error(e)}
+}
+
+/* LOAD DATA */
+async function loadData(){
+  setLoading(true,'Memuat laporan...','Mengambil data dari server');
+  $('btnRefresh').classList.add('loading');
+  try{
+    const res=await apiGet('getData',{sheetName:'LAPORAN_HARIAN'});
+    if(res.success){
+      allData=res.data||[];
+      renderCards(allData);
+      updateStats(allData);
+      renderMap(allData);
+      renderCharts(allData);
+    }else showToast('Gagal memuat: '+(res.error||'Unknown'),'error');
+  }catch(e){console.error(e);showToast('Gagal memuat data. Coba refresh.','error')}
+  finally{setLoading(false);$('btnRefresh').classList.remove('loading')}
+}
+
+/* STATS */
+function updateStats(data){
+  const todayStr=formatDateWIB(getTodayWIB());
+  $('totalData').textContent=data.length;
+  $('totalSedang').textContent=data.filter(d=>d['Status']==='Sedang Bekerja').length;
+  $('totalSelesai').textContent=data.filter(d=>d['Status']==='Selesai Bekerja').length;
+  $('totalPersonil').textContent=data.reduce((s,d)=>s+parseInt(d['Jumlah Personil']||'0'),0);
+  $('totalHariIni').textContent=data.filter(d=>d['Hari/Tanggal']===todayStr).length;
+  $('totalLibur').textContent=data.filter(d=>d['Status']==='Hari Libur').length;
+}
+
+/* MAP PUBLIK */
+function renderMap(data){
+  const el=$('publicMap');
+  if(!publicMap){
+    publicMap=L.map(el).setView([CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(publicMap);
+    markerLayer=L.layerGroup().addTo(publicMap);
+  }
+  markerLayer.clearLayers();
+  let count=0;
+  data.forEach(item=>{
+    const lat=parseFloat(item['Latitude']);const lng=parseFloat(item['Longitude']);
+    if(!lat||!lng)return;
+    const st=item['Status']||'Menunggu Jadwal';
+    let color='#4299e1';
+    if(st==='Sedang Bekerja')color='#ed8936';
+    else if(st==='Selesai Bekerja')color='#48bb78';
+    else if(st==='Hari Libur')color='#fc8181';
+    const icon=L.divIcon({
+      className:'custom-marker',
+      html:`<div style="background:${color};width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>`,
+      iconSize:[16,16],iconAnchor:[8,8]
+    });
+    const marker=L.marker([lat,lng],{icon}).addTo(markerLayer);
+    marker.bindPopup(`
+      <div style="font-family:Inter,sans-serif;min-width:180px">
+        <div style="font-weight:700;font-size:12px;margin-bottom:4px">${item['Lokasi/Rute Pembersihan']||'-'}</div>
+        <div style="font-size:11px;color:#4a5568">${item['Kelurahan']||'-'} · ${formatDateDisplay(item['Hari/Tanggal'])}</div>
+        <div style="font-size:11px;color:#4a5568;margin-top:4px"><b>Status:</b> ${st}</div>
+        <div style="font-size:11px;color:#4a5568"><b>Personil:</b> ${item['Jumlah Personil']||'-'}</div>
+        <button onclick="openDetail(${item._row})" style="margin-top:6px;background:#667eea;color:#fff;border:none;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700;cursor:pointer;width:100%">Lihat Detail</button>
+      </div>
+    `);
+    count++;
+  });
+  if(count>0){
+    const bounds=L.latLngBounds();
+    data.forEach(item=>{const lat=parseFloat(item['Latitude']);const lng=parseFloat(item['Longitude']);if(lat&&lng)bounds.extend([lat,lng])});
+    publicMap.fitBounds(bounds,{padding:[40,40],maxZoom:15});
+  }
+  setTimeout(()=>publicMap.invalidateSize(),200);
+}
+
+/* CHARTS */
+function renderCharts(data){
+  Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});
+  charts={};
+  const kelNames=kelurahanData.map(k=>k.namaKelurahan);
+  const kelCounts=kelNames.map(k=>data.filter(d=>d['Kelurahan']===k).length);
+  charts.kel=new Chart($('chartKelurahan'),{type:'bar',data:{labels:kelNames,datasets:[{label:'Laporan',data:kelCounts,backgroundColor:'#667eea',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+  const stLabels=['Menunggu Jadwal','Sedang Bekerja','Selesai Bekerja','Hari Libur'];
+  const stCounts=stLabels.map(s=>data.filter(d=>d['Status']===s).length);
+  charts.status=new Chart($('chartStatus'),{type:'doughnut',data:{labels:stLabels,datasets:[{data:stCounts,backgroundColor:['#4299e1','#ed8936','#48bb78','#fc8181']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}});
+  const pCounts=kelNames.map(k=>data.filter(d=>d['Kelurahan']===k).reduce((s,d)=>s+parseInt(d['Jumlah Personil']||'0'),0));
+  charts.personil=new Chart($('chartPersonil'),{type:'bar',data:{labels:kelNames,datasets:[{label:'Personil',data:pCounts,backgroundColor:'#ed8936',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+}
+
+/* CARDS */
+function renderCards(data){
+  const term=$('searchInput').value.toLowerCase();
+  const st=$('filterStatus').value;
+  const dt=$('filterTanggal').value;
+  const kel=$('filterKelurahan').value;
+  let filtered=data.filter(item=>{
+    const lok=(item['Lokasi/Rute Pembersihan']||'').toLowerCase();
+    const k=(item['Kelurahan']||'').toLowerCase();
+    const pj=(item['Penanggung Jawab']||'').toLowerCase();
+    const status=item['Status']||'';
+    const tanggal=item['Hari/Tanggal']||'';
+    const matchSearch=lok.includes(term)||k.includes(term)||pj.includes(term);
+    const matchStatus=st?status.toLowerCase()===st.toLowerCase():true;
+    const matchDate=dt?tanggal===dt:true;
+    const matchKel=kel?item['Kelurahan']===kel:true;
+    return matchSearch&&matchStatus&&matchDate&&matchKel;
+  });
+  filtered.sort((a,b)=>{const da=a['Hari/Tanggal']||'2000-01-01';const db=b['Hari/Tanggal']||'2000-01-01';return db.localeCompare(da)});
+  $('cardCount').textContent=filtered.length;
+  if(filtered.length===0){
+    cardsGrid.innerHTML='<div class="empty-state"><i class="fas fa-search"></i><h3>Tidak Ada Data</h3><p>Coba ubah filter pencarian</p></div>';
+    return;
+  }
+  cardsGrid.innerHTML=filtered.map((item,index)=>{
+    const fotoLinks=[];for(let i=1;i<=10;i++){const k='Link_Foto_'+i;if(item[k])fotoLinks.push(item[k])}
+    const isHoliday=String(item['Is_Hari_Libur']||'').toUpperCase()==='TRUE';
+    const totalHari=parseInt(item['Total_Hari']||'1');
+    const hariKe=parseInt(item['Hari_Ke']||'1');
+    const isRentang=totalHari>1;
+    const statusText=item['Status']||'Menunggu Jadwal';
+    let badgeClass='badge-menunggu';
+    if(statusText==='Sedang Bekerja')badgeClass='badge-sedang';
+    else if(statusText==='Selesai Bekerja')badgeClass='badge-selesai';
+    else if(statusText==='Hari Libur')badgeClass='badge-libur';
+    const cardId='card-'+index+'-'+Date.now();
+    const rowId=item._row||index;
+    const lokasi=item['Lokasi/Rute Pembersihan']||'-';
+    const tanggal=item['Hari/Tanggal']||'';
+    const jamMulai=formatTimeDisplay(item['Jam Mulai']||'');
+    const jamSelesai=formatTimeDisplay(item['Jam Selesai']||'');
+    const personil=item['Jumlah Personil']||'0';
+    const rt=item['RT']||'-';const rw=item['RW']||'-';const kel=item['Kelurahan']||'-';
+    const pj=item['Penanggung Jawab']||'-';const koord=item['Koordinator']||'-';
+    const ket=item['Keterangan']||'';
+    let slidesHtml='';
+    if(fotoLinks.length===0){slidesHtml='<div class="slide"><div class="no-image"><i class="fas fa-image"></i><span>Belum ada foto</span></div></div>'}
+    else{slidesHtml=fotoLinks.map(url=>`<div class="slide"><img src="${url}" alt="Foto" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'no-image\\'><i class=\\'fas fa-image\\'></i><span>Gagal load</span></div>'"></div>`).join('')}
+    return `
+      <div class="card ${isHoliday?'is-holiday':''} ${isRentang?'is-rentang':''}" data-id="${rowId}">
+        <div class="card-slider" id="${cardId}" onclick="openDetail(${rowId})">
+          <div class="slides">${slidesHtml}</div>
+          ${fotoLinks.length>1?`
+            <button class="slider-btn prev" onclick="event.stopPropagation();slideCard('${cardId}',-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="slider-btn next" onclick="event.stopPropagation();slideCard('${cardId}',1)"><i class="fas fa-chevron-right"></i></button>
+            <div class="slider-dots">${fotoLinks.map((_,i)=>`<div class="dot ${i===0?'active':''}" onclick="event.stopPropagation();goToSlide('${cardId}',${i})"></div>`).join('')}</div>
+          `:''}
+          <span class="card-badge ${badgeClass}">${statusText}</span>
+          ${isHoliday?`<span class="card-holiday-badge"><i class="fas fa-calendar-times"></i> ${item['Nama_Hari_Libur']||'Libur'}</span>`:''}
+          ${isRentang?`<span class="card-rentang-badge"><i class="fas fa-calendar-week"></i> Hari ${hariKe}/${totalHari}</span>`:''}
+        </div>
+        <div class="card-body">
+          <div class="card-title">
+            <span class="location"><i class="fas fa-map-pin" style="color:var(--primary);margin-right:5px"></i>${lokasi}</span>
+            <span class="date">${formatDateDisplay(tanggal)}</span>
+          </div>
+          <div class="card-meta">
+            <div class="meta-item"><i class="fas fa-clock"></i><span>${jamMulai} - ${jamSelesai}</span></div>
+            <div class="meta-item"><i class="fas fa-users"></i><span>${personil} Personil</span></div>
+            <div class="meta-item"><i class="fas fa-home"></i><span>RT ${rt} / RW ${rw}</span></div>
+            <div class="meta-item"><i class="fas fa-city"></i><span>${kel}</span></div>
+            <div class="meta-item" style="grid-column:1/-1"><i class="fas fa-user-tie"></i><span><span class="label">PJ:</span> ${pj}</span></div>
+            ${ket?`<div class="meta-item" style="grid-column:1/-1"><i class="fas fa-info-circle"></i><span>${ket}</span></div>`:''}
+          </div>
+          <div class="card-footer">
+            <div class="coordinator"><i class="fas fa-user-cog"></i>${koord}</div>
+            <button class="detail-btn" onclick="openDetail(${rowId})"><i class="fas fa-eye"></i> Detail</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.querySelectorAll('.card-slider').forEach(s=>{if(s.id)sliderStates[s.id]=0});
+}
+
+function slideCard(cardId,dir){
+  const s=$(cardId);if(!s)return;
+  const slides=s.querySelector('.slides');if(!slides)return;
+  const total=slides.querySelectorAll('.slide').length;if(total<=1)return;
+  let cur=sliderStates[cardId]||0;
+  cur=Math.max(0,Math.min(total-1,cur+dir));
+  sliderStates[cardId]=cur;
+  slides.style.transform='translateX(-'+(cur*100)+'%)';
+  s.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+}
+function goToSlide(cardId,idx){
+  const s=$(cardId);if(!s)return;
+  const slides=s.querySelector('.slides');if(!slides)return;
+  const total=slides.querySelectorAll('.slide').length;if(idx>=total)return;
+  sliderStates[cardId]=idx;
+  slides.style.transform='translateX(-'+(idx*100)+'%)';
+  s.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+}
+
+/* DETAIL MODAL */
+function openDetail(rowId){
+  const item=allData.find(x=>x._row==rowId);
+  if(!item)return;
+  currentDetailData=item;
+  detailSliderIndex=0;
+  const body=$('detailBody');
+  const fotos=[];for(let i=1;i<=10;i++){const k='Link_Foto_'+i;if(item[k])fotos.push(item[k])}
+  const lat=item['Latitude'];const lng=item['Longitude'];
+  const isHoliday=String(item['Is_Hari_Libur']).toUpperCase()==='TRUE';
+  const totalHari=parseInt(item['Total_Hari']||'1');
+  const hariKe=parseInt(item['Hari_Ke']||'1');
+  const isRentang=totalHari>1;
+  let slides='';
+  if(fotos.length===0)slides='<div class="slide"><div class="no-image"><i class="fas fa-image"></i><span>Belum ada foto</span></div></div>';
+  else slides=fotos.map(u=>`<div class="slide"><img src="${u}" alt="Foto"></div>`).join('');
+  body.innerHTML=`
+    <div class="detail-slider" id="detailSlider">
+      <div class="slides" id="detailSlides">${slides}</div>
+      ${fotos.length>1?`
+        <button class="slider-btn prev" onclick="detailSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+        <button class="slider-btn next" onclick="detailSlide(1)"><i class="fas fa-chevron-right"></i></button>
+      `:''}
+    </div>
+    <div class="detail-meta">
+      <div class="item"><i class="fas fa-map-pin"></i><div><strong>Lokasi:</strong> ${item['Lokasi/Rute Pembersihan']||'-'}</div></div>
+      <div class="item"><i class="fas fa-calendar-alt"></i><div><strong>Tanggal:</strong> ${formatDateDisplay(item['Hari/Tanggal'])}</div></div>
+      <div class="item"><i class="fas fa-clock"></i><div><strong>Jam:</strong> ${formatTimeDisplay(item['Jam Mulai'])} - ${formatTimeDisplay(item['Jam Selesai'])}</div></div>
+      <div class="item"><i class="fas fa-users"></i><div><strong>Personil:</strong> ${item['Jumlah Personil']} orang</div></div>
+      <div class="item"><i class="fas fa-home"></i><div><strong>RT/RW:</strong> ${item['RT']}/${item['RW']}</div></div>
+      <div class="item"><i class="fas fa-city"></i><div><strong>Kelurahan:</strong> ${item['Kelurahan']||'-'}</div></div>
+      <div class="item"><i class="fas fa-user-tie"></i><div><strong>PJ:</strong> ${item['Penanggung Jawab']||'-'}</div></div>
+      <div class="item"><i class="fas fa-user-cog"></i><div><strong>Koordinator:</strong> ${item['Koordinator']||'-'}</div></div>
+      <div class="item"><i class="fas fa-trophy"></i><div><strong>Kinerja:</strong> ${item['Kinerja']||'-'}</div></div>
+      <div class="item"><i class="fas fa-info-circle"></i><div><strong>Keterangan:</strong> ${item['Keterangan']||'-'}</div></div>
+      ${lat&&lng?`<div class="item"><i class="fas fa-crosshairs"></i><div><strong>Koordinat:</strong> ${lat}, ${lng}</div></div>`:''}
+      ${isRentang?`<div class="item"><i class="fas fa-calendar-week"></i><div><strong>Rentang:</strong> Hari ${hariKe}/${totalHari} (${formatDateDisplay(item['Tanggal_Mulai'])} – ${formatDateDisplay(item['Tanggal_Selesai'])})</div></div>`:''}
+      ${isHoliday?`<div class="item"><i class="fas fa-calendar-times"></i><div><strong>Hari Libur:</strong> ${item['Nama_Hari_Libur']||'-'}</div></div>`:''}
+    </div>
+    ${lat&&lng?`<div class="detail-map" id="detailMap"></div>`:''}
+  `;
+  $('detailModal').classList.add('active');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>{
+    if(lat&&lng&&$('detailMap')){
+      try{
+        const m=L.map('detailMap').setView([parseFloat(lat),parseFloat(lng)],15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(m);
+        L.marker([parseFloat(lat),parseFloat(lng)]).addTo(m);
+        setTimeout(()=>m.invalidateSize(),200);
+      }catch(e){}
+    }
+  },200);
+}
+function closeDetail(){$('detailModal').classList.remove('active');document.body.style.overflow=''}
+$('detailClose').addEventListener('click',closeDetail);
+
+function detailSlide(dir){
+  const item=currentDetailData;if(!item)return;
+  const fotos=[];for(let i=1;i<=10;i++){const k='Link_Foto_'+i;if(item[k])fotos.push(item[k])}
+  if(fotos.length<=1)return;
+  detailSliderIndex=Math.max(0,Math.min(fotos.length-1,detailSliderIndex+dir));
+  const slides=$('detailSlides');
+  if(slides)slides.style.transform='translateX(-'+(detailSliderIndex*100)+'%)';
+}
+
+/* FILTER EVENTS */
+$('searchInput').addEventListener('input',()=>renderCards(allData));
+$('filterStatus').addEventListener('change',()=>renderCards(allData));
+$('filterTanggal').addEventListener('change',()=>renderCards(allData));
+$('filterKelurahan').addEventListener('change',()=>renderCards(allData));
+$('btnFilterReset').addEventListener('click',()=>{
+  $('searchInput').value='';$('filterStatus').value='';$('filterTanggal').value='';$('filterKelurahan').value='';
+  renderCards(allData);showToast('Filter direset','info');
+});
+
+/* REFRESH */
+$('btnRefresh').addEventListener('click',async()=>{
+  await loadMaster();
+  await loadData();
+  showToast('Data di-refresh','success');
+});
+
+/* INIT */
+async function init(){
+  await loadMaster();
+  await loadData();
+  console.log('✅ Monitoring Publik TIM LESTARI SENAPELAN siap');
+}
+document.addEventListener('DOMContentLoaded',init);
+
+window.slideCard=slideCard;window.goToSlide=goToSlide;
+window.openDetail=openDetail;window.detailSlide=detailSlide;
+</script>
+</body>
+</html>
