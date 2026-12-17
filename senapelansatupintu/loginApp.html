@@ -77,17 +77,19 @@
     to{opacity:1; transform:translateX(0)}
   }
 
-  /* VIDEO — selalu tampil, tidak pernah display:none */
+  /* VIDEO — mulai tersembunyi, muncul setelah playing */
   .bg-video{
     position:absolute; inset:0;
     width:100%; height:100%;
     object-fit:cover;
     z-index:0;
-    opacity:1;
-    background:#000;
+    opacity:0;
+    transition:opacity .6s var(--ease);
+    background:#0a1028;
     pointer-events:none;
     filter:brightness(1.08) contrast(1.04);
   }
+  .bg-video.ready{ opacity:1; }
 
   /* OVERLAY di atas video */
   .panel::before{
@@ -105,7 +107,7 @@
     will-change:transform; display:none;
   }
   .panel.video-off .blob{ display:block; }
-  .panel.video-off .bg-video{ opacity:0; }   /* opacity, BUKAN display */
+  .panel.video-off .bg-video{ opacity:0; }
   .blob.b1{width:420px;height:420px;background:#818cf8;top:-120px;left:-100px;
     animation:float1 22s var(--ease) infinite}
   .blob.b2{width:380px;height:380px;background:#f0abfc;bottom:-140px;right:-80px;
@@ -421,7 +423,7 @@
     .card-head h2{ font-size:19px; }
   }
 
-  /* PENTING: reduced-motion TIDAK menyembunyikan video */
+  /* reduced-motion TIDAK menyembunyikan video */
   @media (prefers-reduced-motion:reduce){
     *, *::before, *::after{
       animation-duration:.001ms !important;
@@ -441,9 +443,11 @@
   <aside class="panel" id="panelLeft">
     <video class="bg-video" id="bgVideo"
        autoplay muted loop playsinline
+       webkit-playsinline x5-playsinline
        preload="auto"
        disablepictureinpicture
-       disableremoteplayback>
+       disableremoteplayback
+       poster="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMGExMDI4Ii8+PC9zdmc+">
       <source id="bgVideoSource" src="" type="video/mp4">
     </video>
     <div class="blob b1"></div>
@@ -659,7 +663,7 @@ function togglePwd(){
 }
 
 /* ============================================================
-   VIDEO WALLPAPER — pola sama persis dengan portal (autoplay)
+   VIDEO WALLPAPER — mobile friendly, tanpa tombol play bawaan
    ============================================================ */
 function isValidUrl(u){
   return typeof u === 'string' && /^https?:\/\//i.test(u.trim());
@@ -673,23 +677,32 @@ function setVideo(url){
     return;
   }
 
-  // Set source, lalu load — persis seperti portal
   src.src = url;
   v.load();
 
-  // Pastikan muted (syarat autoplay) + coba play eksplisit
+  // Pastikan muted (syarat autoplay di mobile) + play eksplisit
   v.muted = true;
+  v.defaultMuted = true;
   v.playsInline = true;
-  const p = v.play();
-  if (p && p.catch) p.catch(err => {
-    console.warn('[video] play() ditolak:', err && err.name, err && err.message);
-  });
+  v.setAttribute('muted','');
+  v.setAttribute('playsinline','');
+  v.setAttribute('webkit-playsinline','');
+  v.setAttribute('x5-playsinline','');
+
+  const tryPlay = () => {
+    const p = v.play();
+    if (p && p.catch) p.catch(err => {
+      console.warn('[video] play() ditolak:', err && err.name, err && err.message);
+    });
+  };
+  tryPlay();
 
   let settled = false;
   const ok = () => {
     if (settled) return;
     settled = true;
     panel.classList.remove('video-off');
+    v.classList.add('ready');   // muncul setelah playing
     console.log('[video] siap:', {
       readyState: v.readyState,
       w: v.videoWidth, h: v.videoHeight,
@@ -701,16 +714,19 @@ function setVideo(url){
     if (settled) return;
     settled = true;
     panel.classList.add('video-off');
+    v.classList.remove('ready');
     console.warn('[video] gagal:', why || (v.error && v.error.code), v.currentSrc);
   };
 
+  // `playing` = jaminan ada frame yang sedang dilukis
+  v.addEventListener('playing',    ok, { once:true });
   v.addEventListener('loadeddata', ok, { once:true });
   v.addEventListener('canplay',    ok, { once:true });
-  v.addEventListener('playing',    ok, { once:true });
   v.addEventListener('error',      () => fail('error event'), { once:true });
+  v.addEventListener('stalled',    () => console.warn('[video] stalled'), { once:true });
 
-  // Retry ringan bila autoplay sempat ditolak browser
-  const resume = () => { if (v.paused) { const q = v.play(); q && q.catch && q.catch(()=>{}); } };
+  // Resume jika autoplay sempat ditolak (mobile hemat data / low power)
+  const resume = () => { if (v.paused) tryPlay(); };
   ['click','touchstart','keydown','scroll'].forEach(ev =>
     window.addEventListener(ev, resume, { once:true, passive:true })
   );
