@@ -15,7 +15,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#1b2a5c,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1f6b,transparent 55%),var(--bg);color:var(--txt);min-height:100vh;padding:24px}
 .wrap{max-width:1100px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding:18px 24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(12px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding:18px 24px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(12px);gap:12px;flex-wrap:wrap}
 header h1{font-size:20px;font-weight:600}
 .badge{font-size:12px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:999px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;backdrop-filter:blur(12px);margin-bottom:18px}
@@ -24,6 +24,7 @@ header h1{font-size:20px;font-weight:600}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
 input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--txt);font-size:14px;outline:none;transition:border .2s,box-shadow .2s}
 input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,140,255,.18)}
+input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35);cursor:not-allowed}
 .req::after{content:' *';color:var(--err)}
 .hint{font-size:11px;color:var(--muted);margin-top:4px}
 .btn{padding:12px 22px;border-radius:12px;border:none;cursor:pointer;font-weight:600;font-size:14px;transition:transform .15s,box-shadow .2s,opacity .2s;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
@@ -116,20 +117,86 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,14
 .bdg-sehat .dot{background:#2ecc71}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px;font-size:11px;color:var(--muted)}
 .legend .bdg{cursor:default}
+
+/* AUTH UI */
+.login-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9500;background:radial-gradient(1200px 600px at 10% -10%,#1b2a5c,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1f6b,transparent 55%),var(--bg)}
+.login-wrap.show{display:flex}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;max-width:420px;width:92%;backdrop-filter:blur(12px)}
+.login-card h2{color:var(--acc);margin-bottom:6px;font-size:18px}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.login-card .field{margin-bottom:14px}
+.login-card .btn{width:100%;margin-top:6px}
+.user-bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.user-bar b{color:var(--txt)}
+.wilayah-lock{background:rgba(91,140,255,.08);border:1px solid rgba(91,140,255,.3);border-radius:10px;padding:8px 12px;font-size:12px;color:#9bb8ff;margin-top:6px}
+
+/* DAFTAR DATA */
+.filter-grid{display:grid;grid-template-columns:1.4fr .7fr .7fr 1.2fr auto auto;gap:10px;align-items:end}
+@media(max-width:820px){.filter-grid{grid-template-columns:1fr 1fr}}
+.kk-card{border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;background:rgba(255,255,255,.03);transition:border-color .2s,box-shadow .2s}
+.kk-card.match{border-color:rgba(241,196,15,.65);box-shadow:0 0 0 1px rgba(241,196,15,.25)}
+.kk-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px 16px;background:rgba(91,140,255,.07);border-bottom:1px solid var(--line)}
+.kk-head-left{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0}
+.kk-title{font-size:16px;font-weight:700;letter-spacing:.3px}
+.kk-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.kk-actions{display:flex;gap:8px;flex-shrink:0}
+.kk-body{padding:8px 10px 10px}
+.member-row{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;margin-top:6px;background:rgba(255,255,255,.025);border:1px solid transparent}
+.member-row.matched{background:rgba(241,196,15,.12);border-color:rgba(241,196,15,.45)}
+.member-left{display:flex;gap:8px;flex-shrink:0;align-items:flex-start}
+.member-main{flex:1;min-width:0}
+.member-name{font-size:15px;font-weight:700}
+.member-meta{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;word-break:break-word}
+.empty-state{padding:26px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:14px}
+.result-info{font-size:12px;color:var(--muted);margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div>Memproses...</div></div>
 
-<div class="wrap">
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <h2>🔐 Login Petugas</h2>
+    <p>Masukkan username & password yang diberikan admin.</p>
+    <div class="field">
+      <label class="req">USERNAME</label>
+      <input id="loginUser" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="field">
+      <label class="req">PASSWORD</label>
+      <input id="loginPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn" id="btnLogin" onclick="doLogin()">Masuk</button>
+  </div>
+</div>
+
+<!-- KONFIRMASI NAMA -->
+<div class="login-wrap" id="namaWrap">
+  <div class="login-card">
+    <h2>👤 Konfirmasi Nama</h2>
+    <p>Ini pertama kali Anda masuk. Mohon konfirmasi nama lengkap Anda.</p>
+    <div class="field">
+      <label class="req">NAMA LENGKAP</label>
+      <input id="konfirmNama" oninput="upper(this)" onkeydown="if(event.key==='Enter')doSetNama()">
+    </div>
+    <button class="btn" id="btnSetNama" onclick="doSetNama()">Simpan & Lanjut</button>
+  </div>
+</div>
+
+<div class="wrap" id="appWrap" style="display:none">
   <header>
     <h1>📋 Input Kartu Keluarga</h1>
-    <div class="badge" id="statusBadge">Memuat master data...</div>
+    <div class="user-bar">
+      <span class="badge" id="statusBadge">Memuat master data...</span>
+      <span id="userInfo" style="display:none">Login: <b id="userNama">-</b> <span id="userRole"></span></span>
+      <button class="btn sm ghost" id="btnLogout" style="display:none" onclick="doLogout()">Logout</button>
+    </div>
   </header>
 
-  <!-- CARD PENCARIAN -->
+  <!-- CARD PENCARIAN LAMA -->
   <div class="card">
-    <h2>🔍 Cari Data Keluarga</h2>
+    <h2>🔍 Cari Data Keluarga (NIK / Nama)</h2>
     <div class="grid">
       <div>
         <label>CARI BERDASARKAN</label>
@@ -151,7 +218,7 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,14
   </div>
 
   <!-- HEADER KK -->
-  <div class="card">
+  <div class="card" id="cardKK">
     <h2>Data Kartu Keluarga</h2>
     <div class="grid">
       <div><label class="req">NOMOR KK</label>
@@ -181,6 +248,7 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,14
       <div><label>KABUPATEN/KOTA</label><input id="kota" oninput="upper(this)"></div>
       <div><label>KODE POS</label><input id="kodepos" maxlength="5" inputmode="numeric"></div>
       <div><label>PROVINSI</label><input id="provinsi" oninput="upper(this)"></div>
+      <div id="wilayahLockInfo" class="wilayah-lock" style="grid-column:1/-1;display:none"></div>
     </div>
   </div>
 
@@ -207,6 +275,36 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,14
       <button class="btn ghost" onclick="resetForm()">↺ Reset</button>
       <button class="btn danger" onclick="konfirmasiHapus('kk')">🗑 Hapus KK Ini</button>
     </div>
+  </div>
+
+  <!-- DAFTAR DATA -->
+  <div class="card" id="cardDaftar">
+    <h2>📋 Daftar Data Keluarga</h2>
+    <div class="filter-grid">
+      <div>
+        <label>NAMA</label>
+        <input id="fNama" placeholder="Cari nama..." oninput="upper(this);debounceFilter()">
+      </div>
+      <div>
+        <label>RT</label>
+        <input id="fRt" maxlength="3" inputmode="numeric" placeholder="001" oninput="debounceFilter()">
+      </div>
+      <div>
+        <label>RW</label>
+        <input id="fRw" maxlength="3" inputmode="numeric" placeholder="001" oninput="debounceFilter()">
+      </div>
+      <div style="position:relative">
+        <label>KELURAHAN</label>
+        <div class="ac-wrap">
+          <input id="fKel" autocomplete="off" placeholder="Ketik kelurahan..." oninput="acFilterKel(this.value);debounceFilter()" onfocus="acFilterKel(this.value)">
+          <div class="ac-list" id="acFilterKel"></div>
+        </div>
+      </div>
+      <div><button class="btn" onclick="loadDaftar()">🔍 Cari</button></div>
+      <div><button class="btn ghost" onclick="resetFilter()">↺ Reset</button></div>
+    </div>
+    <div id="daftarInfo" class="result-info" style="margin-top:12px"></div>
+    <div id="daftarList"></div>
   </div>
 </div>
 
@@ -289,33 +387,439 @@ input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,14
 <div class="toast" id="toast"></div>
 
 <script>
-const URL_APP = 'https://script.google.com/macros/s/AKfycbxa-LBTN67z1DSaeTjnWZO0lAdTzUidA-UCjcF8D8cxi6Wh9ToqICtfjlCPyCYam7dt/exec';
+const URL_APP = 'https://script.google.com/macros/s/AKfycbxdY8ww5_gg5KTlDfo6-Ny5K3ct0RxYHQpSoC378Fq4mVr3HfZf7rrjfmDXqRcVxZyL/exec';
+const TOKEN_KEY = 'kk_token';
+
 let MASTER = {}, KELURAHAN = [], ANGGOTA = [], EDIT_INDEX = -1;
 let SELFIE_BASE64 = '', RUMAH_BASE64 = '';
 let MAP = null, MARKER = null;
 let HAPUS_TIPE = '', HAPUS_NOKK = '', HAPUS_NIK = '';
+let AUTH = null;
+let DAFTAR_GROUP = {};
+let DAFTAR_MATCH_NIK = new Set();
+let DAFTAR_MATCH_KK = new Set();
+let FILTER_TIMER = null;
+
+/* === TOKEN & API === */
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+function setToken(t){ if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
+
+async function apiGet(qs){
+  const sep = qs.includes('?') ? '&' : '?';
+  const res = await fetch(URL_APP + qs + sep + 'token=' + encodeURIComponent(getToken()));
+  const j = await res.json();
+  if (j && j.code === 'AUTH') { setToken(''); AUTH = null; location.reload(); }
+  return j;
+}
+async function apiPost(body){
+  body.token = getToken();
+  const res = await fetch(URL_APP, {
+    method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(body)
+  });
+  const j = await res.json();
+  if (j && j.code === 'AUTH') { setToken(''); AUTH = null; location.reload(); }
+  return j;
+}
+
+/* === AUTH UI === */
+function showLogin(){ document.getElementById('loginWrap').classList.add('show'); }
+function hideLogin(){ document.getElementById('loginWrap').classList.remove('show'); }
+function showNama(){ document.getElementById('namaWrap').classList.add('show'); }
+function hideNama(){ document.getElementById('namaWrap').classList.remove('show'); }
+function showApp(show){ document.getElementById('appWrap').style.display = show ? '' : 'none'; }
 
 window.addEventListener('load', async () => {
+  showApp(false);
+  const t = getToken();
+  if (!t) { showLogin(); return; }
   showLoading(true);
   try {
-    const res = await fetch(URL_APP + '?action=init');
+    const res = await fetch(URL_APP + '?action=me&token=' + encodeURIComponent(t));
     const j = await res.json();
-    if (j.ok) {
-      MASTER = j.master||{}; KELURAHAN = j.kelurahan||[];
-      isiSemuaDropdown(); setBadge('✅ Siap');
-      renderLegend();
-    } else setBadge('⚠ Gagal');
+    if (!j.ok) { setToken(''); showLogin(); showLoading(false); return; }
+    AUTH = j.user;
+    if (j.needName) { showNama(); showLoading(false); return; }
+    await bootApp();
+  } catch(e){ setToken(''); showLogin(); }
+  showLoading(false);
+});
+
+async function doLogin(){
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if (!username || !password) return toast('Username & password wajib','warn');
+  showLoading(true);
+  try {
+    const res = await fetch(URL_APP, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'login', username, password, ua: navigator.userAgent })
+    });
+    const j = await res.json();
+    if (!j.ok) { toast(j.error||'Login gagal','err'); showLoading(false); return; }
+    setToken(j.token);
+    AUTH = j.user;
+    hideLogin();
+    if (j.needName) { showNama(); showLoading(false); return; }
+    await bootApp();
+  } catch(e){ toast('Koneksi gagal: '+e.message,'err'); }
+  showLoading(false);
+}
+
+async function doSetNama(){
+  const nama = document.getElementById('konfirmNama').value.trim().toUpperCase();
+  if (!nama) return toast('Nama wajib diisi','warn');
+  showLoading(true);
+  try {
+    const res = await fetch(URL_APP, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'setnama', token:getToken(), nama })
+    });
+    const j = await res.json();
+    if (!j.ok) { toast(j.error||'Gagal','err'); showLoading(false); return; }
+    AUTH = j.user;
+    hideNama();
+    await bootApp();
+  } catch(e){ toast('Koneksi gagal: '+e.message,'err'); }
+  showLoading(false);
+}
+
+async function doLogout(){
+  const t = getToken();
+  if (t) {
+    try {
+      await fetch(URL_APP, {
+        method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({action:'logout', token:t})
+      });
+    } catch(e){}
+  }
+  setToken(''); AUTH = null;
+  location.reload();
+}
+
+async function bootApp(){
+  showApp(true);
+  document.getElementById('userInfo').style.display = '';
+  document.getElementById('btnLogout').style.display = '';
+  document.getElementById('userNama').textContent = AUTH.nama || AUTH.username;
+  document.getElementById('userRole').textContent = '(' + AUTH.role + ')';
+  document.getElementById('statusBadge').textContent = 'Memuat master...';
+  showLoading(true);
+  try {
+    const res = await fetch(URL_APP + '?action=init&token=' + encodeURIComponent(getToken()));
+    const j = await res.json();
+    if (!j.ok) {
+      if (j.code === 'AUTH') { setToken(''); location.reload(); }
+      setBadge('⚠ Gagal');
+      showLoading(false);
+      return;
+    }
+    MASTER = j.master||{}; KELURAHAN = j.kelurahan||[];
+    isiSemuaDropdown();
+    renderLegend();
+    applyWilayahLock();
+    setBadge('✅ Siap');
   } catch(e){ setBadge('⚠ Koneksi gagal'); toast('Gagal muat data','err'); }
   showLoading(false);
   initMap();
-});
+  loadDaftar(true);
+}
 
+/* === WILAYAH LOCK === */
+function applyWilayahLock(){
+  const kelEl = document.getElementById('kelurahanDomisili');
+  const rtEl  = document.getElementById('rt');
+  const rwEl  = document.getElementById('rw');
+  const info  = document.getElementById('wilayahLockInfo');
+  if (!AUTH) return;
+
+  if (AUTH.role === 'ADMIN') {
+    info.style.display = 'none';
+    kelEl.readOnly = false; rtEl.readOnly = false; rwEl.readOnly = false;
+    return;
+  }
+
+  const w = AUTH.wilayah || [];
+  if (!w.length) {
+    info.style.display = '';
+    info.textContent = '⚠ Anda belum diberi wilayah. Hubungi admin.';
+    return;
+  }
+
+  if (w.length === 1) {
+    const x = w[0];
+    if (x.kelurahan !== '*') { kelEl.value = x.kelurahan; kelEl.readOnly = true; }
+    if (x.rt !== '*') { rtEl.value = x.rt; rtEl.readOnly = true; }
+    if (x.rw !== '*') { rwEl.value = x.rw; rwEl.readOnly = true; }
+    info.style.display = '';
+    info.textContent = 'Wilayah Anda: ' +
+      (x.kelurahan==='*'?'SEMUA':x.kelurahan) + ' • RT ' +
+      (x.rt==='*'?'SEMUA':x.rt) + ' • RW ' +
+      (x.rw==='*'?'SEMUA':x.rw);
+  } else {
+    const kels = [...new Set(w.map(x => x.kelurahan))];
+    if (!kels.includes('*')) {
+      kelEl.value = kels[0];
+      kelEl.readOnly = true;
+      info.style.display = '';
+      info.textContent = 'Wilayah Anda: ' + kels.join(', ');
+      lockRtRwByKel(kels[0]);
+    }
+  }
+}
+
+function lockRtRwByKel(kel){
+  const rtEl = document.getElementById('rt');
+  const rwEl = document.getElementById('rw');
+  const w = (AUTH.wilayah||[]).filter(x => x.kelurahan === kel || x.kelurahan === '*');
+  if (!w.length) return;
+  const allRt = w.some(x => x.rt === '*');
+  const allRw = w.some(x => x.rw === '*');
+  rtEl.readOnly = !allRt;
+  rwEl.readOnly = !allRw;
+  if (!allRt) { const rts = [...new Set(w.map(x=>x.rt))]; rtEl.value = rts[0]; }
+  if (!allRw) { const rws = [...new Set(w.map(x=>x.rw))]; rwEl.value = rws[0]; }
+}
+
+function userBolehWilayahClient(kel, rt, rw){
+  if (!AUTH) return false;
+  if (AUTH.role === 'ADMIN') return true;
+  kel = String(kel||'').toUpperCase();
+  rt  = String(rt||'').toUpperCase();
+  rw  = String(rw||'').toUpperCase();
+  return (AUTH.wilayah||[]).some(w => {
+    if (w.kelurahan !== '*' && w.kelurahan !== kel) return false;
+    if (w.rt !== '*' && w.rt !== rt) return false;
+    if (w.rw !== '*' && w.rw !== rw) return false;
+    return true;
+  });
+}
+
+/* === UTIL === */
 function setBadge(t){ document.getElementById('statusBadge').textContent = t; }
 function showLoading(s){ document.getElementById('loadingOverlay').classList.toggle('show', s); }
-function toast(msg,type='ok'){ const t=document.getElementById('toast'); t.textContent=msg; t.className='toast show '+type; clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),3200); }
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),3200);
+}
 function upper(el){ el.value = el.value.toUpperCase(); }
+function escHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-/* === MODAL HAPUS === */
+/* === DAFTAR DATA === */
+function debounceFilter(){
+  clearTimeout(FILTER_TIMER);
+  FILTER_TIMER = setTimeout(() => loadDaftar(false), 400);
+}
+
+function resetFilter(){
+  document.getElementById('fNama').value = '';
+  document.getElementById('fRt').value = '';
+  document.getElementById('fRw').value = '';
+  document.getElementById('fKel').value = '';
+  loadDaftar(true);
+}
+
+async function loadDaftar(showOverlay){
+  const nama = document.getElementById('fNama').value.trim().toUpperCase();
+  const rt   = document.getElementById('fRt').value.trim();
+  const rw   = document.getElementById('fRw').value.trim();
+  const kel  = document.getElementById('fKel').value.trim().toUpperCase();
+
+  const params = [];
+  if (nama) params.push('nama=' + encodeURIComponent(nama));
+  if (rt)   params.push('rt=' + encodeURIComponent(rt));
+  if (rw)   params.push('rw=' + encodeURIComponent(rw));
+  if (kel)  params.push('kelurahan=' + encodeURIComponent(kel));
+
+  if (showOverlay) showLoading(true);
+  try {
+    const j = await apiGet('?action=daftar' + (params.length ? '&' + params.join('&') : ''));
+    if (!j.ok) { toast('Gagal muat daftar: ' + j.error, 'err'); if (showOverlay) showLoading(false); return; }
+    DAFTAR_GROUP = j.group || {};
+    DAFTAR_MATCH_NIK = new Set(j.matchedNIK || []);
+    DAFTAR_MATCH_KK  = new Set(j.matchedKK || []);
+    renderDaftar(j.totalKK || 0, j.totalAnggota || 0);
+  } catch(e){ toast('Koneksi gagal: ' + e.message, 'err'); }
+  if (showOverlay) showLoading(false);
+}
+
+function renderDaftar(totalKK, totalAnggota){
+  const info = document.getElementById('daftarInfo');
+  const el = document.getElementById('daftarList');
+  const keys = Object.keys(DAFTAR_GROUP).sort();
+
+  if (!keys.length){
+    info.textContent = '';
+    el.innerHTML = '<div class="empty-state">Belum ada data keluarga sesuai filter.</div>';
+    return;
+  }
+
+  info.textContent = `Ditemukan ${totalKK} keluarga • ${totalAnggota} anggota`;
+
+  el.innerHTML = keys.map(nokk => {
+    const arr = DAFTAR_GROUP[nokk];
+    const kepala = arr.find(a => String(a['STATUS HUBUNGAN DALAM KELUARGA']).toUpperCase() === 'KEPALA KELUARGA') || arr[0] || {};
+    const isKKMatch = DAFTAR_MATCH_KK.has(String(nokk));
+
+    const alamatParts = [];
+    if (arr[0]['ALAMAT']) alamatParts.push(escHtml(arr[0]['ALAMAT']));
+    const kel = arr[0]['KELURAHAN DOMISILI'] || '';
+    const rt  = String(arr[0]['RT']||'').replace(/^'/,'');
+    const rw  = String(arr[0]['RW']||'').replace(/^'/,'');
+    if (kel) alamatParts.push(escHtml(kel));
+    if (rt || rw) alamatParts.push('RT ' + escHtml(rt || '-') + ' / RW ' + escHtml(rw || '-'));
+
+    const membersHtml = arr.map(a => {
+      const nik = String(a['NIK']||'');
+      const matched = DAFTAR_MATCH_NIK.has(nik);
+      const badgeHtml = renderBadgesFromRow(a);
+      const foto = a['FOTO SELFIE URL'] ? `<img class="avatar" src="${escHtml(a['FOTO SELFIE URL'])}">` : `<div class="avatar"></div>`;
+      return `
+        <div class="member-row ${matched?'matched':''}">
+          <div class="member-left">
+            <button class="btn sm ghost" onclick="editAnggotaDariDaftar('${escHtml(nokk)}','${escHtml(nik)}')">Edit</button>
+            <button class="btn sm danger" onclick="hapusAnggotaDariDaftar('${escHtml(nokk)}','${escHtml(nik)}')">Hapus</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0">
+            ${foto}
+            <div class="member-main">
+              <div class="member-name">${escHtml(a['NAMA LENGKAP'])}</div>
+              <div class="member-meta">
+                ${escHtml(a['STATUS HUBUNGAN DALAM KELUARGA'])} • NIK ${escHtml(nik)} • ${escHtml(a['JENIS KELAMIN'])}
+              </div>
+              ${badgeHtml ? `<div class="badge-row">${badgeHtml}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="kk-card ${isKKMatch?'match':''}">
+        <div class="kk-head">
+          <div class="kk-head-left">
+            <div style="min-width:0">
+              <div class="kk-title">${escHtml(kepala['NAMA LENGKAP']||'-')}</div>
+              <div class="kk-sub">
+                No. KK ${escHtml(nokk)} • ${arr.length} anggota<br>
+                ${alamatParts.join(' • ')}
+              </div>
+            </div>
+          </div>
+          <div class="kk-actions">
+            <button class="btn sm ghost" onclick="editKKDariDaftar('${escHtml(nokk)}')">Edit KK</button>
+            <button class="btn sm danger" onclick="hapusKKDariDaftar('${escHtml(nokk)}')">Hapus KK</button>
+          </div>
+        </div>
+        <div class="kk-body">${membersHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBadgesFromRow(row){
+  const a = {
+    StatusWarga: row['STATUS WARGA'],
+    StatusKekayaan: row['STATUS KEKAYAAN'],
+    StatusKesehatan: row['STATUS KESEHATAN'],
+    StatusKebersihan: row['STATUS KEBERSIHAN'],
+    RiwayatPenyakit: row['RIWAYAT PENYAKIT']
+  };
+  return renderBadges(a);
+}
+
+/* === EDIT / HAPUS DARI DAFTAR === */
+function rowToAnggota(row){
+  return {
+    StatusHubungan: row['STATUS HUBUNGAN DALAM KELUARGA'],
+    NamaLengkap: row['NAMA LENGKAP'],
+    NIK: String(row['NIK']||''),
+    JenisKelamin: row['JENIS KELAMIN'],
+    TempatLahir: row['TEMPAT LAHIR'],
+    TanggalLahir: row['TANGGAL LAHIR'],
+    Agama: row['AGAMA'],
+    Pendidikan: row['PENDIDIKAN'],
+    JenisPekerjaan: row['JENIS PEKERJAAN'],
+    GolonganDarah: row['GOLONGAN DARAH'],
+    StatusPerkawinan: row['STATUS PERKAWINAN'],
+    TanggalPerkawinan: row['TANGGAL PERKAWINAN'],
+    Kewarganegaraan: row['KEWARGANEGARAAN'],
+    NoPaspor: row['NO PASPOR'],
+    NoKITAP: row['NO KITAS/KITAP'],
+    NamaAyah: row['NAMA AYAH'],
+    NamaIbu: row['NAMA IBU'],
+    Suku: row['SUKU'],
+    StatusKekayaan: row['STATUS KEKAYAAN'],
+    StatusKesehatan: row['STATUS KESEHATAN'],
+    RiwayatPenyakit: row['RIWAYAT PENYAKIT'],
+    JenisPenyakit: row['JENIS PENYAKIT'],
+    StatusKebersihan: row['STATUS KEBERSIHAN'],
+    NomorTelepon: row['NOMOR TELEPON'],
+    FotoSelfieUrl: row['FOTO SELFIE URL'],
+    FotoSelfieId: row['FOTO SELFIE ID'],
+    FotoRumahUrl: row['FOTO RUMAH URL'],
+    FotoRumahId: row['FOTO RUMAH ID'],
+    Latitude: row['LATITUDE'],
+    Longitude: row['LONGITUDE'],
+    AlamatLokasi: row['ALAMAT LOKASI'],
+    StatusWarga: row['STATUS WARGA']
+  };
+}
+
+async function editKKDariDaftar(nokk){
+  const arr = DAFTAR_GROUP[nokk];
+  if (!arr || !arr.length) return toast('Data tidak ditemukan di memori','warn');
+  document.getElementById('nokk').value = nokk;
+  onNoKKInput();
+  const d0 = arr[0];
+  document.getElementById('alamat').value = d0['ALAMAT']||'';
+  document.getElementById('rt').value = String(d0['RT']||'').replace(/^'/,'');
+  document.getElementById('rw').value = String(d0['RW']||'').replace(/^'/,'');
+  document.getElementById('kelurahanKK').value = d0['KELURAHAN KK']||'';
+  document.getElementById('kelurahanDomisili').value = d0['KELURAHAN DOMISILI']||'';
+  document.getElementById('kecamatan').value = d0['KECAMATAN']||'';
+  document.getElementById('kota').value = d0['KABUPATEN/KOTA']||'';
+  document.getElementById('kodepos').value = String(d0['KODE POS']||'').replace(/^'/,'');
+  document.getElementById('provinsi').value = d0['PROVINSI']||'';
+  ANGGOTA = arr.map(rowToAnggota);
+  if (AUTH) applyWilayahLock();
+  renderAnggota();
+  document.getElementById('cardKK').scrollIntoView({ behavior:'smooth', block:'start' });
+  toast('KK dimuat ke form untuk diedit','ok');
+}
+
+function editAnggotaDariDaftar(nokk, nik){
+  const arr = DAFTAR_GROUP[nokk] || [];
+  const row = arr.find(r => String(r['NIK']) === String(nik));
+  if (!row) return toast('Anggota tidak ditemukan','warn');
+  // Muat KK dulu ke form agar context siap
+  editKKDariDaftar(nokk).then(() => {
+    const idx = ANGGOTA.findIndex(a => String(a.NIK) === String(nik));
+    if (idx >= 0) openFormAnggota(idx);
+  });
+}
+
+async function hapusKKDariDaftar(nokk){
+  konfirmasiHapus('kk', nokk);
+}
+
+async function hapusAnggotaDariDaftar(nokk, nik){
+  // Simpan info anggota ke variabel HAPUS
+  const arr = DAFTAR_GROUP[nokk] || [];
+  const row = arr.find(r => String(r['NIK']) === String(nik));
+  HAPUS_TIPE = 'anggota';
+  HAPUS_NOKK = nokk;
+  HAPUS_NIK = nik;
+  const nama = row ? row['NAMA LENGKAP'] : nik;
+  document.getElementById('hapusPesan').textContent = 'Anda yakin ingin menghapus anggota ' + nama + '? Tindakan ini tidak dapat dibatalkan.';
+  document.getElementById('hapusPassword').value = '';
+  document.getElementById('modalHapus').classList.add('show');
+  setTimeout(()=>document.getElementById('hapusPassword').focus(), 200);
+}
+
+/* === MODAL HAPUS (lama) === */
 function konfirmasiHapus(tipe, nokk, nik){
   HAPUS_TIPE = tipe;
   HAPUS_NOKK = nokk || document.getElementById('nokk').value.trim();
@@ -333,12 +837,10 @@ function konfirmasiHapus(tipe, nokk, nik){
   document.getElementById('modalHapus').classList.add('show');
   setTimeout(()=>document.getElementById('hapusPassword').focus(), 200);
 }
-
 function tutupModalHapus(){
   document.getElementById('modalHapus').classList.remove('show');
   document.getElementById('hapusPassword').value = '';
 }
-
 async function prosesHapus(){
   const password = document.getElementById('hapusPassword').value;
   if (!password) return toast('Password wajib diisi','warn');
@@ -346,35 +848,32 @@ async function prosesHapus(){
   try {
     const body = { action: HAPUS_TIPE === 'kk' ? 'deletekk' : 'delete', nokk: HAPUS_NOKK, password };
     if (HAPUS_TIPE === 'anggota') body.nik = HAPUS_NIK;
-    const res = await fetch(URL_APP, {
-      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify(body)
-    });
-    const j = await res.json();
+    const j = await apiPost(body);
     if (j.ok) {
       tutupModalHapus();
       if (HAPUS_TIPE === 'kk') {
-        ANGGOTA = []; renderAnggota(); resetFormSilent();
+        // Kalau KK yang dihapus sama dengan yang di form, clear form
+        if (document.getElementById('nokk').value.trim() === HAPUS_NOKK) {
+          ANGGOTA = []; renderAnggota(); resetFormSilent();
+        }
         toast('✅ KK dihapus','ok');
       } else {
-        // Hapus dari daftar lokal
+        // Hapus dari ANGGOTA jika ada
         const idx = ANGGOTA.findIndex(a => a.NIK === HAPUS_NIK);
-        if (idx >= 0) ANGGOTA.splice(idx, 1);
-        renderAnggota();
+        if (idx >= 0) { ANGGOTA.splice(idx, 1); renderAnggota(); }
         toast('✅ Anggota dihapus','ok');
       }
-    } else {
-      toast('Gagal: ' + j.error, 'err');
-    }
+      loadDaftar(false);
+    } else toast('Gagal: ' + j.error, 'err');
   } catch(e){ toast('Koneksi gagal: ' + e.message, 'err'); }
   showLoading(false);
 }
-
 function resetFormSilent(){
   ['nokk','namaKepala','alamat','rt','rw','kelurahanKK','kelurahanDomisili','kecamatan','kota','kodepos','provinsi'].forEach(id=>document.getElementById(id).value='');
+  if (AUTH) applyWilayahLock();
 }
 
-/* === PENCARIAN NIK / NAMA === */
+/* === PENCARIAN NIK / NAMA (lama) === */
 async function cariData(){
   const by = document.getElementById('cariBy').value;
   const q  = document.getElementById('cariQ').value.trim().toUpperCase();
@@ -386,8 +885,7 @@ async function cariData(){
   }
   showLoading(true);
   try {
-    const res = await fetch(URL_APP + '?action=cari&by=' + by + '&q=' + encodeURIComponent(q));
-    const j = await res.json();
+    const j = await apiGet('?action=cari&by=' + by + '&q=' + encodeURIComponent(q));
     if (!j.ok) { toast('Gagal cari: ' + j.error, 'err'); showLoading(false); return; }
     if (!j.hasil || !j.hasil.length) {
       el.innerHTML = '<div style="color:var(--muted);font-size:13px">Tidak ditemukan.</div>';
@@ -400,11 +898,11 @@ async function cariData(){
       ${j.hasil.map(h => `
         <div class="anggota-item">
           <div>
-            <div class="nama">${h['NAMA LENGKAP']}</div>
-            <div class="meta">NIK ${h['NIK']} • KK ${h['NOMOR KK']} • ${h['STATUS HUBUNGAN DALAM KELUARGA']}</div>
+            <div class="nama">${escHtml(h['NAMA LENGKAP'])}</div>
+            <div class="meta">NIK ${escHtml(h['NIK'])} • KK ${escHtml(h['NOMOR KK'])} • ${escHtml(h['STATUS HUBUNGAN DALAM KELUARGA'])}</div>
           </div>
           <div style="display:flex;gap:8px">
-            <button class="btn sm" onclick="muatKeluarga('${h['NOMOR KK']}')">Muat Keluarga</button>
+            <button class="btn sm" onclick="muatKeluarga('${escHtml(h['NOMOR KK'])}')">Muat Keluarga</button>
           </div>
         </div>
       `).join('')}
@@ -412,7 +910,6 @@ async function cariData(){
   } catch(e){ toast('Gagal cari: ' + e.message, 'err'); }
   showLoading(false);
 }
-
 async function muatKeluarga(nokk){
   document.getElementById('nokk').value = nokk;
   onNoKKInput();
@@ -467,12 +964,13 @@ function filterJenis(){
 /* === AUTOCOMPLETE KELURAHAN === */
 function acKelKK(q){ acRender('acKelKK', q, 'pilihKelKK'); }
 function acKelDom(q){ acRender('acKelDom', q, 'pilihKelDom'); }
+function acFilterKel(q){ acRender('acFilterKel', q, 'pilihFilterKel'); }
 function acRender(id, q, fn){
   const el = document.getElementById(id);
   q = (q||'').toUpperCase();
   const f = q ? KELURAHAN.filter(k => k.kelurahan.includes(q)) : KELURAHAN;
   if (!f.length) { el.classList.remove('show'); return; }
-  el.innerHTML = f.map(k=>`<div class="ac-item" onclick="${fn}('${k.kelurahan}')">${k.kelurahan} — ${k.kecamatan}, ${k.kota}</div>`).join('');
+  el.innerHTML = f.map(k=>`<div class="ac-item" onclick="${fn}('${escHtml(k.kelurahan)}')">${escHtml(k.kelurahan)} — ${escHtml(k.kecamatan)}, ${escHtml(k.kota)}</div>`).join('');
   el.classList.add('show');
 }
 function pilihKelKK(nama){
@@ -490,6 +988,12 @@ function pilihKelDom(nama){
   document.getElementById('kodepos').value = k.kodepos;
   document.getElementById('acKelDom').classList.remove('show');
   autoStatusWarga();
+  if (AUTH && AUTH.role !== 'ADMIN') lockRtRwByKel(k.kelurahan);
+}
+function pilihFilterKel(nama){
+  document.getElementById('fKel').value = nama;
+  document.getElementById('acFilterKel').classList.remove('show');
+  loadDaftar(false);
 }
 function autoStatusWarga(){
   const kk = document.getElementById('kelurahanKK').value;
@@ -507,8 +1011,7 @@ function onNoKKInput(){
   if (v.length!==16){ document.getElementById('dupKKWarn').classList.remove('show'); return; }
   noKKTimer = setTimeout(async () => {
     try {
-      const res = await fetch(URL_APP + '?action=check&nokk='+encodeURIComponent(v));
-      const j = await res.json();
+      const j = await apiGet('?action=check&nokk='+encodeURIComponent(v));
       const w = document.getElementById('dupKKWarn');
       if (j.ok && j.dupKK && j.dupKK.length){
         w.innerHTML = `⚠ KK sudah ada (${j.dupKK.length} anggota). <a href="#" onclick="loadExistingKK();return false" style="color:var(--acc)">Muat data?</a>`;
@@ -523,12 +1026,15 @@ function onNIKInput(){
   if (v.length!==16){ document.getElementById('dupNIKWarn').classList.remove('show'); return; }
   nikTimer = setTimeout(async () => {
     try {
-      const res = await fetch(URL_APP + '?action=check&nik='+encodeURIComponent(v));
-      const j = await res.json();
+      const j = await apiGet('?action=check&nik='+encodeURIComponent(v));
       const w = document.getElementById('dupNIKWarn');
       if (j.ok && j.dupNik && j.dupNik.length){
         const d = j.dupNik[0];
-        w.innerHTML = `⚠ NIK sudah terdaftar: ${d['NAMA LENGKAP']} (KK ${d['NOMOR KK']})`;
+        if (AUTH && AUTH.role === 'ADMIN') {
+          w.innerHTML = `⚠ NIK sudah terdaftar: ${escHtml(d['NAMA LENGKAP'])} (KK ${escHtml(d['NOMOR KK'])})`;
+        } else {
+          w.innerHTML = `⚠ NIK sudah terdaftar di sistem`;
+        }
         w.classList.add('show');
       } else w.classList.remove('show');
     } catch(e){}
@@ -572,9 +1078,8 @@ function badgeFor(kategori, nilai){
     else return '';
   }
   if (cls==='bdg-tidakdiketahui' && kategori!=='warga') return '';
-  return `<span class="bdg ${cls}" title="${kategori}: ${nilai}"><span class="dot"></span>${nilai}</span>`;
+  return `<span class="bdg ${cls}" title="${escHtml(kategori)}: ${escHtml(nilai)}"><span class="dot"></span>${escHtml(nilai)}</span>`;
 }
-
 function renderBadges(a){
   const arr = [];
   if (a.StatusWarga) arr.push(badgeFor('warga', a.StatusWarga));
@@ -584,7 +1089,6 @@ function renderBadges(a){
   if (a.RiwayatPenyakit && a.RiwayatPenyakit!=='TIDAK ADA') arr.push(badgeFor('riwayat', a.RiwayatPenyakit));
   return arr.filter(Boolean).join('');
 }
-
 function renderLegend(){
   const el = document.getElementById('legendBadge');
   if (!el) return;
@@ -638,6 +1142,7 @@ function openFormAnggota(idx=-1){
     if (a.FotoRumahUrl){ const p=document.getElementById('rumahPreview'); p.src=a.FotoRumahUrl; p.style.display='block'; }
   } else clearFormAnggota();
   document.getElementById('modalForm').classList.add('show');
+  setTimeout(()=>{ if (MAP) MAP.invalidateSize(); }, 200);
 }
 function clearFormAnggota(){
   ['f_nama','f_nik','f_tempat','f_tgl','f_tglkawin','f_paspor','f_kitap','f_ayah','f_ibu','f_telp','f_lat','f_lng','f_alamatlok'].forEach(id=>document.getElementById(id).value='');
@@ -656,6 +1161,7 @@ function clearFormAnggota(){
   document.getElementById('f_selfie').value='';
   document.getElementById('f_rumah').value='';
   document.getElementById('dupNIKWarn').classList.remove('show');
+  if (MARKER && MAP) { MAP.removeLayer(MARKER); MARKER = null; }
 }
 function closeFormAnggota(){ document.getElementById('modalForm').classList.remove('show'); }
 
@@ -758,10 +1264,10 @@ function renderAnggota(){
   el.innerHTML = urut.map(({a,i})=>`
     <div class="anggota-item">
       <div style="display:flex;gap:12px;align-items:flex-start">
-        ${a.FotoSelfieUrl?`<img class="avatar" src="${a.FotoSelfieUrl}">`:`<div class="avatar"></div>`}
+        ${a.FotoSelfieUrl?`<img class="avatar" src="${escHtml(a.FotoSelfieUrl)}">`:`<div class="avatar"></div>`}
         <div>
-          <div class="nama">${a.NamaLengkap}</div>
-          <div class="meta">${a.StatusHubungan} • NIK ${a.NIK} • ${a.JenisKelamin}</div>
+          <div class="nama">${escHtml(a.NamaLengkap)}</div>
+          <div class="meta">${escHtml(a.StatusHubungan)} • NIK ${escHtml(a.NIK)} • ${escHtml(a.JenisKelamin)}</div>
           <div class="badge-row">${renderBadges(a)}</div>
         </div>
       </div>
@@ -774,11 +1280,10 @@ function renderAnggota(){
   if (kk) document.getElementById('namaKepala').value = kk.NamaLengkap;
   const total = ANGGOTA.length;
   document.getElementById('previewKK').innerHTML = `
-    <b>${kk?kk.NamaLengkap:'-'}</b> • ${total} anggota •
+    <b>${kk?escHtml(kk.NamaLengkap):'-'}</b> • ${total} anggota •
     ${ANGGOTA.filter(a=>a.StatusHubungan==='ANAK').length} anak •
     ${ANGGOTA.filter(a=>a.StatusHubungan==='ISTERI').length} isteri`;
 }
-
 function hapusAnggota(i){
   const a = ANGGOTA[i];
   const nokk = document.getElementById('nokk').value.trim();
@@ -791,6 +1296,13 @@ async function submitSemua(){
   if (nokk.length !== 16) return toast('Nomor KK harus 16 digit','warn');
   if (!ANGGOTA.length) return toast('Belum ada anggota','warn');
   if (!ANGGOTA.some(a=>a.StatusHubungan==='KEPALA KELUARGA')) return toast('Wajib ada KEPALA KELUARGA','warn');
+
+  const kel = document.getElementById('kelurahanDomisili').value.trim().toUpperCase();
+  const rt = document.getElementById('rt').value.trim().toUpperCase();
+  const rw = document.getElementById('rw').value.trim().toUpperCase();
+  if (!kel) return toast('Kelurahan domisili wajib diisi','warn');
+  if (!userBolehWilayahClient(kel, rt, rw)) return toast('Wilayah tidak sesuai hak akses','err');
+
   showLoading(true);
   document.getElementById('btnSubmit').disabled = true;
   const kkInfo = {
@@ -799,20 +1311,18 @@ async function submitSemua(){
     rt: document.getElementById('rt').value,
     rw: document.getElementById('rw').value,
     kelurahanKK: document.getElementById('kelurahanKK').value,
-    kelurahanDomisili: document.getElementById('kelurahanDomisili').value,
+    kelurahanDomisili: kel,
     kecamatan: document.getElementById('kecamatan').value,
     kota: document.getElementById('kota').value,
     kodepos: document.getElementById('kodepos').value,
     provinsi: document.getElementById('provinsi').value
   };
   try {
-    const res = await fetch(URL_APP, {
-      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify({ action:'save', nokk, kkInfo, anggota: ANGGOTA })
-    });
-    const j = await res.json();
-    if (j.ok) toast('✅ Data KK tersimpan & terverifikasi','ok');
-    else toast('Gagal: '+j.error,'err');
+    const j = await apiPost({ action:'save', nokk, kkInfo, anggota: ANGGOTA });
+    if (j.ok) {
+      toast('✅ Data KK tersimpan & terverifikasi','ok');
+      loadDaftar(false);
+    } else toast('Gagal: '+j.error,'err');
   } catch(e){ toast('Koneksi gagal: '+e.message,'err'); }
   showLoading(false);
   document.getElementById('btnSubmit').disabled = false;
@@ -823,24 +1333,9 @@ async function loadExistingKK(){
   if (nokk.length !== 16) return toast('Isi Nomor KK dulu','warn');
   showLoading(true);
   try {
-    const res = await fetch(URL_APP + '?action=list&nokk=' + encodeURIComponent(nokk));
-    const j = await res.json();
+    const j = await apiGet('?action=list&nokk=' + encodeURIComponent(nokk));
     if (j.ok && j.data.length){
-      ANGGOTA = j.data.map(d => ({
-        StatusHubungan: d['STATUS HUBUNGAN DALAM KELUARGA'], NamaLengkap: d['NAMA LENGKAP'], NIK: d['NIK'],
-        JenisKelamin: d['JENIS KELAMIN'], TempatLahir: d['TEMPAT LAHIR'], TanggalLahir: d['TANGGAL LAHIR'],
-        Agama: d['AGAMA'], Pendidikan: d['PENDIDIKAN'], JenisPekerjaan: d['JENIS PEKERJAAN'],
-        GolonganDarah: d['GOLONGAN DARAH'], StatusPerkawinan: d['STATUS PERKAWINAN'],
-        TanggalPerkawinan: d['TANGGAL PERKAWINAN'], Kewarganegaraan: d['KEWARGANEGARAAN'],
-        NoPaspor: d['NO PASPOR'], NoKITAP: d['NO KITAS/KITAP'], NamaAyah: d['NAMA AYAH'], NamaIbu: d['NAMA IBU'],
-        Suku: d['SUKU'], StatusKekayaan: d['STATUS KEKAYAAN'], StatusKesehatan: d['STATUS KESEHATAN'],
-        RiwayatPenyakit: d['RIWAYAT PENYAKIT'], JenisPenyakit: d['JENIS PENYAKIT'],
-        StatusKebersihan: d['STATUS KEBERSIHAN'], NomorTelepon: d['NOMOR TELEPON'],
-        FotoSelfieUrl: d['FOTO SELFIE URL'], FotoSelfieId: d['FOTO SELFIE ID'],
-        FotoRumahUrl: d['FOTO RUMAH URL'], FotoRumahId: d['FOTO RUMAH ID'],
-        Latitude: d['LATITUDE'], Longitude: d['LONGITUDE'], AlamatLokasi: d['ALAMAT LOKASI'],
-        StatusWarga: d['STATUS WARGA']
-      }));
+      ANGGOTA = j.data.map(rowToAnggota);
       const d0 = j.data[0];
       document.getElementById('alamat').value = d0['ALAMAT']||'';
       document.getElementById('rt').value = String(d0['RT']||'').replace(/^'/,'');
@@ -851,15 +1346,12 @@ async function loadExistingKK(){
       document.getElementById('kota').value = d0['KABUPATEN/KOTA']||'';
       document.getElementById('kodepos').value = String(d0['KODE POS']||'').replace(/^'/,'');
       document.getElementById('provinsi').value = d0['PROVINSI']||'';
+      if (AUTH) applyWilayahLock();
       renderAnggota();
       toast('Data KK dimuat','ok');
     } else toast('KK tidak ditemukan','warn');
   } catch(e){ toast('Gagal memuat','err'); }
   showLoading(false);
-}
-
-function hapusKK(){
-  konfirmasiHapus('kk');
 }
 
 function resetForm(){
@@ -870,6 +1362,9 @@ function resetForm(){
 
 /* === MAP === */
 function initMap(){
+  if (MAP) return;
+  const el = document.getElementById('map');
+  if (!el) return;
   MAP = L.map('map').setView([0.5071, 101.4478], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap' }).addTo(MAP);
   MAP.on('click', e => setMarker(e.latlng.lat, e.latlng.lng));
@@ -884,7 +1379,10 @@ function setMarker(lat,lng){
 }
 function lokasiSaya(){
   if (!navigator.geolocation) return toast('Geolocation tidak didukung','warn');
-  navigator.geolocation.getCurrentPosition(pos => { setMarker(pos.coords.latitude, pos.coords.longitude); toast('Lokasi ditemukan','ok'); }, err => toast('Gagal: '+err.message,'err'));
+  navigator.geolocation.getCurrentPosition(
+    pos => { setMarker(pos.coords.latitude, pos.coords.longitude); toast('Lokasi ditemukan','ok'); },
+    err => toast('Gagal: '+err.message,'err')
+  );
 }
 </script>
 </body>
