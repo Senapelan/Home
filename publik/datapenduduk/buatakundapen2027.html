@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manajemen Akun — Data Penduduk</title>
+<style>
+:root{
+  --bg:#0b1020;--bg2:#121a33;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
+  --txt:#eaf0ff;--muted:#9fb0d0;--acc:#5b8cff;--acc2:#7c5cff;
+  --ok:#2ecc71;--warn:#f1c40f;--err:#e74c3c;--radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:radial-gradient(1200px 600px at 10% -10%,#1b2a5c,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1f6b,transparent 55%),var(--bg);
+  color:var(--txt);min-height:100vh;padding:16px;
+}
+.wrap{width:100%;max-width:1200px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(12px);gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;font-weight:600}
+.badge{font-size:12px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:999px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;backdrop-filter:blur(12px);margin-bottom:18px}
+.card h2{font-size:15px;margin-bottom:14px;color:var(--acc);text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--txt);font-size:14px;outline:none;transition:border .2s,box-shadow .2s;min-height:44px}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(91,140,255,.18)}
+input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+.req::after{content:' *';color:var(--err)}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.btn{padding:12px 20px;border-radius:12px;border:none;cursor:pointer;font-weight:600;font-size:14px;transition:transform .15s,box-shadow .2s,opacity .2s;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;min-height:44px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(91,140,255,.35)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.danger{background:linear-gradient(135deg,#e74c3c,#c0392b)}
+.btn.ok{background:linear-gradient(135deg,#2ecc71,#27ae60)}
+.btn.sm{padding:8px 12px;font-size:12px;border-radius:10px;min-height:36px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row > *{flex:0 0 auto}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--txt)}
+.chk input{width:auto;min-height:auto}
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(120%);transition:transform .35s;z-index:99999;max-width:340px}
+.toast.show{transform:translateY(0)}
+.toast.ok{border-left:4px solid var(--ok)}
+.toast.err{border-left:4px solid var(--err)}
+.toast.warn{border-left:4px solid var(--warn)}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{position:fixed;inset:0;background:rgba(5,10,25,.75);display:none;align-items:center;justify-content:center;z-index:99998;flex-direction:column;gap:14px}
+.loading-overlay.show{display:flex}
+.loading-overlay .spinner{width:42px;height:42px;border-width:4px}
+
+/* TABLE USERS */
+.users-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.users-tbl th,.users-tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.users-tbl th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.users-tbl tr:last-child td{border-bottom:none}
+.users-tbl .u-name{font-weight:700;font-size:14px}
+.users-tbl .u-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.3px;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.pill.admin{background:rgba(124,92,255,.15);border:1px solid rgba(124,92,255,.4);color:#b3a0ff}
+.pill.petugas{background:rgba(91,140,255,.12);border:1px solid rgba(91,140,255,.35);color:#9bb8ff}
+.pill.aktif{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.35);color:#7ee2a8}
+.pill.nonaktif{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.35);color:#ff9d94}
+.wil-list{font-size:11.5px;color:var(--muted);line-height:1.6}
+.wil-tag{display:inline-block;background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.3);border-radius:8px;padding:3px 8px;margin:2px 4px 2px 0;font-size:11px;color:#9bb8ff}
+.u-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:14px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:10px 16px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.04);border:1px solid var(--line);border-bottom:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:all .15s}
+.tab.active{background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.4);color:var(--txt)}
+.tab:hover{color:var(--txt)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* LOGIN-FORBIDDEN */
+.auth-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9500;background:radial-gradient(1200px 600px at 10% -10%,#1b2a5c,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1f6b,transparent 55%),var(--bg);padding:16px}
+.auth-wrap.show{display:flex}
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;max-width:420px;width:100%;backdrop-filter:blur(12px)}
+.auth-card h2{color:var(--acc);margin-bottom:6px;font-size:18px}
+.auth-card p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.auth-card .btn{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div>Memproses...</div></div>
+
+<!-- AUTH: bukan admin / belum login -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-card">
+    <h2 id="authTitle">⚠ Akses Ditolak</h2>
+    <p id="authMsg">Halaman ini hanya untuk ADMIN. Silakan login sebagai ADMIN di halaman Data Penduduk terlebih dahulu.</p>
+    <button class="btn" onclick="location.href='datapenduduk2027.html'">← Kembali ke Data Penduduk</button>
+  </div>
+</div>
+
+<div class="wrap" id="appWrap" style="display:none">
+  <header>
+    <h1>👥 Manajemen Akun</h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="badge" id="statusBadge">Memuat...</span>
+      <span style="font-size:12px;color:var(--muted)">Login: <b id="adminNama" style="color:var(--txt)">-</b></span>
+      <button class="btn sm ghost" onclick="location.href='datapenduduk2027.html'">← Data Penduduk</button>
+    </div>
+  </header>
+
+  <!-- TAB BAR -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('list')">📋 Daftar User</div>
+    <div class="tab" onclick="switchTab('tambah')">➕ Tambah Akun</div>
+    <div class="tab" onclick="switchTab('reset')">🔑 Reset Password</div>
+    <div class="tab" onclick="switchTab('wilayah')">📍 Tambah Wilayah</div>
+  </div>
+
+  <!-- TAB: LIST -->
+  <div class="tab-panel active" id="panel-list">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">📋 Daftar User</h2>
+        <button class="btn sm ghost" onclick="loadUsers(true)">↻ Muat Ulang</button>
+      </div>
+      <div id="usersList"></div>
+    </div>
+  </div>
+
+  <!-- TAB: TAMBAH AKUN -->
+  <div class="tab-panel" id="panel-tambah">
+    <div class="card">
+      <h2>➕ Tambah Akun Baru</h2>
+      <div class="grid">
+        <div>
+          <label class="req">USERNAME</label>
+          <input id="tu_user" placeholder="contoh: budi (huruf kecil, tanpa spasi)" oninput="lower(this)">
+          <div class="hint">Huruf kecil, tanpa spasi, unik</div>
+        </div>
+        <div>
+          <label class="req">PASSWORD</label>
+          <input id="tu_pass" type="text" placeholder="password awal">
+          <div class="hint">Berikan ke user, minta ganti setelah login</div>
+        </div>
+        <div>
+          <label>NAMA LENGKAP</label>
+          <input id="tu_nama" placeholder="BUDI SANTOSO" oninput="upper(this)">
+          <div class="hint">Kosongkan = user konfirmasi nama saat login pertama</div>
+        </div>
+        <div>
+          <label class="req">ROLE</label>
+          <select id="tu_role" onchange="onRoleChange()">
+            <option value="PETUGAS">PETUGAS</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="border-top:1px dashed var(--line);margin:18px 0 12px;padding-top:16px">
+        <div style="font-size:12px;font-weight:700;color:#9bb8ff;letter-spacing:.4px;margin-bottom:10px;text-transform:uppercase">📍 Wilayah Akses</div>
+        <div class="grid">
+          <div>
+            <label>KELURAHAN</label>
+            <select id="tu_kel"></select>
+          </div>
+          <div>
+            <label>RT</label>
+            <input id="tu_rt" placeholder="001 atau *">
+            <div class="hint">Kosong / * = semua RT</div>
+          </div>
+          <div>
+            <label>RW</label>
+            <input id="tu_rw" placeholder="001 atau *">
+            <div class="hint">Kosong / * = semua RW</div>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="tu_addwil" checked> Tambahkan wilayah ini setelah akun dibuat</label>
+        <div class="hint" id="tu_adminHint" style="display:none;margin-top:8px">Role ADMIN = otomatis akses semua wilayah (* * *). Field kelurahan/RT/RW diabaikan.</div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="tu_btn" onclick="simpanAkun()">💾 Simpan Akun</button>
+        <button class="btn ghost" onclick="clearTambahForm()">↺ Bersihkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: RESET PASSWORD -->
+  <div class="tab-panel" id="panel-reset">
+    <div class="card">
+      <h2>🔑 Reset Password</h2>
+      <div class="grid">
+        <div>
+          <label class="req">USERNAME</label>
+          <select id="rp_user"></select>
+        </div>
+        <div>
+          <label class="req">PASSWORD BARU</label>
+          <input id="rp_pass" type="text" placeholder="password baru">
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="rp_btn" onclick="resetPassword()">🔑 Reset Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: TAMBAH WILAYAH -->
+  <div class="tab-panel" id="panel-wilayah">
+    <div class="card">
+      <h2>📍 Tambah Wilayah User</h2>
+      <div class="grid">
+        <div>
+          <label class="req">USERNAME</label>
+          <select id="tw_user"></select>
+        </div>
+        <div>
+          <label class="req">KELURAHAN</label>
+          <select id="tw_kel"></select>
+        </div>
+        <div>
+          <label>RT</label>
+          <input id="tw_rt" placeholder="001 atau *">
+          <div class="hint">Kosong / * = semua RT</div>
+        </div>
+        <div>
+          <label>RW</label>
+          <input id="tw_rw" placeholder="001 atau *">
+          <div class="hint">Kosong / * = semua RW</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="tw_btn" onclick="tambahWilayah()">📍 Simpan Wilayah</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const URL_APP = 'https://script.google.com/macros/s/AKfycby_7BfYUn6R1ZyEhuN9L0xBPjbOI1cwYrjuIJuU96M7-rz6mMWAwvGTuMPWQP86meIE/exec';
+const TOKEN_KEY = 'kk_token';
+
+let AUTH = null;
+let KELURAHAN = [];
+let USERS_CACHE = [];
+
+/* === TOKEN === */
+function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
+function setToken(t){ if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); }
+
+async function apiGet(qs){
+  const sep = qs.includes('?') ? '&' : '?';
+  const res = await fetch(URL_APP + qs + sep + 'token=' + encodeURIComponent(getToken()));
+  const j = await res.json();
+  if (j && j.code === 'AUTH') { setToken(''); showAuth('Sesi berakhir', 'Silakan login ulang sebagai ADMIN di halaman Data Penduduk.'); throw new Error('AUTH'); }
+  return j;
+}
+async function apiPost(body){
+  body.token = getToken();
+  const res = await fetch(URL_APP, {
+    method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(body)
+  });
+  const j = await res.json();
+  if (j && j.code === 'AUTH') { setToken(''); showAuth('Sesi berakhir', 'Silakan login ulang sebagai ADMIN di halaman Data Penduduk.'); throw new Error('AUTH'); }
+  return j;
+}
+
+/* === UI === */
+function showLoading(s){ document.getElementById('loadingOverlay').classList.toggle('show', s); }
+function setBadge(t){ document.getElementById('statusBadge').textContent = t; }
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),3200);
+}
+function upper(el){ el.value = el.value.toUpperCase(); }
+function lower(el){ el.value = el.value.toLowerCase(); }
+function escHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function normRT(v){ const s=String(v||'').trim().toUpperCase(); if (s===''||s==='*') return '*'; return s.padStart(3,'0'); }
+function showAuth(title, msg){
+  document.getElementById('authTitle').textContent = title;
+  document.getElementById('authMsg').textContent = msg;
+  document.getElementById('authWrap').classList.add('show');
+  document.getElementById('appWrap').style.display = 'none';
+}
+function showApp(){
+  document.getElementById('authWrap').classList.remove('show');
+  document.getElementById('appWrap').style.display = '';
+}
+
+/* === BOOT === */
+window.addEventListener('load', async () => {
+  const t = getToken();
+  if (!t) { showAuth('Belum Login', 'Silakan login sebagai ADMIN di halaman Data Penduduk terlebih dahulu.'); return; }
+  showLoading(true);
+  try {
+    const j = await apiGet('?action=me');
+    if (!j.ok) { showAuth('Sesi tidak valid', 'Silakan login ulang sebagai ADMIN di halaman Data Penduduk.'); showLoading(false); return; }
+    if (j.user.role !== 'ADMIN') { showAuth('Akses Ditolak', 'Halaman ini hanya untuk ADMIN. Anda login sebagai ' + j.user.role + '.'); showLoading(false); return; }
+    AUTH = j.user;
+    document.getElementById('adminNama').textContent = (AUTH.nama || AUTH.username) + ' (' + AUTH.role + ')';
+    showApp();
+    await bootData();
+  } catch(e){
+    if (e.message !== 'AUTH') { showAuth('Gagal', 'Koneksi gagal: ' + e.message); }
+  }
+  showLoading(false);
+});
+
+async function bootData(){
+  showLoading(true);
+  try {
+    const j = await apiGet('?action=master');
+    KELURAHAN = j.kelurahan || [];
+    fillKelurahan();
+  } catch(e){ toast('Gagal muat kelurahan: '+e.message,'err'); }
+  await loadUsers(false);
+  showLoading(false);
+}
+
+/* === TABS === */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.getAttribute('onclick').includes("'"+name+"'")) t.classList.add('active');
+  });
+  document.getElementById('panel-'+name).classList.add('active');
+  if (name === 'list') loadUsers(false);
+}
+
+/* === LOAD USERS === */
+async function loadUsers(showOverlay){
+  if (showOverlay) showLoading(true);
+  try {
+    const j = await apiGet('?action=users');
+    if (!j.ok) { toast('Gagal muat user: '+j.error,'err'); if (showOverlay) showLoading(false); return; }
+    USERS_CACHE = j.users || [];
+    renderUsers();
+    fillUserSelects();
+  } catch(e){ if (e.message !== 'AUTH') toast('Gagal: '+e.message,'err'); }
+  if (showOverlay) showLoading(false);
+}
+
+function renderUsers(){
+  const el = document.getElementById('usersList');
+  if (!USERS_CACHE.length) {
+    el.innerHTML = '<div class="empty">Belum ada user.</div>';
+    return;
+  }
+  const rows = USERS_CACHE.map(u => {
+    const rolePill = u.role === 'ADMIN' ? 'admin' : 'petugas';
+    const aktifPill = u.aktif ? 'aktif' : 'nonaktif';
+    const wilHtml = (u.wilayah||[]).length
+      ? (u.wilayah||[]).map(w => {
+          const kel = w.kelurahan === '*' ? 'SEMUA' : w.kelurahan;
+          const rt = w.rt === '*' ? 'SEMUA' : w.rt;
+          const rw = w.rw === '*' ? 'SEMUA' : w.rw;
+          return `<span class="wil-tag">${escHtml(kel)} • RT ${escHtml(rt)} • RW ${escHtml(rw)}</span>`;
+        }).join('')
+      : '<span style="color:var(--warn)">⚠ Belum ada wilayah</span>';
+
+    return `
+      <tr>
+        <td>
+          <div class="u-name">${escHtml(u.username)}</div>
+          <div class="u-sub">${escHtml(u.nama || '(nama belum diatur)')}</div>
+        </td>
+        <td><span class="pill ${rolePill}">${escHtml(u.role)}</span></td>
+        <td><span class="pill ${aktifPill}">${u.aktif ? 'AKTIF' : 'NONAKTIF'}</span></td>
+        <td><div class="wil-list">${wilHtml}</div></td>
+        <td>
+          <div class="u-actions">
+            <button class="btn sm ghost" onclick="gotoReset('${escHtml(u.username)}')">🔑 Reset PW</button>
+            <button class="btn sm ghost" onclick="gotoWilayah('${escHtml(u.username)}')">📍 + Wilayah</button>
+            ${u.aktif
+              ? `<button class="btn sm danger" onclick="toggleAktif('${escHtml(u.username)}', false)">🚫 Nonaktifkan</button>`
+              : `<button class="btn sm ok" onclick="toggleAktif('${escHtml(u.username)}', true)">✅ Aktifkan</button>`}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  el.innerHTML = `
+    <table class="users-tbl">
+      <thead>
+        <tr>
+          <th>USERNAME / NAMA</th>
+          <th>ROLE</th>
+          <th>STATUS</th>
+          <th>WILAYAH</th>
+          <th>AKSI</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function fillUserSelects(){
+  const opts = USERS_CACHE.map(u =>
+    `<option value="${escHtml(u.username)}">${escHtml(u.username)}${u.nama ? ' — ' + escHtml(u.nama) : ''}</option>`
+  ).join('');
+  document.getElementById('rp_user').innerHTML = opts;
+  document.getElementById('tw_user').innerHTML = opts;
+}
+
+function fillKelurahan(){
+  const opts = KELURAHAN.map(k =>
+    `<option value="${escHtml(k.kelurahan)}">${escHtml(k.kelurahan)} — ${escHtml(k.kecamatan)}</option>`
+  ).join('');
+  document.getElementById('tu_kel').innerHTML = opts;
+  document.getElementById('tw_kel').innerHTML = opts;
+}
+
+/* === FORM: TAMBAH AKUN === */
+function onRoleChange(){
+  const role = document.getElementById('tu_role').value;
+  const dis = (role === 'ADMIN');
+  document.getElementById('tu_kel').disabled = dis;
+  document.getElementById('tu_rt').disabled = dis;
+  document.getElementById('tu_rw').disabled = dis;
+  document.getElementById('tu_addwil').disabled = dis;
+  document.getElementById('tu_adminHint').style.display = dis ? '' : 'none';
+}
+
+function clearTambahForm(){
+  ['tu_user','tu_pass','tu_nama','tu_rt','tu_rw'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('tu_role').value = 'PETUGAS';
+  document.getElementById('tu_addwil').checked = true;
+  onRoleChange();
+}
+
+async function simpanAkun(){
+  const username = document.getElementById('tu_user').value.trim().toLowerCase();
+  const password = document.getElementById('tu_pass').value.trim();
+  const nama = document.getElementById('tu_nama').value.trim().toUpperCase();
+  const role = document.getElementById('tu_role').value;
+  const kel = document.getElementById('tu_kel').value;
+  const rt = document.getElementById('tu_rt').value.trim();
+  const rw = document.getElementById('tu_rw').value.trim();
+  const addWil = document.getElementById('tu_addwil').checked;
+
+  if (!username) return toast('Username wajib','warn');
+  if (!password) return toast('Password wajib','warn');
+  if (/\s/.test(username)) return toast('Username tidak boleh mengandung spasi','warn');
+
+  document.getElementById('tu_btn').disabled = true;
+  showLoading(true);
+  try {
+    const j = await apiPost({
+      action:'adduser',
+      username, password, nama, role,
+      addWilayah: addWil,
+      kelurahan: kel,
+      rt: rt === '' ? '*' : rt,
+      rw: rw === '' ? '*' : rw
+    });
+    if (!j.ok) { toast('Gagal: '+j.error,'err'); }
+    else {
+      toast('✅ ' + j.message,'ok');
+      clearTambahForm();
+      await loadUsers(false);
+    }
+  } catch(e){ if (e.message !== 'AUTH') toast('Gagal: '+e.message,'err'); }
+  document.getElementById('tu_btn').disabled = false;
+  showLoading(false);
+}
+
+/* === FORM: RESET PASSWORD === */
+function gotoReset(username){
+  switchTab('reset');
+  document.getElementById('rp_user').value = username;
+  document.getElementById('rp_pass').value = '';
+  document.getElementById('rp_pass').focus();
+}
+
+async function resetPassword(){
+  const username = document.getElementById('rp_user').value;
+  const passwordBaru = document.getElementById('rp_pass').value.trim();
+  if (!username) return toast('Pilih username','warn');
+  if (!passwordBaru) return toast('Password baru wajib','warn');
+
+  document.getElementById('rp_btn').disabled = true;
+  showLoading(true);
+  try {
+    const j = await apiPost({ action:'resetpw', username, passwordBaru });
+    if (!j.ok) { toast('Gagal: '+j.error,'err'); }
+    else {
+      toast('✅ ' + j.message,'ok');
+      document.getElementById('rp_pass').value = '';
+    }
+  } catch(e){ if (e.message !== 'AUTH') toast('Gagal: '+e.message,'err'); }
+  document.getElementById('rp_btn').disabled = false;
+  showLoading(false);
+}
+
+/* === FORM: TAMBAH WILAYAH === */
+function gotoWilayah(username){
+  switchTab('wilayah');
+  document.getElementById('tw_user').value = username;
+  document.getElementById('tw_rt').value = '';
+  document.getElementById('tw_rw').value = '';
+  document.getElementById('tw_kel').focus();
+}
+
+async function tambahWilayah(){
+  const username = document.getElementById('tw_user').value;
+  const kel = document.getElementById('tw_kel').value;
+  const rt = document.getElementById('tw_rt').value.trim();
+  const rw = document.getElementById('tw_rw').value.trim();
+  if (!username) return toast('Pilih username','warn');
+  if (!kel) return toast('Pilih kelurahan','warn');
+
+  document.getElementById('tw_btn').disabled = true;
+  showLoading(true);
+  try {
+    const j = await apiPost({
+      action:'addwilayah',
+      username, kelurahan: kel,
+      rt: rt === '' ? '*' : rt,
+      rw: rw === '' ? '*' : rw
+    });
+    if (!j.ok) { toast('Gagal: '+j.error,'err'); }
+    else {
+      toast('✅ ' + j.message,'ok');
+      document.getElementById('tw_rt').value = '';
+      document.getElementById('tw_rw').value = '';
+      await loadUsers(false);
+    }
+  } catch(e){ if (e.message !== 'AUTH') toast('Gagal: '+e.message,'err'); }
+  document.getElementById('tw_btn').disabled = false;
+  showLoading(false);
+}
+
+/* === TOGGLE AKTIF === */
+async function toggleAktif(username, aktif){
+  const konfirm = confirm((aktif ? 'Aktifkan' : 'Nonaktifkan') + ' user "' + username + '"?');
+  if (!konfirm) return;
+  showLoading(true);
+  try {
+    const j = await apiPost({ action:'toggleaktif', username, aktif });
+    if (!j.ok) { toast('Gagal: '+j.error,'err'); }
+    else {
+      toast('✅ ' + j.message,'ok');
+      await loadUsers(false);
+    }
+  } catch(e){ if (e.message !== 'AUTH') toast('Gagal: '+e.message,'err'); }
+  showLoading(false);
+}
+</script>
+</body>
+</html>
