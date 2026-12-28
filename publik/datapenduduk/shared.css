@@ -6,6 +6,11 @@
    - Excel view (tabel group KK)
    - Filter analitik
    - Tab switch Card <-> Excel
+   - FIX: text-transform uppercase (input HP)
+   - FIX: toast tidak menutup bottom nav
+   - FIX: kurung kurawal berlebih media query
+   - NEW: panduan langkah, btn-simpan, unsaved-badge,
+          chk-bulk, cari-alamat-wrap, toggle-tambahan
    ===================================================== */
 
 :root{
@@ -24,7 +29,26 @@ body{
 }
 
 /* =====================================================
-   LAYOUT UTAMA (sidebar kiri + konten + right nav)
+   FIX INPUT: uppercase visual tanpa ganggu keyboard HP
+   ===================================================== */
+input[type="text"],
+input:not([type]),
+input[type="tel"]{
+  text-transform:uppercase;
+}
+input[type="password"],
+input[type="date"],
+input[type="number"],
+input[type="email"]{
+  text-transform:none;
+}
+input::placeholder{
+  text-transform:none;
+  color:rgba(159,176,208,.55);
+}
+
+/* =====================================================
+   LAYOUT UTAMA
    ===================================================== */
 .app-shell{display:flex;gap:16px;width:100%;max-width:1920px;margin:0 auto;align-items:flex-start}
 .sidebar{
@@ -49,7 +73,6 @@ body{
 .sidebar .btn{width:100%;min-height:40px;padding:10px 14px;font-size:13px}
 .sidebar .row{margin-top:8px}
 
-/* Tombol toggle sidebar (hamburger) */
 .sidebar-toggle{
   position:fixed;top:16px;left:16px;z-index:600;
   width:46px;height:46px;border-radius:12px;
@@ -61,7 +84,6 @@ body{
 .sidebar-toggle.show{display:flex}
 .sidebar-toggle:hover{transform:translateY(-1px)}
 
-/* Animasi pulse pada sidebar (agar user tahu ini sidebar) */
 .sidebar.pulse{animation:sidebarPulse 2.2s ease-in-out infinite}
 @keyframes sidebarPulse{
   0%,100%{box-shadow:0 0 0 0 rgba(91,140,255,.0),0 0 0 0 rgba(91,140,255,.0)}
@@ -69,11 +91,31 @@ body{
 }
 .sidebar.collapsed.pulse{animation:none}
 
-/* Konten utama */
 .main-content{flex:1;min-width:0}
 
 /* =====================================================
-   RIGHT NAV (PC) — menu section di kanan
+   PANDUAN LANGKAH (NEW)
+   ===================================================== */
+.panduan-langkah{
+  background:linear-gradient(135deg,rgba(91,140,255,.12),rgba(124,92,255,.08));
+  border:1px solid rgba(91,140,255,.3);
+  border-radius:12px;
+  padding:12px 14px;
+  margin-bottom:14px;
+}
+.panduan-step{
+  font-size:12px;
+  color:var(--txt);
+  line-height:1.7;
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+}
+.panduan-step b{color:var(--acc);font-weight:800}
+.panduan-step:not(:last-child){margin-bottom:4px;padding-bottom:4px;border-bottom:1px dashed rgba(255,255,255,.08)}
+
+/* =====================================================
+   RIGHT NAV (PC)
    ===================================================== */
 .right-nav{
   width:var(--rightnav-w);flex-shrink:0;
@@ -119,7 +161,7 @@ body{
 .bnav-btn.active{background:rgba(91,140,255,.2);color:#fff}
 
 /* =====================================================
-   HEADER & CARD (lama, dipertahankan)
+   HEADER & CARD
    ===================================================== */
 .wrap{width:100%;max-width:1920px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(12px);gap:12px;flex-wrap:wrap}
@@ -145,11 +187,28 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .meta{font-size:13px;color:var(--muted)}
 .nama{font-weight:600;font-size:15px}
 .avatar{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--line);background:#000;flex-shrink:0}
-.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(120%);transition:transform .35s;z-index:99999;max-width:340px}
+
+/* =====================================================
+   TOAST — FIX: tidak menutup bottom nav
+   ===================================================== */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  padding:14px 20px;border-radius:12px;
+  background:var(--bg2);border:1px solid var(--line);
+  color:var(--txt);font-size:14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  transform:translateY(120%);transition:transform .35s;
+  z-index:99999;
+  max-width:340px;
+}
 .toast.show{transform:translateY(0)}
 .toast.ok{border-left:4px solid var(--ok)}
 .toast.err{border-left:4px solid var(--err)}
 .toast.warn{border-left:4px solid var(--warn)}
+
+/* =====================================================
+   MODAL
+   ===================================================== */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;z-index:9000;backdrop-filter:blur(4px);padding:12px}
 .modal-bg.show{display:flex}
 .modal{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:20px;max-width:960px;width:100%;max-height:94vh;overflow:auto}
@@ -177,7 +236,7 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .dup-warn.show{display:block}
 
 /* =====================================================
-   BADGE (lama, dipertahankan)
+   BADGE
    ===================================================== */
 .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .bdg{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;letter-spacing:.3px;padding:3px 9px;border-radius:999px;border:1px solid transparent;background:rgba(255,255,255,.06);color:var(--muted);text-transform:uppercase;cursor:default;transition:transform .12s}
@@ -229,7 +288,7 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px;font-size:11px;color:var(--muted)}
 
 /* =====================================================
-   AUTH UI (lama)
+   AUTH UI
    ===================================================== */
 .login-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9500;background:radial-gradient(1200px 600px at 10% -10%,#1b2a5c,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1f6b,transparent 55%),var(--bg);padding:16px}
 .login-wrap.show{display:flex}
@@ -243,7 +302,7 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .wilayah-lock{background:rgba(91,140,255,.08);border:1px solid rgba(91,140,255,.3);border-radius:10px;padding:8px 12px;font-size:12px;color:#9bb8ff;margin-top:6px}
 
 /* =====================================================
-   ANALITIK (lama + filter baru)
+   ANALITIK
    ===================================================== */
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .sum-box{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -281,7 +340,6 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .tbl td.num,.tbl th.num{text-align:right}
 .tbl tr:last-child td{border-bottom:none}
 
-/* Filter analitik */
 .analitik-filter{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
   gap:10px;margin-bottom:14px;padding:14px;
@@ -295,7 +353,7 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .filter-active-note.show{display:block}
 
 /* =====================================================
-   PETA (lama)
+   PETA
    ===================================================== */
 .map-toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
 .legend-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-right:14px}
@@ -321,7 +379,7 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .popup-btn{margin-top:8px;padding:7px 12px;border:none;border-radius:8px;background:#5b8cff;color:#fff;font-weight:600;cursor:pointer}
 
 /* =====================================================
-   DAFTAR DATA (lama + tab view + excel view)
+   DAFTAR DATA
    ===================================================== */
 .filter-grid{display:grid;grid-template-columns:1.4fr .7fr .7fr 1.2fr auto auto;gap:10px;align-items:end}
 @media(max-width:980px){.filter-grid{grid-template-columns:1fr 1fr}}
@@ -345,13 +403,11 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .pager{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px}
 .pager-info{font-size:12px;color:var(--muted)}
 
-/* Tab switch Card <-> Excel */
 .view-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25);margin-bottom:14px}
 .view-tab{padding:8px 16px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:background .15s,color .15s}
 .view-tab:hover{color:var(--txt)}
 .view-tab.active{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
 
-/* Excel view */
 .excel-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 .excel-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:1400px}
 .excel-tbl th,.excel-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid rgba(255,255,255,.06);text-align:left;vertical-align:top;white-space:nowrap}
@@ -367,7 +423,7 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .excel-tbl .btn.sm{padding:5px 9px;font-size:11px;min-height:28px}
 
 /* =====================================================
-   MODAL DETAIL KELUARGA (lama)
+   MODAL DETAIL KELUARGA
    ===================================================== */
 .fam-head{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;padding:14px;border-radius:14px;background:rgba(91,140,255,.08);border:1px solid var(--line);margin-bottom:14px}
 .fam-title{font-size:18px;font-weight:800}
@@ -380,10 +436,98 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 .rumah-box h4{font-size:13px;color:var(--acc);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px}
 
 /* =====================================================
+   NEW: BTN SIMPAN + UNSAVED BADGE
+   ===================================================== */
+.btn-simpan{
+  background:linear-gradient(135deg,#2ecc71,#27ae60) !important;
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.btn-simpan:hover{
+  box-shadow:0 8px 24px rgba(46,204,113,.4) !important;
+}
+.unsaved-badge{
+  font-size:10px;
+  font-weight:700;
+  background:rgba(231,76,60,.9);
+  color:#fff;
+  padding:2px 6px;
+  border-radius:999px;
+  letter-spacing:.2px;
+  animation:unsavedPulse 1.4s ease-in-out infinite;
+}
+@keyframes unsavedPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.55}
+}
+
+/* =====================================================
+   NEW: CHECKBOX BULK APPLY
+   ===================================================== */
+.chk-bulk{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+  cursor:pointer;
+  user-select:none;
+  text-transform:none;
+}
+.chk-bulk input[type="checkbox"]{
+  width:16px;
+  height:16px;
+  min-height:16px;
+  padding:0;
+  margin:0;
+  accent-color:var(--acc);
+  cursor:pointer;
+  flex-shrink:0;
+}
+.chk-bulk:hover{color:var(--txt)}
+
+/* =====================================================
+   NEW: TOGGLE DATA TAMBAHAN
+   ===================================================== */
+.toggle-tambahan{
+  width:100%;
+  margin-top:14px;
+  text-align:left;
+  font-weight:600;
+}
+.toggle-tambahan.open{
+  background:rgba(91,140,255,.12);
+  border-color:rgba(91,140,255,.4);
+}
+
+/* =====================================================
+   NEW: CARI ALAMAT
+   ===================================================== */
+.cari-alamat-wrap{
+  display:flex;
+  gap:8px;
+  align-items:stretch;
+}
+.cari-alamat-wrap input{
+  flex:1;
+  min-width:0;
+}
+.cari-alamat-wrap .btn{
+  flex-shrink:0;
+  min-height:44px;
+}
+#cariAlamatStatus.loading{color:var(--warn)}
+#cariAlamatStatus.ok{color:var(--ok)}
+#cariAlamatStatus.err{color:var(--err)}
+
+/* =====================================================
    RESPONSIVE
    ===================================================== */
 @media(max-width:1100px){
-  /* Right nav disembunyikan di tablet/mobile, diganti bottom nav */
   .right-nav{display:none}
 }
 @media(max-width:900px){
@@ -405,7 +549,6 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
   }
   .sidebar-backdrop.show{display:block}
   .sidebar-toggle{display:flex}
-}
   .card{padding:16px}
   .analitik-grid{grid-template-columns:1fr}
   .summary-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -421,9 +564,17 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 @media(max-width:600px){
   .analitik-filter{grid-template-columns:1fr}
   header h1{font-size:16px}
-  .toast{left:12px;right:12px;bottom:calc(var(--bottomnav-h) + 12px);max-width:none}
+  .toast{
+    left:12px;
+    right:12px;
+    bottom:calc(var(--bottomnav-h) + 16px);
+    max-width:none;
+  }
+  .cari-alamat-wrap{flex-direction:column}
+  .cari-alamat-wrap .btn{width:100%}
 }
-/* === OVERRIDE FINAL: pastikan bottom-nav solid & tidak tertutup === */
+
+/* === OVERRIDE FINAL: bottom-nav solid & tidak tertutup === */
 .bottom-nav{
   background:#0e152b !important;
   backdrop-filter:none !important;
