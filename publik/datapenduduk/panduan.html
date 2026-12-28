@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Pengguna — Data Penduduk</title>
+<style>
+:root{
+  --bg:#0b1020;--bg2:#121a33;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
+  --txt:#eaf0ff;--muted:#9fb0d0;--acc:#5b8cff;--acc2:#7c5cff;
+  --ok:#2ecc71;--warn:#f1c40f;--err:#e74c3c;--radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:radial-gradient(1200px 600px at 10% -10%,#1b2a5c,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1f6b,transparent 55%),var(--bg);
+  color:var(--txt);min-height:100vh;
+  padding:16px;
+  line-height:1.6;
+}
+.wrap{max-width:900px;margin:0 auto}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  backdrop-filter:blur(12px);margin-bottom:18px;
+}
+header h1{font-size:20px;font-weight:700}
+header .btn{
+  padding:10px 16px;border-radius:12px;border:none;cursor:pointer;font-weight:600;font-size:13px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
+  text-decoration:none;display:inline-block;
+}
+header .btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(91,140,255,.35)}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;backdrop-filter:blur(12px);margin-bottom:18px;
+}
+.card h2{font-size:16px;margin-bottom:14px;color:var(--acc);text-transform:uppercase;letter-spacing:1px}
+.card h3{font-size:14px;margin:16px 0 8px;color:var(--txt)}
+.card p{font-size:14px;color:var(--muted);margin-bottom:10px}
+.card ul,.card ol{margin:8px 0 12px 20px;font-size:14px;color:var(--muted)}
+.card li{margin-bottom:6px}
+.card b{color:var(--txt)}
+.card code{
+  background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:6px;
+  padding:2px 6px;font-size:12.5px;color:#cfe0ff;font-family:monospace;
+}
+.card a{color:var(--acc);text-decoration:none}
+.card a:hover{text-decoration:underline}
+
+.step{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:14px;border-radius:14px;margin-bottom:10px;
+  background:rgba(91,140,255,.06);border:1px solid rgba(91,140,255,.2);
+}
+.step-num{
+  flex-shrink:0;width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;color:#fff;
+}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--txt)}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+.tip{
+  padding:12px 14px;border-radius:12px;margin:10px 0;
+  font-size:13px;line-height:1.6;
+}
+.tip.ok{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.35);color:#a8e6c1}
+.tip.warn{background:rgba(241,196,15,.1);border:1px solid rgba(241,196,15,.35);color:#f5d97a}
+.tip.err{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.35);color:#ff9d94}
+.tip b{color:#fff}
+
+.faq{
+  border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;
+  background:rgba(255,255,255,.03);
+}
+.faq summary{
+  padding:12px 16px;cursor:pointer;font-size:13.5px;font-weight:600;
+  color:var(--txt);list-style:none;display:flex;justify-content:space-between;align-items:center;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'▸';color:var(--acc);font-size:16px;transition:transform .2s}
+.faq[open] summary::after{transform:rotate(90deg)}
+.faq .faq-body{padding:0 16px 14px;font-size:13px;color:var(--muted);line-height:1.6}
+
+.toc{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;
+}
+.toc a{
+  padding:8px 14px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--muted);
+  font-size:12px;font-weight:600;text-decoration:none;
+  transition:background .15s,color .15s;
+}
+.toc a:hover{background:rgba(91,140,255,.15);color:var(--txt);border-color:rgba(91,140,255,.4)}
+
+.badge-demo{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10.5px;font-weight:600;letter-spacing:.3px;
+  padding:3px 9px;border-radius:999px;border:1px solid transparent;
+  background:rgba(255,255,255,.06);color:var(--muted);
+  text-transform:uppercase;margin:2px;
+}
+.badge-demo .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.badge-demo.domisili{background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.35);color:#7ee2a8}
+.badge-demo.domisili .dot{background:#2ecc71}
+.badge-demo.pendatang{background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.35);color:#9bb8ff}
+.badge-demo.pendatang .dot{background:#5b8cff}
+.badge-demo.mampu{background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.35);color:#7ee2a8}
+.badge-demo.mampu .dot{background:#2ecc71}
+.badge-demo.tidakmampu{background:rgba(241,196,15,.12);border-color:rgba(241,196,15,.35);color:#f5d97a}
+.badge-demo.tidakmampu .dot{background:#f1c40f}
+.badge-demo.miskin{background:rgba(231,76,60,.14);border-color:rgba(231,76,60,.4);color:#ff9d94}
+.badge-demo.miskin .dot{background:#e74c3c}
+.badge-demo.lps{background:rgba(46,204,113,.12);border-color:rgba(46,204,113,.35);color:#7ee2a8}
+.badge-demo.lps .dot{background:#2ecc71}
+.badge-demo.menular{background:rgba(231,76,60,.14);border-color:rgba(231,76,60,.4);color:#ff9d94}
+.badge-demo.menular .dot{background:#e74c3c}
+
+footer{
+  text-align:center;padding:20px;font-size:12px;color:var(--muted);
+}
+@media(max-width:600px){
+  body{padding:10px}
+  header h1{font-size:16px}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <h1>📖 Panduan Pengguna — Data Penduduk</h1>
+    <a href="datapenduduk2027.html" class="btn">← Kembali ke Aplikasi</a>
+  </header>
+
+  <div class="toc">
+    <a href="#login">🔐 Login</a>
+    <a href="#input">✏️ Input Data</a>
+    <a href="#anggota">👨‍👩‍👧‍👦 Anggota</a>
+    <a href="#bulk">⚡ Bulk Apply</a>
+    <a href="#alamat">📍 Cari Alamat</a>
+    <a href="#simpan">💾 Simpan</a>
+    <a href="#edit">✏️ Edit & Hapus</a>
+    <a href="#cari">🔍 Cari Data</a>
+    <a href="#peta">🗺️ Peta</a>
+    <a href="#analitik">📊 Analitik</a>
+    <a href="#badge">🏷️ Badge</a>
+    <a href="#faq">❓ FAQ</a>
+    <a href="#trouble">⚠️ Troubleshooting</a>
+  </div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div class="card" id="login">
+    <h2>🔐 Login ke Aplikasi</h2>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Buka aplikasi</div>
+        <div class="step-desc">Buka halaman <code>datapenduduk2027.html</code> di browser (HP atau PC).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Masukkan username & password</div>
+        <div class="step-desc">Gunakan username & password yang diberikan admin. Jika belum punya, hubungi admin.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Konfirmasi nama (hanya pertama kali)</div>
+        <div class="step-desc">Jika ini pertama kali Anda login dan nama belum diatur, Anda akan diminta mengisi nama lengkap. Nama ini akan tersimpan dan tidak bisa diubah dari aplikasi.</div>
+      </div>
+    </div>
+    <div class="tip ok">✅ <b>Tips:</b> Jika lupa password, minta admin untuk reset password.</div>
+    <div class="tip warn">⚠️ <b>Perhatian:</b> Jangan login di komputer publik. Selalu klik <b>Logout</b> setelah selesai.</div>
+  </div>
+
+  <!-- ===================== INPUT DATA ===================== -->
+  <div class="card" id="input">
+    <h2>✏️ Input Data Keluarga (KK)</h2>
+    <p>Ada <b>3 langkah</b> utama dalam input data:</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Buka form input</div>
+        <div class="step-desc">Klik tombol <b>✏️ Input Data</b> di sidebar (kiri) atau di bottom nav (HP). Form input akan terbuka.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Isi Data Kartu Keluarga</div>
+        <div class="step-desc">
+          Isi field berikut:
+          <ul>
+            <li><b>Nomor KK</b> — 16 digit, wajib</li>
+            <li><b>Alamat</b> — alamat rumah</li>
+            <li><b>RT / RW</b> — 3 digit (contoh: 001)</li>
+            <li><b>Kelurahan KK</b> — sesuai dokumen KK (ketik untuk mencari)</li>
+            <li><b>Kelurahan Domisili</b> — tempat tinggal aktual (ketik untuk mencari)</li>
+            <li><b>Kecamatan, Kota, Kode Pos, Provinsi</b> — otomatis terisi setelah pilih kelurahan domisili</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Tambah Anggota Keluarga</div>
+        <div class="step-desc">Klik <b>+ Tambah Anggota</b> untuk menambah anggota satu per satu. Minimal 1 anggota dengan status <b>KEPALA KELUARGA</b>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Simpan Semua</div>
+        <div class="step-desc">Klik <b>💾 Simpan Semua</b> di bagian Ringkasan KK. Data akan disimpan ke spreadsheet dan diverifikasi.</div>
+      </div>
+    </div>
+
+    <div class="tip ok">✅ <b>Tips:</b> Nama Kepala Keluarga akan terisi otomatis setelah Anda menambah anggota dengan status KEPALA KELUARGA.</div>
+    <div class="tip warn">⚠️ <b>Penting:</b> Anggota yang baru ditambah <b>belum tersimpan</b> sampai Anda klik <b>Simpan Semua</b>. Badge merah <b>● Belum disimpan</b> akan muncul di tombol Simpan Semua.</div>
+  </div>
+
+  <!-- ===================== ANGGOTA ===================== -->
+  <div class="card" id="anggota">
+    <h2>👨‍👩‍👧‍👦 Form Anggota Keluarga</h2>
+    <p>Saat menambah/edit anggota, Anda akan melihat form dengan beberapa bagian:</p>
+
+    <h3>📌 Data Wajib</h3>
+    <ul>
+      <li><b>Status Hubungan</b> — KEPALA KELUARGA, ISTERI, ANAK, ORANG TUA, CUCU, FAMILI LAIN, PEMBANTU</li>
+      <li><b>Nama Lengkap</b></li>
+      <li><b>NIK</b> — 16 digit, tidak boleh duplikat</li>
+      <li><b>Jenis Kelamin</b></li>
+      <li><b>Tempat & Tanggal Lahir</b></li>
+      <li><b>Agama, Pendidikan, Pekerjaan, Status Perkawinan, Kewarganegaraan</b></li>
+    </ul>
+
+    <h3>▸ Data Tambahan (opsional)</h3>
+    <p>Klik <b>▸ Data Tambahan (opsional)</b> untuk membuka field:</p>
+    <ul>
+      <li>Golongan Darah</li>
+      <li>Tanggal Perkawinan</li>
+      <li>No. Paspor</li>
+      <li>No. KITAS/KITAP</li>
+      <li>Nama Ayah</li>
+      <li>Nama Ibu</li>
+    </ul>
+    <div class="tip ok">✅ <b>Tips:</b> Jika status <b>ANAK</b>, Nama Ayah & Nama Ibu akan terisi otomatis dari Kepala Keluarga & Isteri (jika sudah ada).</div>
+
+    <h3>📷 Foto</h3>
+    <ul>
+      <li><b>Foto Selfie</b> — otomatis di-crop 4x6 (rasio 400x600 px)</li>
+      <li><b>Foto Rumah</b> — foto rumah (1 foto per KK, dipakai bersama)</li>
+    </ul>
+
+    <h3>📍 Lokasi</h3>
+    <ul>
+      <li><b>Cari Alamat</b> — ketik alamat, tekan <b>🔍 Cari</b> (lihat bagian <a href="#alamat">Cari Alamat</a>)</li>
+      <li><b>Latitude / Longitude</b> — otomatis terisi setelah cari alamat atau klik peta</li>
+      <li><b>Alamat Lokasi</b> — otomatis terisi (reverse geocode) atau bisa diedit manual</li>
+      <li><b>📍 Lokasi Saya</b> — ambil lokasi GPS saat ini (butuh izin lokasi)</li>
+    </ul>
+
+    <h3>🔁 Data Opsional (dengan bulk apply)</h3>
+    <ul>
+      <li><b>SUKU</b> — dengan checkbox bulk apply</li>
+      <li><b>STATUS KEKAYAAN</b> — dengan checkbox bulk apply</li>
+      <li><b>STATUS KESEHATAN</b> — dengan checkbox bulk apply</li>
+      <li><b>STATUS KEBERSIHAN</b> — dengan checkbox bulk apply</li>
+      <li><b>STATUS WARGA</b> — dengan checkbox bulk apply</li>
+      <li><b>Riwayat Penyakit</b> → <b>Jenis Penyakit</b> (dropdown saling terkait)</li>
+      <li><b>Nomor Telepon</b></li>
+    </ul>
+  </div>
+
+  <!-- ===================== BULK APPLY ===================== -->
+  <div class="card" id="bulk">
+    <h2>⚡ Bulk Apply — Terapkan ke Semua Anggota KK</h2>
+    <p>Fitur ini memudahkan Anda mengubah field yang <b>sama untuk satu KK</b> tanpa harus edit satu per satu.</p>
+
+    <h3>Cara pakai:</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Edit atau tambah anggota</div>
+        <div class="step-desc">Buka form anggota (klik <b>Edit</b> atau <b>+ Tambah Anggota</b>).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Ubah field yang diinginkan</div>
+        <div class="step-desc">Contoh: ubah <b>SUKU</b> dari MELAYU ke MINANG.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Centang "Terapkan ke semua anggota KK"</div>
+        <div class="step-desc">Centang checkbox di bawah field yang ingin diterapkan ke semua anggota.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Simpan Anggota</div>
+        <div class="step-desc">Klik <b>✔ Simpan Anggota</b>. Akan muncul konfirmasi: <i>"Terapkan ke SEMUA N anggota KK?"</i> → klik <b>OK</b>.</div>
+      </div>
+    </div>
+
+    <h3>Field yang bisa di-bulk:</h3>
+    <ul>
+      <li>SUKU</li>
+      <li>STATUS KEKAYAAN</li>
+      <li>STATUS KESEHATAN</li>
+      <li>STATUS KEBERSIHAN</li>
+      <li>STATUS WARGA</li>
+    </ul>
+
+    <div class="tip ok">✅ <b>Tips:</b> Jika tidak dicentang, hanya anggota yang sedang diedit yang berubah. Jika dicentang, semua anggota di KK ikut berubah.</div>
+    <div class="tip warn">⚠️ <b>Perhatian:</b> Bulk apply hanya mengubah field yang dicentang. Field lain tidak terpengaruh.</div>
+  </div>
+
+  <!-- ===================== CARI ALAMAT ===================== -->
+  <div class="card" id="alamat">
+    <h2>📍 Cari Alamat & Sinkron Peta</h2>
+    <p>Di form anggota, ada bagian <b>CARI ALAMAT</b> yang terhubung ke peta.</p>
+
+    <h3>Cara 1: Cari alamat otomatis</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Ketik alamat</div>
+        <div class="step-desc">Contoh: <code>Jl. Sudirman Pekanbaru</code> atau <code>Padang Terubuk</code>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Tekan 🔍 Cari</div>
+        <div class="step-desc">Sistem akan mencari alamat via OpenStreetMap (Nominatim).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Jika ditemukan</div>
+        <div class="step-desc">Peta otomatis menandai lokasi (marker), Latitude & Longitude terisi, Alamat Lokasi terisi otomatis.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Jika tidak ditemukan</div>
+        <div class="step-desc">Akan muncul pesan "Alamat tidak ditemukan. Silakan klik manual di peta." → klik langsung di peta untuk menandai lokasi.</div>
+      </div>
+    </div>
+
+    <h3>Cara 2: Klik manual di peta</h3>
+    <ul>
+      <li>Klik di peta → marker muncul → Latitude/Longitude terisi → Alamat Lokasi terisi otomatis (reverse geocode).</li>
+    </ul>
+
+    <h3>Cara 3: Lokasi Saya</h3>
+    <ul>
+      <li>Klik <b>📍 Lokasi Saya Saat Ini</b> → browser minta izin lokasi → marker muncul di lokasi Anda → alamat terisi otomatis.</li>
+    </ul>
+
+    <div class="tip ok">✅ <b>Tips:</b> Jika alamat tidak ditemukan, coba ketik lebih spesifik (contoh: "Jl. Sudirman, Pekanbaru, Riau") atau klik manual di peta.</div>
+    <div class="tip warn">⚠️ <b>Perhatian:</b> Layanan Nominatim gratis dengan batas 1 request/detik. Jangan klik Cari berkali-kali terlalu cepat.</div>
+  </div>
+
+  <!-- ===================== SIMPAN ===================== -->
+  <div class="card" id="simpan">
+    <h2>💾 Simpan Semua</h2>
+    <p>Setelah semua data KK dan anggota terisi, klik <b>💾 Simpan Semua</b> di bagian Ringkasan KK.</p>
+
+    <h3>Yang terjadi saat Simpan Semua:</h3>
+    <ol>
+      <li>Validasi: Nomor KK 16 digit, ada anggota, ada KEPALA KELUARGA, kelurahan domisili terisi.</li>
+      <li>Validasi wilayah: Anda hanya bisa menyimpan di wilayah yang menjadi hak akses Anda.</li>
+      <li>Data dikirim ke server → disimpan ke spreadsheet → foto di-upload ke Google Drive.</li>
+      <li>Server memverifikasi: jumlah baris cocok, NIK tidak hilang, NIK tidak ganda.</li>
+      <li>Jika sukses → toast "✅ Data KK tersimpan & terverifikasi".</li>
+    </ol>
+
+    <div class="tip ok">✅ <b>Tips:</b> Badge merah <b>● Belum disimpan</b> akan hilang setelah Simpan Semua berhasil.</div>
+    <div class="tip err">❌ <b>Jika gagal:</b> Akan muncul pesan error. Perbaiki sesuai pesan, lalu klik Simpan Semua lagi.</div>
+  </div>
+
+  <!-- ===================== EDIT & HAPUS ===================== -->
+  <div class="card" id="edit">
+    <h2>✏️ Edit & Hapus Data</h2>
+
+    <h3>Edit KK</h3>
+    <ul>
+      <li>Di daftar data (Card View atau Excel View), klik <b>Edit KK</b> → form KK terbuka dengan data terisi → edit → <b>Simpan Semua</b>.</li>
+    </ul>
+
+    <h3>Edit Anggota</h3>
+    <ul>
+      <li>Di form KK (setelah klik Edit KK), klik <b>Edit</b> di anggota yang ingin diubah → form anggota terbuka → edit → <b>✔ Simpan Anggota</b> → <b>Simpan Semua</b>.</li>
+      <li>Atau di daftar, klik <b>Edit</b> di anggota → form KK terbuka + form anggota terbuka otomatis.</li>
+    </ul>
+
+    <h3>Hapus Anggota</h3>
+    <ul>
+      <li>Klik <b>Hapus</b> di anggota → masukkan <b>password hapus</b> → klik <b>YAKIN</b>.</li>
+    </ul>
+
+    <h3>Hapus KK</h3>
+    <ul>
+      <li>Klik <b>Hapus KK</b> → masukkan <b>password hapus</b> → klik <b>YAKIN</b>.</li>
+      <li>Semua anggota + foto + folder Drive KK akan dihapus.</li>
+    </ul>
+
+    <div class="tip warn">⚠️ <b>Perhatian:</b> Hapus tidak dapat dibatalkan. Pastikan Anda yakin sebelum menghapus.</div>
+    <div class="tip ok">✅ <b>Tips:</b> Password hapus diberikan admin. Jangan bagikan ke orang lain.</div>
+  </div>
+
+  <!-- ===================== CARI ===================== -->
+  <div class="card" id="cari">
+    <h2>🔍 Cari Data Keluarga</h2>
+    <p>Di sidebar kiri, ada bagian <b>🔍 Cari Data Keluarga</b>.</p>
+
+    <h3>Cara pakai:</h3>
+    <ol>
+      <li>Pilih <b>Cari Berdasarkan</b>: NAMA LENGKAP, NIK (16 digit), atau NO. KK (16 digit).</li>
+      <li>Ketik kata kunci.</li>
+      <li>Klik <b>🔍 Cari</b>.</li>
+      <li>Hasil muncul di bawah → klik <b>Muat Keluarga</b> untuk membuka data KK di form input.</li>
+    </ol>
+
+    <div class="tip ok">✅ <b>Tips:</b> Untuk NIK dan No. KK, harus 16 digit. Untuk nama, bisa sebagian (contoh: "BUDI" akan mencari semua nama yang mengandung "BUDI").</div>
+  </div>
+
+  <!-- ===================== PETA ===================== -->
+  <div class="card" id="peta">
+    <h2>🗺️ Peta Sebaran Penduduk</h2>
+    <p>Peta menampilkan titik rumah warga berdasarkan koordinat GPS yang diinput.</p>
+
+    <h3>Warna & denyut marker:</h3>
+    <ul>
+      <li><b>🔵 Biru (tanpa denyut)</b> — Normal</li>
+      <li><b>🔴 Merah (denyut)</b> — Miskin / Tidak Mampu</li>
+      <li><b>🟡 Kuning (denyut)</b> — Penyakit Menular</li>
+      <li><b>🟢 Hijau (denyut)</b> — Peserta LPS</li>
+    </ul>
+
+    <h3>Fitur peta:</h3>
+    <ul>
+      <li>Klik marker → popup info (nama, KK, alamat, jumlah anggota, kasus) + tombol <b>Lihat Keluarga</b>.</li>
+      <li><b>↻ Muat Ulang</b> — muat ulang data peta.</li>
+      <li><b>⛶ Perbesar Peta</b> — buka peta layar penuh.</li>
+    </ul>
+
+    <div class="tip ok">✅ <b>Tips:</b> 1 titik = 1 KK. Koordinat diambil dari anggota pertama yang punya Latitude/Longitude valid.</div>
+  </div>
+
+  <!-- ===================== ANALITIK ===================== -->
+  <div class="card" id="analitik">
+    <h2>📊 Analitik Kependudukan</h2>
+    <p>Ringkasan statistik penduduk di wilayah Anda.</p>
+
+    <h3>Ringkasan (Summary Grid):</h3>
+    <ul>
+      <li>Total Jiwa, Total KK, Kepala Keluarga, Laki-laki, Perempuan, Rasio L:P</li>
+    </ul>
+
+    <h3>Kartu Kategori (Analitik Grid):</h3>
+    <ul>
+      <li>13 kategori: Agama, Pendidikan, Umur, Status Perkawinan, Pekerjaan, Status Warga, Kekayaan, Kesehatan, Kebersihan, Warga Negara, Suku, Jenis Penyakit, Status Hubungan</li>
+      <li>Klik kartu → modal dengan tabel detail + grafik batang</li>
+    </ul>
+
+    <h3>Filter Analitik:</h3>
+    <ul>
+      <li>16 filter: Kelurahan, RT, RW, Agama, Pendidikan, Umur, Status Perkawinan, Pekerjaan, Status Warga, Kekayaan, Kesehatan, Kebersihan, Warga Negara, Suku, Jenis Penyakit, Status Hubungan</li>
+      <li>Klik <b>🔍 Terapkan Filter</b> → data difilter di server → ringkasan & kartu diperbarui</li>
+      <li>Klik <b>↺ Reset</b> → hapus semua filter</li>
+    </ul>
+
+    <div class="tip ok">✅ <b>Tips:</b> Filter analitik bersifat server-side — hanya data yang match filter yang dihitung. Cocok untuk analisis cepat.</div>
+  </div>
+
+  <!-- ===================== BADGE ===================== -->
+  <div class="card" id="badge">
+    <h2>🏷️ Arti Badge</h2>
+    <p>Badge muncul di daftar anggota dan modal detail keluarga.</p>
+
+    <h3>Status Warga:</h3>
+    <span class="badge-demo domisili"><span class="dot"></span>WARGA DOMISILI</span>
+    <span class="badge-demo pendatang"><span class="dot"></span>WARGA PENDATANG</span>
+    <span class="badge-demo" style="background:rgba(160,170,190,.12);border-color:rgba(160,170,190,.3);color:#c3ccdc"><span class="dot" style="background:#a0aabe"></span>SUDAH PINDAH</span>
+    <span class="badge-demo" style="background:rgba(231,76,60,.12);border-color:rgba(231,76,60,.35);color:#ff9d94"><span class="dot" style="background:#e74c3c"></span>MENINGGAL</span>
+
+    <h3>Status Kekayaan:</h3>
+    <span class="badge-demo mampu"><span class="dot"></span>MAMPU</span>
+    <span class="badge-demo tidakmampu"><span class="dot"></span>TIDAK MAMPU</span>
+    <span class="badge-demo miskin"><span class="dot"></span>MISKIN EXTREME</span>
+
+    <h3>Status Kebersihan:</h3>
+    <span class="badge-demo lps"><span class="dot"></span>PESERTA LPS</span>
+    <span class="badge-demo" style="background:rgba(91,140,255,.12);border-color:rgba(91,140,255,.35);color:#9bb8ff"><span class="dot" style="background:#5b8cff"></span>PESERTA SUBSIDI SILANG</span>
+    <span class="badge-demo" style="background:rgba(46,204,195,.12);border-color:rgba(46,204,195,.35);color:#7ee2dc"><span class="dot" style="background:#2eccc3"></span>PESERTA DLHK</span>
+    <span class="badge-demo" style="background:rgba(160,170,190,.08);border-color:rgba(160,170,190,.22);color:#a8b3c7"><span class="dot" style="background:#7c8799"></span>TIDAK IKUT LPS</span>
+
+    <h3>Riwayat Penyakit:</h3>
+    <span class="badge-demo menular"><span class="dot"></span>MENULAR</span>
+    <span class="badge-demo tidakmampu"><span class="dot"></span>TIDAK MENULAR</span>
+    <span class="badge-demo" style="background:rgba(124,92,255,.12);border-color:rgba(124,92,255,.35);color:#b3a0ff"><span class="dot" style="background:#7c5cff"></span>KETURUNAN</span>
+
+    <h3>Status Kesehatan (BPJS):</h3>
+    <span class="badge-demo pendatang"><span class="dot"></span>PESERTA BPJS KELAS 1</span>
+    <span class="badge-demo" style="background:rgba(86,204,242,.12);border-color:rgba(86,204,242,.35);color:#8fe0f5"><span class="dot" style="background:#56ccf2"></span>KELAS 2</span>
+    <span class="badge-demo" style="background:rgba(46,204,195,.12);border-color:rgba(46,204,195,.35);color:#7ee2dc"><span class="dot" style="background:#2eccc3"></span>KELAS 3</span>
+    <span class="badge-demo" style="background:rgba(124,92,255,.12);border-color:rgba(124,92,255,.35);color:#b3a0ff"><span class="dot" style="background:#7c5cff"></span>PEMERINTAH</span>
+    <span class="badge-demo" style="background:rgba(243,156,18,.12);border-color:rgba(243,156,18,.35);color:#f6c57a"><span class="dot" style="background:#f39c12"></span>TENAGA KERJA</span>
+    <span class="badge-demo" style="background:rgba(231,76,60,.12);border-color:rgba(231,76,60,.35);color:#ff9d94"><span class="dot" style="background:#e74c3c"></span>TIDAK MEMILIKI BPJS</span>
+  </div>
+
+  <!-- ===================== FAQ ===================== -->
+  <div class="card" id="faq">
+    <h2>❓ FAQ (Pertanyaan yang Sering Diajukan)</h2>
+
+    <details class="faq">
+      <summary>Kenapa data saya tidak tersimpan?</summary>
+      <div class="faq-body">
+        Pastikan Anda sudah klik <b>💾 Simpan Semua</b> di bagian Ringkasan KK. Jika badge <b>● Belum disimpan</b> masih muncul, berarti ada perubahan yang belum tersimpan. Klik Simpan Semua dan tunggu hingga muncul toast "✅ Data KK tersimpan & terverifikasi".
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Kenapa spasi di inputan hilang?</summary>
+      <div class="faq-body">
+        Pastikan Anda menggunakan versi terbaru (CSS & JS sudah diperbaiki). Jika masih hilang, coba refresh halaman (Ctrl+F5 atau clear cache browser). Input uppercase sekarang menggunakan CSS + onblur, bukan oninput, sehingga spasi tidak hilang di HP.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Kenapa NIK saya ditolak?</summary>
+      <div class="faq-body">
+        NIK harus 16 digit dan tidak boleh duplikat di KK lain. Jika NIK sudah terdaftar, akan muncul peringatan di bawah field NIK. Periksa kembali NIK atau hubungi admin jika NIK memang sudah ada.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Kenapa saya tidak bisa menyimpan di wilayah tertentu?</summary>
+      <div class="faq-body">
+        Anda hanya bisa menyimpan data di wilayah yang menjadi hak akses Anda (sesuai USER_WILAYAH). Jika ingin akses lebih luas, hubungi admin. Field Kelurahan Domisili, RT, RW akan terkunci otomatis sesuai wilayah Anda.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Kenapa tombol Manajemen Akun tidak muncul?</summary>
+      <div class="faq-body">
+        Tombol <b>👥 Manajemen Akun</b> hanya muncul untuk user dengan role <b>ADMIN</b>. Jika Anda PETUGAS, tombol ini tidak muncul. Hubungi admin jika perlu membuat akun baru.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Kenapa peta tidak menampilkan titik?</summary>
+      <div class="faq-body">
+        Peta hanya menampilkan KK yang punya koordinat Latitude & Longitude valid. Jika KK belum diisi lokasi, titik tidak muncul. Edit KK → isi lokasi via Cari Alamat atau klik peta → Simpan Semua.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Bagaimana cara bulk apply ke semua anggota?</summary>
+      <div class="faq-body">
+        Edit anggota → ubah field (SUKU, KEKAYAAN, KESEHATAN, KEBERSIHAN, WARGA) → centang <b>Terapkan ke semua anggota KK</b> di bawah field → Simpan Anggota → konfirmasi OK. Semua anggota akan ikut berubah.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Bagaimana cara mencari alamat di peta?</summary>
+      <div class="faq-body">
+        Di form anggota, ketik alamat di field <b>CARI ALAMAT</b> → tekan <b>🔍 Cari</b>. Jika ditemukan, peta otomatis menandai lokasi. Jika tidak, klik manual di peta. Anda juga bisa klik <b>📍 Lokasi Saya</b> untuk ambil GPS.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Kenapa foto selfie tidak muncul?</summary>
+      <div class="faq-body">
+        Pastikan Anda upload foto selfie (bukan foto rumah) di field <b>FOTO SELFIE</b>. Foto otomatis di-crop 4x6 (400x600 px). Jika foto sudah ada, preview akan muncul di kotak crop.
+      </div>
+    </details>
+
+    <details class="faq">
+      <summary>Apakah data saya aman?</summary>
+      <div class="faq-body">
+        Data disimpan di Google Spreadsheet dan Google Drive dengan akses terbatas. Login menggunakan token sesi 8 jam. Password di-hash dengan SHA-256 + salt. Jangan bagikan password Anda ke orang lain.
+      </div>
+    </details>
+  </div>
+
+  <!-- ===================== TROUBLESHOOTING ===================== -->
+  <div class="card" id="trouble">
+    <h2>⚠️ Troubleshooting</h2>
+
+    <h3>🔴 "Sesi tidak valid" / logout otomatis</h3>
+    <ul>
+      <li>Sesi berakhir setelah 8 jam tidak ada interaksi. Login ulang.</li>
+      <li>Jika sering terjadi, cek koneksi internet atau hubungi admin.</li>
+    </ul>
+
+    <h3>🔴 "Koneksi gagal"</h3>
+    <ul>
+      <li>Cek koneksi internet.</li>
+      <li>Refresh halaman.</li>
+      <li>Jika masih gagal, hubungi admin (mungkin server GAS sedang sibuk).</li>
+    </ul>
+
+    <h3>🔴 "Sistem sibuk, coba lagi"</h3>
+    <ul>
+      <li>Ada proses save/delete lain yang sedang berjalan. Tunggu beberapa detik, lalu coba lagi.</li>
+    </ul>
+
+    <h3>🔴 "Verifikasi gagal"</h3>
+    <ul>
+      <li>Data di sheet tidak cocok dengan yang dikirim. Coba Simpan Semua lagi. Jika masih gagal, hubungi admin.</li>
+    </ul>
+
+    <h3>🔴 "NIK duplikat di KK lain"</h3>
+    <ul>
+      <li>NIK sudah terdaftar di KK lain. Periksa kembali NIK atau hubungi admin untuk memeriksa data.</li>
+    </ul>
+
+    <h3>🔴 "Wilayah tidak sesuai hak akses"</h3>
+    <ul>
+      <li>Anda mencoba menyimpan di wilayah yang bukan hak akses Anda. Hubungi admin untuk menambah wilayah.</li>
+    </ul>
+
+    <h3>🔴 Peta tidak muncul</h3>
+    <ul>
+      <li>Pastikan koneksi internet aktif (Leaflet & OpenStreetMap butuh internet).</li>
+      <li>Refresh halaman.</li>
+    </ul>
+
+    <h3>🔴 Cari alamat tidak menemukan lokasi</h3>
+    <ul>
+      <li>Coba ketik alamat lebih spesifik (tambahkan kota/provinsi).</li>
+      <li>Atau klik manual di peta.</li>
+    </ul>
+
+    <div class="tip ok">✅ <b>Tips:</b> Jika masalah berlanjut, screenshot pesan error dan kirim ke admin.</div>
+  </div>
+
+  <footer>
+    📖 Panduan Pengguna — Data Penduduk & Kartu Keluarga<br>
+    Jika ada pertanyaan, hubungi admin.
+  </footer>
+
+</div>
+
+</body>
+</html>
