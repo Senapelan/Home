@@ -41,7 +41,7 @@
     <p>Ini pertama kali Anda masuk. Mohon konfirmasi nama lengkap Anda.</p>
     <div class="field">
       <label class="req">NAMA LENGKAP</label>
-      <input id="konfirmNama" oninput="upper(this)" onkeydown="if(event.key==='Enter')doSetNama()">
+      <input id="konfirmNama" onblur="upper(this)" onkeydown="if(event.key==='Enter')doSetNama()">
     </div>
     <button class="btn" id="btnSetNama" onclick="doSetNama()">Simpan & Lanjut</button>
   </div>
@@ -62,7 +62,7 @@
         <button class="btn sm ghost" onclick="closeSidebar()" title="Tutup sidebar">✕</button>
       </div>
 
-      <!-- Navigasi cepat (semua device) -->
+      <!-- Navigasi cepat -->
       <div class="sidebar-section">
         <div class="sidebar-section-title">Navigasi</div>
         <div class="row" style="margin-top:0">
@@ -75,7 +75,7 @@
         </div>
       </div>
 
-      <!-- CARI DATA KELUARGA (NIK / NO KK / Nama) -->
+      <!-- CARI DATA KELUARGA -->
       <div class="sidebar-section">
         <div class="sidebar-section-title">🔍 Cari Data Keluarga</div>
         <div class="field">
@@ -88,14 +88,21 @@
         </div>
         <div class="field">
           <label>KATA KUNCI</label>
-          <input id="cariQ" placeholder="Ketik nama / NIK / No.KK..." oninput="upper(this)" onkeydown="if(event.key==='Enter')cariData()">
+          <input id="cariQ" placeholder="Ketik nama / NIK / No.KK..." onblur="upper(this)" onkeydown="if(event.key==='Enter')cariData()">
         </div>
         <button class="btn" onclick="cariData()">🔍 Cari</button>
         <div id="cariHasil" style="margin-top:10px"></div>
       </div>
 
-      <!-- FORM INPUT (dibuka lewat tombol Input Data) -->
+      <!-- FORM INPUT -->
       <div id="inputPanel" style="display:none">
+
+        <!-- PANDUAN LANGKAH -->
+        <div class="panduan-langkah" id="panduanLangkah">
+          <div class="panduan-step"><b>1️⃣</b> Isi <b>Data KK</b> di bawah</div>
+          <div class="panduan-step"><b>2️⃣</b> Tambah <b>Anggota Keluarga</b></div>
+          <div class="panduan-step"><b>3️⃣</b> Tekan <b>💾 Simpan Semua</b></div>
+        </div>
 
         <!-- HEADER KK -->
         <div class="sidebar-section" id="cardKK">
@@ -112,7 +119,7 @@
           </div>
           <div class="field">
             <label>ALAMAT</label>
-            <input id="alamat" oninput="upper(this)">
+            <input id="alamat" onblur="upper(this)">
           </div>
           <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
             <div class="field">
@@ -142,11 +149,11 @@
           </div>
           <div class="field">
             <label>KECAMATAN</label>
-            <input id="kecamatan" oninput="upper(this)">
+            <input id="kecamatan" onblur="upper(this)">
           </div>
           <div class="field">
             <label>KABUPATEN/KOTA</label>
-            <input id="kota" oninput="upper(this)">
+            <input id="kota" onblur="upper(this)">
           </div>
           <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
             <div class="field">
@@ -155,7 +162,7 @@
             </div>
             <div class="field">
               <label>PROVINSI</label>
-              <input id="provinsi" oninput="upper(this)">
+              <input id="provinsi" onblur="upper(this)">
             </div>
           </div>
           <div id="wilayahLockInfo" class="wilayah-lock" style="display:none"></div>
@@ -163,7 +170,7 @@
 
         <!-- ANGGOTA -->
         <div class="sidebar-section">
-          <div class="sidebar-section-title">👨‍👩‍👧‍👦 Anggota Keluarga</div>
+          <div class="sidebar-section-title" id="judulAnggota">👨‍👩‍👧‍👦 Anggota Keluarga</div>
           <div id="anggotaList"></div>
           <div class="legend" id="legendBadge"></div>
           <div class="row">
@@ -177,7 +184,10 @@
           <div class="sidebar-section-title">Ringkasan KK</div>
           <div id="previewKK" style="font-size:13px;color:var(--muted)">Belum ada anggota.</div>
           <div class="row">
-            <button class="btn" id="btnSubmit" onclick="submitSemua()">💾 Simpan Semua</button>
+            <button class="btn btn-simpan" id="btnSubmit" onclick="submitSemua()">
+              💾 Simpan Semua
+              <span class="unsaved-badge" id="unsavedBadge" style="display:none">● Belum disimpan</span>
+            </button>
             <button class="btn ghost" onclick="resetForm()">↺ Reset</button>
             <button class="btn danger" onclick="konfirmasiHapus('kk')">🗑 Hapus KK</button>
           </div>
@@ -199,11 +209,13 @@
           <div class="user-bar">
             <span class="badge" id="statusBadge">Memuat master data...</span>
             <span id="userInfo" style="display:none">Login: <b id="userNama">-</b> <span id="userRole"></span></span>
+            <button class="btn sm ghost" id="btnPanduan" onclick="bukaPanduan()">❓ Panduan</button>
+            <button class="btn sm ghost" id="btnManajemenAkun" style="display:none" onclick="bukaManajemenAkun()">👥 Manajemen Akun</button>
             <button class="btn sm ghost" id="btnLogout" style="display:none" onclick="doLogout()">Logout</button>
           </div>
         </header>
 
-        <!-- PETA SEBARAN (PALING ATAS) -->
+        <!-- PETA SEBARAN -->
         <div class="card" id="cardPeta">
           <div class="map-toolbar">
             <div>
@@ -225,7 +237,7 @@
           <div id="petaInfo" class="result-info" style="margin-top:10px"></div>
         </div>
 
-        <!-- ANALITIK KEPENDUDUKAN (DENGAN FILTER) -->
+        <!-- ANALITIK -->
         <div class="card" id="cardAnalitik">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px">
             <div>
@@ -235,11 +247,10 @@
             <button class="btn sm ghost" onclick="loadStatistik(true)">↻ Muat Ulang</button>
           </div>
 
-          <!-- FILTER ANALITIK -->
           <div class="analitik-filter">
             <div class="field">
               <label>KELURAHAN</label>
-              <input id="statKel" placeholder="Semua kelurahan" oninput="upper(this)">
+              <input id="statKel" placeholder="Semua kelurahan" onblur="upper(this)">
             </div>
             <div class="field">
               <label>RT</label>
@@ -314,7 +325,7 @@
           <div class="analitik-grid" id="analitikGrid"></div>
         </div>
 
-        <!-- DAFTAR DATA KELUARGA (2 TAB: CARD & EXCEL) -->
+        <!-- DAFTAR DATA KELUARGA -->
         <div class="card" id="cardDaftar">
           <h2>📋 Daftar Data Keluarga</h2>
 
@@ -326,7 +337,7 @@
           <div class="filter-grid">
             <div>
               <label>NAMA</label>
-              <input id="fNama" placeholder="Cari nama..." oninput="upper(this);debounceFilter()">
+              <input id="fNama" placeholder="Cari nama..." onblur="upper(this)" oninput="debounceFilter()">
             </div>
             <div>
               <label>RT</label>
@@ -348,13 +359,8 @@
           </div>
 
           <div id="daftarInfo" class="result-info" style="margin-top:12px"></div>
-
-          <!-- Container Card View -->
           <div id="daftarList"></div>
-
-          <!-- Container Excel View -->
           <div id="daftarExcel" style="display:none"></div>
-
           <div class="pager" id="daftarPager"></div>
         </div>
 
@@ -409,34 +415,61 @@
     <h3 id="modalTitle">Tambah Anggota</h3>
     <div class="grid">
       <div><label class="req">STATUS HUBUNGAN DALAM KELUARGA</label><select id="f_status" onchange="onStatusChange()"></select></div>
-      <div><label class="req">NAMA LENGKAP</label><input id="f_nama" oninput="upper(this)"></div>
+      <div><label class="req">NAMA LENGKAP</label><input id="f_nama" onblur="upper(this)"></div>
       <div><label class="req">NIK</label><input id="f_nik" maxlength="16" inputmode="numeric" oninput="onNIKInput()"><div class="hint">16 digit</div><div class="dup-warn" id="dupNIKWarn"></div></div>
       <div><label class="req">JENIS KELAMIN</label><select id="f_jk"><option>LAKI-LAKI</option><option>PEREMPUAN</option></select></div>
-      <div><label>TEMPAT LAHIR</label><input id="f_tempat" oninput="upper(this)"></div>
+      <div><label>TEMPAT LAHIR</label><input id="f_tempat" onblur="upper(this)"></div>
       <div><label>TANGGAL LAHIR</label><input id="f_tgl" type="date"></div>
       <div><label>AGAMA</label><select id="f_agama"></select></div>
       <div><label>PENDIDIKAN</label><select id="f_pendidikan"></select></div>
       <div><label>JENIS PEKERJAAN</label><select id="f_pekerjaan"></select></div>
-      <div><label>GOLONGAN DARAH</label><select id="f_gol"></select></div>
       <div><label>STATUS PERKAWINAN</label><select id="f_perkawinan"></select></div>
-      <div><label>TANGGAL PERKAWINAN</label><input id="f_tglkawin" type="date"></div>
       <div><label>KEWARGANEGARAAN</label><select id="f_kwn"></select></div>
-      <div><label>NO PASPOR</label><input id="f_paspor"></div>
-      <div><label>NO KITAS/KITAP</label><input id="f_kitap"></div>
-      <div><label>NAMA AYAH</label><input id="f_ayah" oninput="upper(this)"></div>
-      <div><label>NAMA IBU</label><input id="f_ibu" oninput="upper(this)"></div>
+    </div>
+
+    <!-- DATA TAMBAHAN (collapsible) -->
+    <button type="button" class="btn sm ghost toggle-tambahan" onclick="toggleDataTambahan()" id="btnDataTambahan">▸ Data Tambahan (opsional)</button>
+    <div id="dataTambahan" style="display:none">
+      <div class="grid" style="margin-top:10px">
+        <div><label>GOLONGAN DARAH</label><select id="f_gol"></select></div>
+        <div><label>TANGGAL PERKAWINAN</label><input id="f_tglkawin" type="date"></div>
+        <div><label>NO PASPOR</label><input id="f_paspor" onblur="upper(this)"></div>
+        <div><label>NO KITAS/KITAP</label><input id="f_kitap" onblur="upper(this)"></div>
+        <div><label>NAMA AYAH</label><input id="f_ayah" onblur="upper(this)"></div>
+        <div><label>NAMA IBU</label><input id="f_ibu" onblur="upper(this)"></div>
+      </div>
     </div>
 
     <h3 style="margin-top:20px">Data Opsional <span class="opsional-tag">(boleh diisi / tidak)</span></h3>
     <div class="grid">
-      <div><label>SUKU</label><select id="f_suku"></select></div>
-      <div><label>STATUS KEKAYAAN</label><select id="f_kekayaan"></select></div>
-      <div><label>STATUS KESEHATAN</label><select id="f_kesehatan"></select></div>
+      <div>
+        <label>SUKU</label>
+        <select id="f_suku"></select>
+        <label class="chk-bulk"><input type="checkbox" id="bulk_suku"> Terapkan ke semua anggota KK</label>
+      </div>
+      <div>
+        <label>STATUS KEKAYAAN</label>
+        <select id="f_kekayaan"></select>
+        <label class="chk-bulk"><input type="checkbox" id="bulk_kekayaan"> Terapkan ke semua anggota KK</label>
+      </div>
+      <div>
+        <label>STATUS KESEHATAN</label>
+        <select id="f_kesehatan"></select>
+        <label class="chk-bulk"><input type="checkbox" id="bulk_kesehatan"> Terapkan ke semua anggota KK</label>
+      </div>
+      <div>
+        <label>STATUS KEBERSIHAN</label>
+        <select id="f_kebersihan"></select>
+        <label class="chk-bulk"><input type="checkbox" id="bulk_kebersihan"> Terapkan ke semua anggota KK</label>
+      </div>
+      <div>
+        <label>STATUS WARGA</label>
+        <select id="f_warga"></select>
+        <label class="chk-bulk"><input type="checkbox" id="bulk_warga"> Terapkan ke semua anggota KK</label>
+      </div>
       <div><label>RIWAYAT PENYAKIT</label><select id="f_riwayat" onchange="filterJenis()"></select></div>
       <div><label>JENIS PENYAKIT</label><select id="f_jenis"></select></div>
-      <div><label>STATUS KEBERSIHAN</label><select id="f_kebersihan"></select></div>
       <div><label>NOMOR TELEPON</label><input id="f_telp" inputmode="tel" placeholder="0852XXXXXXXX"></div>
-      <div><label>STATUS WARGA</label><select id="f_warga"></select></div>
     </div>
 
     <div class="grid" style="margin-top:14px">
@@ -451,10 +484,18 @@
     </div>
 
     <div class="grid" style="margin-top:14px">
+      <div style="grid-column:1/-1">
+        <label>CARI ALAMAT (ketik alamat, lalu tekan Cari)</label>
+        <div class="cari-alamat-wrap">
+          <input id="f_cariAlamat" placeholder="Contoh: Jl. Sudirman Pekanbaru" onkeydown="if(event.key==='Enter'){cariAlamat();}">
+          <button type="button" class="btn sm" onclick="cariAlamat()">🔍 Cari</button>
+        </div>
+        <div class="hint" id="cariAlamatStatus">Jika alamat ditemukan, peta otomatis menandai lokasi. Jika tidak, klik manual di peta.</div>
+      </div>
       <div><label>LATITUDE</label><input id="f_lat" placeholder="-0.507100"></div>
       <div><label>LONGITUDE</label><input id="f_lng" placeholder="101.447800"></div>
-      <div style="grid-column:1/-1"><label>ALAMAT LOKASI</label><input id="f_alamatlok" oninput="upper(this)"></div>
-      <div style="grid-column:1/-1"><button class="btn sm ghost" onclick="lokasiSaya()">📍 Lokasi Saya Saat Ini</button></div>
+      <div style="grid-column:1/-1"><label>ALAMAT LOKASI</label><input id="f_alamatlok" onblur="upper(this)"></div>
+      <div style="grid-column:1/-1"><button type="button" class="btn sm ghost" onclick="lokasiSaya()">📍 Lokasi Saya Saat Ini</button></div>
       <div style="grid-column:1/-1"><div id="mapInput" class="map-box" style="height:260px"></div></div>
     </div>
 
