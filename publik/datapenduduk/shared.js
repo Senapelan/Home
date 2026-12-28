@@ -5,10 +5,19 @@
    - Excel view (tabel group KK)
    - Filter analitik (server-side)
    - Cari dengan NO KK
+   - FIX: uppercase via onblur (tidak ganggu HP)
+   - FIX: tombol Manajemen Akun (ADMIN)
+   - FIX: cari alamat Nominatim + reverse geocode
+   - NEW: bulk apply (SUKU, KEKAYAAN, KESEHATAN,
+          KEBERSIHAN, WARGA)
+   - NEW: panduan langkah, counter anggota,
+          badge belum disimpan, data tambahan collapsible
+   - NEW: bukaPanduan(), bukaManajemenAkun()
    ===================================================== */
 
-const URL_APP = 'https://script.google.com/macros/s/AKfycbwGrNkCqBgoj7E_QhS34OO_K5qZ0bYz7zKpl8ZT8tOWHoYO1ns3nj6F6CO8JH7hVgFG/exec';
+const URL_APP = 'https://script.google.com/macros/s/AKfycbxK8sUgvQZ5xHjLinCS4jF4NguAfmxLGI9z9pOuEaeJDOzjtn_2lejVMqc05QgJUS1w/exec';
 const TOKEN_KEY = 'kk_token';
+const PANDUAN_URL = 'panduan.html';
 
 let MASTER = {}, KELURAHAN = [], ANGGOTA = [], EDIT_INDEX = -1;
 let SELFIE_BASE64 = '', RUMAH_BASE64 = '';
@@ -24,7 +33,10 @@ let FILTER_TIMER = null;
 let STAT_DATA = null;
 let STAT_CHART = null;
 let PETA_DATA = null;
-let DAFTAR_VIEW = 'card'; // 'card' | 'excel'
+let DAFTAR_VIEW = 'card';
+let BELUM_DISIMPAN = false;
+let GEOCODE_CACHE = {};
+let GEOCODE_TIMER = null;
 
 /* === TOKEN & API === */
 function getToken(){ return localStorage.getItem(TOKEN_KEY) || ''; }
@@ -131,6 +143,11 @@ async function bootApp(){
   document.getElementById('userNama').textContent = AUTH.nama || AUTH.username;
   document.getElementById('userRole').textContent = '(' + AUTH.role + ')';
   document.getElementById('statusBadge').textContent = 'Memuat master...';
+
+  // Tampilkan tombol Manajemen Akun hanya untuk ADMIN
+  const btnMA = document.getElementById('btnManajemenAkun');
+  if (btnMA) btnMA.style.display = (AUTH.role === 'ADMIN') ? '' : 'none';
+
   showLoading(true);
   try {
     const res = await fetch(URL_APP + '?action=init&token=' + encodeURIComponent(getToken()));
@@ -156,6 +173,14 @@ async function bootApp(){
   loadStatistik(false);
   loadPeta(false);
   loadDaftar(false, 1);
+}
+
+/* === NAVIGASI BARU === */
+function bukaPanduan(){
+  window.open(PANDUAN_URL, '_blank');
+}
+function bukaManajemenAkun(){
+  window.open('buatakundapen2027.html', '_blank');
 }
 
 /* =====================================================
@@ -213,7 +238,6 @@ function navigateTo(id){
   const el = document.getElementById(id);
   if (!el) return;
   el.scrollIntoView({ behavior:'smooth', block:'start' });
-  // Highlight tombol nav aktif
   document.querySelectorAll('.rnav-btn, .bnav-btn').forEach(b=>b.classList.remove('active'));
 }
 
@@ -302,6 +326,18 @@ function escHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;'
 function fmtInt(n){ return Number(n||0).toLocaleString('id-ID'); }
 function pct(a,b){ if (!b) return '0%'; return (a/b*100).toFixed(1).replace('.',',') + '%'; }
 
+/* === UNSAVED BADGE === */
+function tandaiBelumDisimpan(){
+  BELUM_DISIMPAN = true;
+  const b = document.getElementById('unsavedBadge');
+  if (b) b.style.display = '';
+}
+function tandaiSudahDisimpan(){
+  BELUM_DISIMPAN = false;
+  const b = document.getElementById('unsavedBadge');
+  if (b) b.style.display = 'none';
+}
+
 /* =====================================================
    ANALITIK KEPENDUDUKAN + FILTER
    ===================================================== */
@@ -328,7 +364,6 @@ const STAT_ICONS = {
   JENIS_PENYAKIT:'🩺', STATUS_HUBUNGAN:'👨‍👩‍👧‍👦'
 };
 
-/* Isi dropdown filter analitik dari MASTER */
 function isiFilterAnalitikOptions(){
   function isi(id, kat, allLabel){
     const el = document.getElementById(id);
@@ -353,7 +388,6 @@ function isiFilterAnalitikOptions(){
   isi('statPenyakit',   'JENIS PENYAKIT',    'SEMUA PENYAKIT');
   isi('statHubungan',   'STATUS HUBUNGAN',   'SEMUA HUBUNGAN');
 
-  // UMUR (kelompok 5 tahun)
   const umurEl = document.getElementById('statUmur');
   if (umurEl) {
     umurEl.innerHTML = '<option value="">SEMUA UMUR</option>';
@@ -811,7 +845,6 @@ async function loadDaftar(showOverlay, page){
   if (showOverlay) showLoading(false);
 }
 
-/* Switch tab Card <-> Excel */
 function switchDaftarView(view){
   DAFTAR_VIEW = view;
   document.getElementById('tabCard').classList.toggle('active', view==='card');
@@ -821,7 +854,6 @@ function switchDaftarView(view){
   renderDaftar();
 }
 
-/* Render Daftar (Card & Excel sesuai view aktif) */
 function renderDaftar(){
   const info = document.getElementById('daftarInfo');
   const pager = document.getElementById('daftarPager');
@@ -854,7 +886,7 @@ function renderDaftar(){
   `;
 }
 
-/* ---- CARD VIEW (fungsi lama dipertahankan) ---- */
+/* ---- CARD VIEW ---- */
 function renderDaftarCard(keys){
   const el = document.getElementById('daftarList');
   el.innerHTML = keys.map(nokk => {
@@ -919,7 +951,7 @@ function renderDaftarCard(keys){
   }).join('');
 }
 
-/* ---- EXCEL VIEW (baru) ---- */
+/* ---- EXCEL VIEW ---- */
 function renderDaftarExcel(keys){
   const el = document.getElementById('daftarExcel');
   const rowsHtml = keys.map(nokk => {
@@ -930,7 +962,6 @@ function renderDaftarExcel(keys){
     const rw  = String(arr[0]['RW']||'').replace(/^'/,'');
     const isKKMatch = DAFTAR_MATCH_KK.has(String(nokk));
 
-    // Header group KK (label "1 KK")
     const groupHead = `
       <tr class="kk-group-head">
         <td colspan="16">
@@ -947,7 +978,6 @@ function renderDaftarExcel(keys){
       </tr>
     `;
 
-    // Baris anggota
     const memberRows = arr.map(a => {
       const nik = String(a['NIK']||'');
       const matched = DAFTAR_MATCH_NIK.has(nik);
@@ -1078,6 +1108,7 @@ async function editKKDariDaftar(nokk){
   ANGGOTA = arr.map(rowToAnggota);
   if (AUTH) applyWilayahLock();
   renderAnggota();
+  tandaiBelumDisimpan();
   document.getElementById('cardKK').scrollIntoView({ behavior:'smooth', block:'start' });
   toast('KK dimuat ke form untuk diedit','ok');
 }
@@ -1143,7 +1174,7 @@ async function prosesHapus(){
       tutupModalHapus();
       if (HAPUS_TIPE === 'kk') {
         if (document.getElementById('nokk').value.trim() === HAPUS_NOKK) {
-          ANGGOTA = []; renderAnggota(); resetFormSilent();
+          ANGGOTA = []; renderAnggota(); resetFormSilent(); tandaiSudahDisimpan();
         }
         toast('✅ KK dihapus','ok');
       } else {
@@ -1394,10 +1425,27 @@ function renderLegend(){
   `;
 }
 
+/* === TOGGLE DATA TAMBAHAN === */
+function toggleDataTambahan(){
+  const el = document.getElementById('dataTambahan');
+  const btn = document.getElementById('btnDataTambahan');
+  if (!el) return;
+  const show = el.style.display === 'none' || !el.style.display;
+  el.style.display = show ? '' : 'none';
+  btn.classList.toggle('open', show);
+  btn.textContent = (show ? '▾' : '▸') + ' Data Tambahan (opsional)';
+}
+
 /* === FORM ANGGOTA === */
 function openFormAnggota(idx=-1){
   EDIT_INDEX = idx;
   document.getElementById('modalTitle').textContent = idx>=0 ? 'Edit Anggota' : 'Tambah Anggota';
+
+  // Reset checkbox bulk
+  ['bulk_suku','bulk_kekayaan','bulk_kesehatan','bulk_kebersihan','bulk_warga'].forEach(id=>{
+    const el = document.getElementById(id); if (el) el.checked = false;
+  });
+
   if (idx>=0){
     const a = ANGGOTA[idx];
     document.getElementById('f_status').value = a.StatusHubungan||'';
@@ -1429,14 +1477,24 @@ function openFormAnggota(idx=-1){
     document.getElementById('f_lat').value = a.Latitude||'';
     document.getElementById('f_lng').value = a.Longitude||'';
     document.getElementById('f_alamatlok').value = a.AlamatLokasi||'';
+    document.getElementById('f_cariAlamat').value = '';
+    document.getElementById('cariAlamatStatus').textContent = 'Jika alamat ditemukan, peta otomatis menandai lokasi. Jika tidak, klik manual di peta.';
+    document.getElementById('cariAlamatStatus').className = 'hint';
     if (a.FotoSelfieUrl){ const p=document.getElementById('selfiePreview'); p.src=a.FotoSelfieUrl; p.style.display='block'; }
     if (a.FotoRumahUrl){ const p=document.getElementById('rumahPreview'); p.src=a.FotoRumahUrl; p.style.display='block'; }
   } else clearFormAnggota();
+
+  // Tutup data tambahan default
+  const dt = document.getElementById('dataTambahan');
+  const bt = document.getElementById('btnDataTambahan');
+  if (dt) { dt.style.display = 'none'; }
+  if (bt) { bt.classList.remove('open'); bt.textContent = '▸ Data Tambahan (opsional)'; }
+
   document.getElementById('modalForm').classList.add('show');
   setTimeout(()=>{ if (MAP) MAP.invalidateSize(); }, 200);
 }
 function clearFormAnggota(){
-  ['f_nama','f_nik','f_tempat','f_tgl','f_tglkawin','f_paspor','f_kitap','f_ayah','f_ibu','f_telp','f_lat','f_lng','f_alamatlok'].forEach(id=>document.getElementById(id).value='');
+  ['f_nama','f_nik','f_tempat','f_tgl','f_tglkawin','f_paspor','f_kitap','f_ayah','f_ibu','f_telp','f_lat','f_lng','f_alamatlok','f_cariAlamat'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_jk').value='LAKI-LAKI';
   document.getElementById('f_kwn').value='WNI';
   document.getElementById('f_warga').value='WARGA DOMISILI';
@@ -1452,6 +1510,8 @@ function clearFormAnggota(){
   document.getElementById('f_selfie').value='';
   document.getElementById('f_rumah').value='';
   document.getElementById('dupNIKWarn').classList.remove('show');
+  document.getElementById('cariAlamatStatus').textContent = 'Jika alamat ditemukan, peta otomatis menandai lokasi. Jika tidak, klik manual di peta.';
+  document.getElementById('cariAlamatStatus').className = 'hint';
   if (MARKER && MAP) { MAP.removeLayer(MARKER); MARKER = null; }
 }
 function closeFormAnggota(){ document.getElementById('modalForm').classList.remove('show'); }
@@ -1491,6 +1551,7 @@ function previewRumah(ev){
   reader.readAsDataURL(file);
 }
 
+/* === SIMPAN ANGGOTA + BULK APPLY === */
 function simpanAnggota(){
   const status = document.getElementById('f_status').value;
   const nama = document.getElementById('f_nama').value.trim().toUpperCase();
@@ -1512,8 +1573,8 @@ function simpanAnggota(){
     StatusPerkawinan: document.getElementById('f_perkawinan').value,
     TanggalPerkawinan: document.getElementById('f_tglkawin').value,
     Kewarganegaraan: document.getElementById('f_kwn').value,
-    NoPaspor: document.getElementById('f_paspor').value,
-    NoKITAP: document.getElementById('f_kitap').value,
+    NoPaspor: document.getElementById('f_paspor').value.toUpperCase(),
+    NoKITAP: document.getElementById('f_kitap').value.toUpperCase(),
     NamaAyah: document.getElementById('f_ayah').value.toUpperCase(),
     NamaIbu: document.getElementById('f_ibu').value.toUpperCase(),
     Suku: document.getElementById('f_suku').value,
@@ -1536,16 +1597,58 @@ function simpanAnggota(){
     if (!a.FotoRumahBase64 && old.FotoRumahUrl){ a.FotoRumahUrl=old.FotoRumahUrl; a.FotoRumahId=old.FotoRumahId; }
     ANGGOTA[EDIT_INDEX] = a;
   } else ANGGOTA.push(a);
+
+  // === BULK APPLY ===
+  const bulkFields = [
+    { id:'bulk_suku', field:'Suku', label:'SUKU' },
+    { id:'bulk_kekayaan', field:'StatusKekayaan', label:'STATUS KEKAYAAN' },
+    { id:'bulk_kesehatan', field:'StatusKesehatan', label:'STATUS KESEHATAN' },
+    { id:'bulk_kebersihan', field:'StatusKebersihan', label:'STATUS KEBERSIHAN' },
+    { id:'bulk_warga', field:'StatusWarga', label:'STATUS WARGA' }
+  ];
+  const applied = [];
+  bulkFields.forEach(bf => {
+    const cb = document.getElementById(bf.id);
+    if (cb && cb.checked) {
+      applied.push(bf);
+    }
+  });
+  if (applied.length){
+    const total = ANGGOTA.length;
+    const desc = applied.map(bf => bf.label + ' = ' + (a[bf.field]||'-')).join('\n');
+    const ok = confirm(
+      'Terapkan ke SEMUA ' + total + ' anggota KK?\n\n' + desc + '\n\n' +
+      'Anggota yang sudah ada akan ikut berubah. Lanjutkan?'
+    );
+    if (!ok){
+      // Batalkan bulk: kembalikan hanya anggota yang diedit
+      toast('Bulk apply dibatalkan — hanya anggota ini yang berubah','warn');
+    } else {
+      applied.forEach(bf => {
+        const val = a[bf.field];
+        ANGGOTA.forEach((anggota, i) => {
+          if (i !== (EDIT_INDEX >= 0 ? EDIT_INDEX : ANGGOTA.length-1)) {
+            anggota[bf.field] = val;
+          }
+        });
+      });
+      toast('✅ ' + applied.length + ' field diterapkan ke semua ' + total + ' anggota','ok');
+    }
+  }
+
   renderAnggota();
   closeFormAnggota();
-  toast('Anggota ditambahkan','ok');
+  tandaiBelumDisimpan();
+  toast('Anggota ' + (EDIT_INDEX>=0?'diperbarui':'ditambahkan') + ' — jangan lupa Simpan Semua','ok');
 }
 
 function renderAnggota(){
   const el = document.getElementById('anggotaList');
+  const judul = document.getElementById('judulAnggota');
   if (!ANGGOTA.length){
     el.innerHTML = '<div style="color:var(--muted);font-size:13px">Belum ada anggota.</div>';
     document.getElementById('previewKK').textContent = 'Belum ada anggota.';
+    if (judul) judul.textContent = '👨‍👩‍👧‍👦 Anggota Keluarga';
     return;
   }
   const urut = [...ANGGOTA].map((a,i)=>({a,i})).sort((x,y)=>{
@@ -1570,6 +1673,7 @@ function renderAnggota(){
   const kk = ANGGOTA.find(a=>a.StatusHubungan==='KEPALA KELUARGA');
   if (kk) document.getElementById('namaKepala').value = kk.NamaLengkap;
   const total = ANGGOTA.length;
+  if (judul) judul.textContent = '👨‍👩‍👧‍👦 Anggota Keluarga (' + total + ' orang)';
   document.getElementById('previewKK').innerHTML = `
     <b>${kk?escHtml(kk.NamaLengkap):'-'}</b> • ${total} anggota •
     ${ANGGOTA.filter(a=>a.StatusHubungan==='ANAK').length} anak •
@@ -1598,20 +1702,21 @@ async function submitSemua(){
   document.getElementById('btnSubmit').disabled = true;
   const kkInfo = {
     namaKepala: document.getElementById('namaKepala').value,
-    alamat: document.getElementById('alamat').value,
+    alamat: document.getElementById('alamat').value.toUpperCase(),
     rt: document.getElementById('rt').value,
     rw: document.getElementById('rw').value,
-    kelurahanKK: document.getElementById('kelurahanKK').value,
+    kelurahanKK: document.getElementById('kelurahanKK').value.toUpperCase(),
     kelurahanDomisili: kel,
-    kecamatan: document.getElementById('kecamatan').value,
-    kota: document.getElementById('kota').value,
+    kecamatan: document.getElementById('kecamatan').value.toUpperCase(),
+    kota: document.getElementById('kota').value.toUpperCase(),
     kodepos: document.getElementById('kodepos').value,
-    provinsi: document.getElementById('provinsi').value
+    provinsi: document.getElementById('provinsi').value.toUpperCase()
   };
   try {
     const j = await apiPost({ action:'save', nokk, kkInfo, anggota: ANGGOTA });
     if (j.ok) {
       toast('✅ Data KK tersimpan & terverifikasi','ok');
+      tandaiSudahDisimpan();
       loadDaftar(false, DAFTAR_PAGE);
       loadStatistik(false);
       loadPeta(false);
@@ -1641,6 +1746,7 @@ async function loadExistingKK(){
       document.getElementById('provinsi').value = d0['PROVINSI']||'';
       if (AUTH) applyWilayahLock();
       renderAnggota();
+      tandaiBelumDisimpan();
       toast('Data KK dimuat','ok');
     } else toast('KK tidak ditemukan','warn');
   } catch(e){ toast('Gagal memuat','err'); }
@@ -1650,30 +1756,159 @@ async function loadExistingKK(){
 function resetForm(){
   if (!confirm('Reset semua isian?')) return;
   resetFormSilent();
-  ANGGOTA=[]; renderAnggota(); toast('Form direset','ok');
+  ANGGOTA=[]; renderAnggota(); tandaiSudahDisimpan(); toast('Form direset','ok');
 }
 
-/* === MAP INPUT (modal anggota) === */
+/* === MAP INPUT + CARI ALAMAT === */
 function initMapInput(){
   if (MAP) return;
   const el = document.getElementById('mapInput');
   if (!el) return;
   MAP = L.map('mapInput').setView([0.5071, 101.4478], 11);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap' }).addTo(MAP);
-  MAP.on('click', e => setMarker(e.latlng.lat, e.latlng.lng));
+  MAP.on('click', e => setMarker(e.latlng.lat, e.latlng.lng, true));
 }
-function setMarker(lat,lng){
+function setMarker(lat, lng, reverseGeocode){
   if (MARKER) MAP.removeLayer(MARKER);
   MARKER = L.marker([lat,lng]).addTo(MAP);
   document.getElementById('f_lat').value = lat.toFixed(6);
   document.getElementById('f_lng').value = lng.toFixed(6);
-  document.getElementById('f_alamatlok').value = lat.toFixed(6)+', '+lng.toFixed(6);
   MAP.setView([lat,lng], 15);
+  if (!reverseGeocode) {
+    document.getElementById('f_alamatlok').value = lat.toFixed(6)+', '+lng.toFixed(6);
+  }
+  if (reverseGeocode) {
+    reverseGeocodeAlamat(lat, lng);
+  }
 }
 function lokasiSaya(){
   if (!navigator.geolocation) return toast('Geolocation tidak didukung','warn');
   navigator.geolocation.getCurrentPosition(
-    pos => { setMarker(pos.coords.latitude, pos.coords.longitude); toast('Lokasi ditemukan','ok'); },
+    pos => { setMarker(pos.coords.latitude, pos.coords.longitude, true); toast('Lokasi ditemukan','ok'); },
     err => toast('Gagal: '+err.message,'err')
   );
+}
+
+/* === CARI ALAMAT (Nominatim) === */
+const PEKANBARU_VIEWBOX = '101.30,0.40,101.60,0.60'; // kiri,bawah,kanan,atas
+
+async function cariAlamat(){
+  const q = document.getElementById('f_cariAlamat').value.trim();
+  const status = document.getElementById('cariAlamatStatus');
+  if (!q) {
+    status.textContent = 'Ketik alamat terlebih dahulu.';
+    status.className = 'hint err';
+    return;
+  }
+  const key = q.toUpperCase();
+  if (GEOCODE_CACHE[key]) {
+    const r = GEOCODE_CACHE[key];
+    if (r.found) {
+      setMarker(r.lat, r.lon, false);
+      document.getElementById('f_alamatlok').value = r.display.toUpperCase();
+      status.textContent = '✅ Ditemukan (dari cache): ' + r.display;
+      status.className = 'hint ok';
+    } else {
+      status.textContent = '❌ Alamat tidak ditemukan di area Pekanbaru. Silakan klik manual di peta.';
+      status.className = 'hint err';
+    }
+    return;
+  }
+  status.textContent = '⏳ Mencari alamat di area Pekanbaru...';
+  status.className = 'hint loading';
+  try {
+    const url = 'https://nominatim.openstreetmap.org/search'
+      + '?format=json&limit=1'
+      + '&countrycodes=id'
+      + '&viewbox=' + PEKANBARU_VIEWBOX
+      + '&bounded=1'
+      + '&accept-language=id'
+      + '&q=' + encodeURIComponent(q);
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    if (data && data.length) {
+      const r = data[0];
+      const lat = parseFloat(r.lat), lon = parseFloat(r.lon);
+      GEOCODE_CACHE[key] = { found:true, lat, lon, display:r.display_name };
+      setMarker(lat, lon, false);
+      document.getElementById('f_alamatlok').value = r.display_name.toUpperCase();
+      status.textContent = '✅ Ditemukan: ' + r.display_name;
+      status.className = 'hint ok';
+    } else {
+      GEOCODE_CACHE[key] = { found:false };
+      status.textContent = '❌ Alamat tidak ditemukan di area Pekanbaru. Silakan klik manual di peta.';
+      status.className = 'hint err';
+    }
+  } catch(e) {
+    status.textContent = '⚠ Gagal mencari alamat: ' + e.message + '. Silakan klik manual di peta.';
+    status.className = 'hint err';
+  }
+}
+
+async function reverseGeocodeAlamat(lat, lng){
+  const status = document.getElementById('cariAlamatStatus');
+  const key = 'REV_' + lat.toFixed(5) + ',' + lng.toFixed(5);
+  if (GEOCODE_CACHE[key]) {
+    document.getElementById('f_alamatlok').value = GEOCODE_CACHE[key].toUpperCase();
+    return;
+  }
+  status.textContent = '⏳ Mengisi alamat lokasi...';
+  status.className = 'hint loading';
+  try {
+    const url = 'https://nominatim.openstreetmap.org/reverse'
+      + '?format=json'
+      + '&lat=' + lat
+      + '&lon=' + lng
+      + '&zoom=18'
+      + '&addressdetails=1'
+      + '&accept-language=id';
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    if (data && data.display_name) {
+      const disp = data.display_name.toUpperCase();
+      GEOCODE_CACHE[key] = disp;
+      document.getElementById('f_alamatlok').value = disp;
+      status.textContent = '✅ Alamat lokasi terisi otomatis.';
+      status.className = 'hint ok';
+    } else {
+      document.getElementById('f_alamatlok').value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+      status.textContent = '⚠ Alamat tidak ditemukan otomatis, menggunakan koordinat.';
+      status.className = 'hint err';
+    }
+  } catch(e) {
+    document.getElementById('f_alamatlok').value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+    status.textContent = '⚠ Reverse geocode gagal, menggunakan koordinat.';
+    status.className = 'hint err';
+  }
+}
+
+async function reverseGeocodeAlamat(lat, lng){
+  const status = document.getElementById('cariAlamatStatus');
+  const key = 'REV_' + lat.toFixed(5) + ',' + lng.toFixed(5);
+  if (GEOCODE_CACHE[key]) {
+    document.getElementById('f_alamatlok').value = GEOCODE_CACHE[key].toUpperCase();
+    return;
+  }
+  status.textContent = '⏳ Mengisi alamat lokasi...';
+  status.className = 'hint loading';
+  try {
+    const url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng;
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    if (data && data.display_name) {
+      const disp = data.display_name.toUpperCase();
+      GEOCODE_CACHE[key] = disp;
+      document.getElementById('f_alamatlok').value = disp;
+      status.textContent = '✅ Alamat lokasi terisi otomatis.';
+      status.className = 'hint ok';
+    } else {
+      document.getElementById('f_alamatlok').value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+      status.textContent = '⚠ Alamat tidak ditemukan otomatis, menggunakan koordinat.';
+      status.className = 'hint err';
+    }
+  } catch(e) {
+    document.getElementById('f_alamatlok').value = lat.toFixed(6) + ', ' + lng.toFixed(6);
+    status.textContent = '⚠ Reverse geocode gagal, menggunakan koordinat.';
+    status.className = 'hint err';
+  }
 }
