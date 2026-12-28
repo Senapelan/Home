@@ -99,12 +99,15 @@ body{
    ===================================================== */
 .bottom-nav{
   display:none;
-  position:fixed;left:0;right:0;bottom:0;z-index:700;
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:700;
   height:var(--bottomnav-h);
-  background:rgba(18,26,51,.96);border-top:1px solid var(--line);
-  backdrop-filter:blur(14px);
+  background:#0e152b;
+  border-top:1px solid var(--line);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
   justify-content:space-around;align-items:center;gap:4px;
+  box-shadow:0 -4px 16px rgba(0,0,0,.4);
 }
 .bnav-btn{
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -386,21 +389,23 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
 @media(max-width:900px){
   body{padding:10px 10px calc(var(--bottomnav-h) + 16px)}
   .bottom-nav{display:flex}
+  .right-nav{display:none !important}
   .app-shell{gap:10px}
   .sidebar{
     position:fixed;top:0;left:0;bottom:0;
     width:min(86vw,320px);max-height:none;border-radius:0 16px 16px 0;
-    z-index:800;padding:16px;
+    z-index:900;padding:16px;
     transform:translateX(-110%);opacity:1;
   }
   .sidebar.open{transform:translateX(0)}
   .sidebar.collapsed{transform:translateX(-110%);opacity:1;pointer-events:none}
   .sidebar-backdrop{
     display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
-    z-index:750;backdrop-filter:blur(2px);
+    z-index:850;backdrop-filter:blur(2px);
   }
   .sidebar-backdrop.show{display:block}
   .sidebar-toggle{display:flex}
+}
   .card{padding:16px}
   .analitik-grid{grid-template-columns:1fr}
   .summary-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -417,4 +422,19 @@ input[readonly]{background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35
   .analitik-filter{grid-template-columns:1fr}
   header h1{font-size:16px}
   .toast{left:12px;right:12px;bottom:calc(var(--bottomnav-h) + 12px);max-width:none}
+}
+/* === OVERRIDE FINAL: pastikan bottom-nav solid & tidak tertutup === */
+.bottom-nav{
+  background:#0e152b !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  z-index:700 !important;
+  border-radius:0 !important;
+  box-shadow:0 -4px 16px rgba(0,0,0,.4) !important;
+}
+@media(max-width:900px){
+  .bottom-nav{display:flex !important}
+  .right-nav{display:none !important}
+  .sidebar{z-index:900 !important}
+  .sidebar-backdrop{z-index:850 !important}
 }
