@@ -52,11 +52,14 @@
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     background: var(--bg);
     margin: 0;
-    padding: 24px 16px;
+    padding: 24px 16px 0;
     color: var(--text);
     -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
-  .container { max-width: 860px; margin: 0 auto; }
+  .container { max-width: 860px; margin: 0 auto; width: 100%; flex: 1; }
 
   /* Header */
   .header {
@@ -70,11 +73,6 @@
   .header h1 .logo {
     width: 40px; height: 40px; object-fit: contain; flex-shrink: 0;
     filter: drop-shadow(0 2px 6px rgba(15,23,42,.15));
-  }
-  .header h1 .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--success);
-    box-shadow: 0 0 0 4px rgba(22,163,74,.15);
   }
   .clock {
     font-size: 14px; color: var(--muted);
@@ -116,10 +114,12 @@
   .item {
     display: flex; align-items: center; gap: 16px;
     padding: 16px 20px; border-bottom: 1px solid var(--border);
-    transition: background .2s ease;
+    transition: background .2s ease, transform .15s ease;
     animation: fadeIn .35s ease both;
+    cursor: pointer;
   }
   .item:hover { background: #f8fafc; }
+  .item:active { transform: scale(.995); }
   .item:last-child { border-bottom: none; }
 
   .avatar {
@@ -160,14 +160,18 @@
   .badge-sp.sp3 { background: #fee2e2; color: #991b1b; }
   .badge-sp.phk { background: #e11d48; color: #fff; }
 
+  .chevron {
+    color: #94a3b8; font-size: 18px; flex-shrink: 0;
+    transition: transform .2s ease;
+  }
+  .item:hover .chevron { transform: translateX(3px); color: var(--primary); }
+
   /* Skeleton */
   .skeleton {
     display: flex; align-items: center; gap: 16px; padding: 16px 20px;
     border-bottom: 1px solid var(--border);
   }
-  .skeleton .sk-avatar {
-    width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0;
-  }
+  .skeleton .sk-avatar { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; }
   .skeleton .sk-line { height: 12px; border-radius: 6px; margin-bottom: 8px; }
   .sk-avatar, .sk-line {
     background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
@@ -194,13 +198,36 @@
     backdrop-filter: blur(6px);
     animation: fadeIn .25s ease;
   }
-  #cam {
-    max-width: 90%; max-height: 72vh; border-radius: 18px;
+  #camStage {
+    position: relative; display: inline-block;
+    max-width: 90%; max-height: 72vh;
+  }
+  #camStage #cam {
+    display: block; max-width: 100%; max-height: 72vh;
+    border-radius: 18px;
     box-shadow: 0 0 0 4px rgba(255,255,255,.1), 0 20px 60px rgba(0,0,0,.6);
     transform: scaleX(-1);
   }
+  #camFrame {
+    position: absolute; left: 50%; top: 50%;
+    width: 58%; aspect-ratio: 3 / 4;
+    transform: translate(-50%, -50%);
+    border: 3px solid rgba(96,165,250,.9);
+    border-radius: 50% / 42%;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.35), 0 0 24px rgba(96,165,250,.55);
+    pointer-events: none;
+    animation: pulseFrame 2s ease-in-out infinite;
+  }
+  #camHint {
+    position: absolute; left: 50%; bottom: -46px;
+    transform: translateX(-50%);
+    background: rgba(37,99,235,.9); color: #fff;
+    font-size: 13px; font-weight: 600;
+    padding: 8px 18px; border-radius: 999px;
+    white-space: nowrap; box-shadow: 0 6px 20px rgba(37,99,235,.4);
+  }
   #camMsg {
-    color: #fff; margin-top: 18px; font-size: 15px; font-weight: 500;
+    color: #fff; margin-top: 64px; font-size: 15px; font-weight: 500;
     background: rgba(255,255,255,.1); padding: 10px 20px; border-radius: 999px;
     backdrop-filter: blur(8px);
   }
@@ -216,6 +243,7 @@
     display: none; align-items: center; justify-content: center;
     z-index: 1800; padding: 16px; backdrop-filter: blur(4px);
     animation: fadeIn .2s ease;
+    overflow-y: auto;
   }
   .modal.show { display: flex; }
   .modal .box {
@@ -236,6 +264,81 @@
     box-shadow: 0 0 0 3px rgba(37,99,235,.15);
   }
   .modal .btn { width: 100%; justify-content: center; margin-top: 12px; }
+
+  /* Detail modal */
+  #detailModal .box {
+    max-width: 520px; max-height: 92vh; overflow-y: auto; padding: 0;
+  }
+  .detail-head {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    border-radius: 18px 18px 0 0;
+  }
+  .detail-avatar {
+    width: 76px; height: 76px; border-radius: 16px; object-fit: cover;
+    border: 3px solid #fff; box-shadow: 0 4px 14px rgba(15,23,42,.15);
+    flex-shrink: 0;
+  }
+  .detail-avatar-ph {
+    width: 76px; height: 76px; border-radius: 16px; flex-shrink: 0;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 700; color: #3b82f6;
+    border: 3px solid #fff; box-shadow: 0 4px 14px rgba(15,23,42,.15);
+  }
+  .detail-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .detail-head .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .detail-body { padding: 18px 24px 24px; }
+  .detail-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px;
+    margin-bottom: 8px;
+  }
+  .detail-grid .full { grid-column: 1 / -1; }
+  .field { font-size: 13px; }
+  .field .lbl {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); font-weight: 600; margin-bottom: 2px;
+  }
+  .field .val {
+    font-weight: 600; color: var(--text); word-break: break-word;
+    min-height: 18px;
+  }
+  .field .val.mono { font-family: 'Consolas', 'Courier New', monospace; letter-spacing: .05em; }
+  .field-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .btn-reveal {
+    background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
+    border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+    transition: background .2s ease;
+  }
+  .btn-reveal:hover { background: #dbeafe; }
+  .btn-reveal.showing { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .detail-close { width: 100%; margin-top: 16px; }
+  .sensor-note {
+    font-size: 11px; color: var(--muted); background: #f8fafc;
+    padding: 8px 12px; border-radius: 8px; margin-top: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 40px; padding: 24px 16px; text-align: center;
+    color: var(--muted); font-size: 13px; line-height: 1.7;
+    border-top: 1px solid var(--border);
+    background: #fff;
+  }
+  footer .brand {
+    font-weight: 700; color: var(--text); font-size: 14px;
+  }
+  footer .admin {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 4px; font-weight: 600; color: var(--primary);
+    text-decoration: none;
+  }
+  footer .admin:hover { text-decoration: underline; }
 
   /* Toast */
   #toastWrap {
@@ -272,6 +375,15 @@
   @keyframes popIn { from { opacity: 0; transform: scale(.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
   @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @keyframes pulseFrame {
+    0%, 100% { border-color: rgba(96,165,250,.9); box-shadow: 0 0 0 9999px rgba(0,0,0,.35), 0 0 24px rgba(96,165,250,.55); }
+    50% { border-color: rgba(34,197,94,.9); box-shadow: 0 0 0 9999px rgba(0,0,0,.35), 0 0 32px rgba(34,197,94,.65); }
+  }
+
+  @media (max-width: 560px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 18px; }
+  }
 </style>
 </head>
 <body>
@@ -297,9 +409,22 @@
   </div>
 </div>
 
+<footer>
+  <div class="brand">Sistem Absensi Tim Lestari Kecamatan Senapelan</div>
+  <div>Dibuat oleh <strong>TRY HOLLY</strong></div>
+  <div>
+    Hubungi admin jika terdapat masalah teknis:
+    <a class="admin" href="https://wa.me/6281539399656" target="_blank" rel="noopener">📱 081539399656</a>
+  </div>
+</footer>
+
 <div id="camWrap">
   <button class="btn" id="camClose">✕ Tutup</button>
-  <video id="cam" autoplay playsinline></video>
+  <div id="camStage">
+    <video id="cam" autoplay playsinline></video>
+    <div id="camFrame"></div>
+    <div id="camHint">Jangan bergerak, paskan posisi Anda pada frame</div>
+  </div>
   <div id="camMsg">Arahkan wajah ke kamera...</div>
 </div>
 
@@ -321,10 +446,17 @@
   </div>
 </div>
 
+<div class="modal" id="detailModal">
+  <div class="box">
+    <div class="detail-head" id="detailHead"></div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+
 <div id="toastWrap"></div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxtRYEiNXp-lXQ5_rifwuJFSGL271XMi5DP1qEIZ0D8Cpuu16feGxW3hGU8eX8Rweqy2g/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyR3IGY6B3C5g1NQpB92_GxS_4TY9iWOPE2z6PZ_BUahGo3eB_Xd8ljAXLkpBrMDa3xsg/exec';
 const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
 
 const topBar = document.getElementById('topBar');
@@ -352,7 +484,6 @@ function toast(title, desc = '', type = 'info') {
   }, 3200);
 }
 
-// Jam realtime
 function updateClock() {
   const now = new Date();
   const jam = now.toLocaleTimeString('id-ID', { hour12: false });
@@ -361,7 +492,6 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-// Auto-init
 (async () => {
   try {
     await fetch(API_URL, {
@@ -373,6 +503,7 @@ updateClock();
 
 let pegawaiList = [];
 let stream = null;
+let revealTimers = {};
 
 async function call(fn, args = {}) {
   showBar();
@@ -418,6 +549,19 @@ function spClass(sp) {
   return '';
 }
 
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function sensor(val) {
+  const s = String(val || '');
+  if (!s) return '-';
+  if (s.length <= 8) return s.charAt(0) + '•'.repeat(Math.max(0, s.length - 1));
+  return s.slice(0, 4) + '•'.repeat(s.length - 8) + s.slice(-4);
+}
+
 async function loadData() {
   renderSkeleton();
   try {
@@ -442,34 +586,147 @@ async function loadData() {
       div.style.animationDelay = (idx * 40) + 'ms';
 
       const avatarHtml = x.fotoUrl
-        ? `<img class="avatar" src="${x.fotoUrl}" alt="${x.nama}" onerror="this.outerHTML='<div class=&quot;avatar-placeholder&quot;>${(x.nama||'?').charAt(0).toUpperCase()}</div>'">`
-        : `<div class="avatar-placeholder">${(x.nama||'?').charAt(0).toUpperCase()}</div>`;
+        ? `<img class="avatar" src="${x.fotoUrl}" alt="${esc(x.nama)}" onerror="this.outerHTML='<div class=&quot;avatar-placeholder&quot;>${esc((x.nama||'?').charAt(0).toUpperCase())}</div>'">`
+        : `<div class="avatar-placeholder">${esc((x.nama||'?').charAt(0).toUpperCase())}</div>`;
 
       div.innerHTML = `
         ${avatarHtml}
         <div class="info">
-          <div class="nama">${x.nama || '-'}</div>
+          <div class="nama">${esc(x.nama || '-')}</div>
           <div class="stat">
             <span class="pill hadir">Absen ${s.hadir}</span>
             <span class="pill alpa">Alpa ${s.alpa}</span>
             <span class="pill izin">Izin ${s.izin}</span>
           </div>
           <div class="stat" style="margin-top:6px">
-            <span class="badge-sp ${spClass(s.sp)}">${s.sp || '-'}</span>
+            <span class="badge-sp ${spClass(s.sp)}">${esc(s.sp || '-')}</span>
             <span class="pill">Potongan ${s.potongan}%</span>
           </div>
         </div>
+        <div class="chevron">›</div>
       `;
+      div.addEventListener('click', () => openDetail(x.id));
       list.appendChild(div);
     });
 
     const sel = document.getElementById('izinId');
-    sel.innerHTML = pegawaiList.map(x => `<option value="${x.id}" data-nama="${x.nama}">${x.nama}</option>`).join('');
+    sel.innerHTML = pegawaiList.map(x => `<option value="${esc(x.id)}" data-nama="${esc(x.nama)}">${esc(x.nama)}</option>`).join('');
   } catch (e) {
-    document.getElementById('list').innerHTML = '<div style="padding:28px;text-align:center;color:#e11d48">Gagal memuat data: ' + e + '</div>';
+    document.getElementById('list').innerHTML = '<div style="padding:28px;text-align:center;color:#e11d48">Gagal memuat data: ' + esc(e) + '</div>';
     toast('Gagal memuat data', String(e), 'error');
   }
 }
+
+function openDetail(id) {
+  const x = pegawaiList.find(p => String(p.id) === String(id));
+  if (!x) return;
+
+  Object.values(revealTimers).forEach(t => clearTimeout(t));
+  revealTimers = {};
+
+  const avatarHtml = x.fotoUrl
+    ? `<img class="detail-avatar" src="${x.fotoUrl}" alt="${esc(x.nama)}" onerror="this.outerHTML='<div class=&quot;detail-avatar-ph&quot;>${esc((x.nama||'?').charAt(0).toUpperCase())}</div>'">`
+    : `<div class="detail-avatar-ph">${esc((x.nama||'?').charAt(0).toUpperCase())}</div>`;
+
+  document.getElementById('detailHead').innerHTML = `
+    ${avatarHtml}
+    <div>
+      <h2>${esc(x.nama || '-')}</h2>
+      <div class="sub">ID: ${esc(x.id)} • Status: ${esc(x.status || 'Aktif')}</div>
+    </div>
+  `;
+
+  const field = (lbl, val, mono, sensored) => {
+    const id = 'f_' + Math.random().toString(36).slice(2, 9);
+    const display = sensored ? sensor(val) : (val || '-');
+    const raw = esc(val || '-');
+    const btn = sensored
+      ? `<button class="btn-reveal" data-raw="${raw}" data-sensor="${esc(display)}" data-target="${id}">Tampilkan</button>`
+      : '';
+    return `
+      <div class="field ${mono ? 'full' : ''}">
+        <div class="lbl">${lbl}</div>
+        <div class="field-row">
+          <div class="val ${mono ? 'mono' : ''}" id="${id}">${esc(display)}</div>
+          ${btn}
+        </div>
+      </div>
+    `;
+  };
+
+  const jenisKelamin = x.jenisKelamin || '-';
+  const tanggalLahir = x.tanggalLahir ? String(x.tanggalLahir).slice(0, 10) : '-';
+  const berlaku = x.berlakuHingga ? String(x.berlakuHingga).slice(0, 10) : '-';
+
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-grid">
+      ${field('NIK', x.nik, true, true)}
+      ${field('No KK', x.noKK, true, true)}
+      ${field('No NIB', x.noNIB, true, true)}
+      ${field('Jenis Kelamin', jenisKelamin, false, false)}
+      ${field('Tempat Lahir', x.tempatLahir, false, false)}
+      ${field('Tanggal Lahir', tanggalLahir, false, false)}
+      ${field('Golongan Darah', x.golonganDarah, false, false)}
+      ${field('Agama', x.agama, false, false)}
+      ${field('Status Perkawinan', x.statusPerkawinan, false, false)}
+      ${field('Pekerjaan', x.pekerjaan, false, false)}
+      ${field('Kewarganegaraan', x.kewarganegaraan, false, false)}
+      ${field('Berlaku Hingga', berlaku, false, false)}
+      ${field('RT/RW', x.rtRw, false, false)}
+      ${field('Kelurahan/Desa', x.kelurahan, false, false)}
+      ${field('Kecamatan', x.kecamatan, false, false)}
+      ${field('Alamat', x.alamat, false, false)}
+    </div>
+    <div class="sensor-note">
+      🔒 Data pribadi (NIK, No KK, No NIB) disensor. Klik "Tampilkan" untuk melihat, otomatis tersensor lagi setelah 10 detik.
+    </div>
+    <button class="btn btn-ghost detail-close" id="detailClose">Tutup</button>
+  `;
+
+  document.querySelectorAll('#detailBody .btn-reveal').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetId = btn.dataset.target;
+      const target = document.getElementById(targetId);
+      const raw = btn.dataset.raw;
+      const sensorText = btn.dataset.sensor;
+
+      if (btn.classList.contains('showing')) {
+        target.textContent = sensorText;
+        btn.textContent = 'Tampilkan';
+        btn.classList.remove('showing');
+        if (revealTimers[targetId]) { clearTimeout(revealTimers[targetId]); delete revealTimers[targetId]; }
+      } else {
+        target.textContent = raw;
+        btn.textContent = 'Sembunyikan';
+        btn.classList.add('showing');
+        revealTimers[targetId] = setTimeout(() => {
+          target.textContent = sensorText;
+          btn.textContent = 'Tampilkan';
+          btn.classList.remove('showing');
+          delete revealTimers[targetId];
+        }, 10000);
+      }
+    });
+  });
+
+  document.getElementById('detailClose').addEventListener('click', closeDetail);
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeDetail() {
+  Object.values(revealTimers).forEach(t => clearTimeout(t));
+  revealTimers = {};
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+document.getElementById('detailModal').addEventListener('click', (e) => {
+  if (e.target.id === 'detailModal') closeDetail();
+});
+
+document.getElementById('izinModal').addEventListener('click', (e) => {
+  if (e.target.id === 'izinModal') document.getElementById('izinModal').classList.remove('show');
+});
 
 document.getElementById('btnAbsen').addEventListener('click', async () => {
   const wrap = document.getElementById('camWrap');
@@ -498,26 +755,49 @@ document.getElementById('btnAbsen').addEventListener('click', async () => {
   camMsg.textContent = 'Mencari wajah...';
 
   let busy = false;
+  let stableCount = 0;
   const interval = setInterval(async () => {
     if (busy) return;
     busy = true;
+
     const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
       .withFaceLandmarks().withFaceDescriptor();
     busy = false;
-    if (!det) return;
+    if (!det) { stableCount = 0; camMsg.textContent = 'Mencari wajah...'; return; }
+
+    const vw = video.videoWidth || video.clientWidth;
+    const vh = video.videoHeight || video.clientHeight;
+    const box = det.detection.box;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const inFrame = cx > vw * 0.25 && cx < vw * 0.75 &&
+                    cy > vh * 0.15 && cy < vh * 0.85 &&
+                    box.width > vw * 0.18;
+
+    if (!inFrame) {
+      stableCount = 0;
+      camMsg.textContent = 'Paskan posisi Anda pada frame';
+      return;
+    }
+
+    stableCount++;
+    if (stableCount < 3) {
+      camMsg.textContent = 'Jangan bergerak... (' + stableCount + '/3)';
+      return;
+    }
 
     clearInterval(interval);
     camMsg.textContent = 'Memverifikasi...';
     const res = await call('absensi', { jenis, descriptor: Array.from(det.descriptor) });
     if (res.ok) {
-      camMsg.textContent = `✅ ${res.nama} — ${res.status}`;
-      toast('Absensi berhasil', `${res.nama} • ${res.status}`, 'success');
+      camMsg.textContent = `✅ ${res.nama} — ${res.status}` + (res.updated ? ' (diperbarui)' : '');
+      toast('Absensi berhasil', `${res.nama} • ${res.status}${res.updated ? ' • diperbarui' : ''}`, 'success');
     } else {
       camMsg.textContent = `❌ ${res.message}`;
       toast('Absensi gagal', res.message, 'error');
     }
     setTimeout(() => closeCam(), 1800);
-  }, 800);
+  }, 700);
 });
 
 function closeCam() {
