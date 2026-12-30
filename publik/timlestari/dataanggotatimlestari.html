@@ -3,99 +3,628 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Input Data Anggota Tim Lestari</title>
+<title>Dashboard Anggota Tim Lestari</title>
+<meta name="description" content="Dashboard pemantauan absensi bulanan Tim Lestari Kecamatan Senapelan — input, edit, hapus data pegawai, grafik, rekap, cetak laporan.">
+<link rel="icon" type="image/png" href="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png">
 <script src="https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  body { font-family: system-ui, sans-serif; background:#f5f7fa; margin:0; padding:20px; }
-  .card { max-width:720px; margin:auto; background:#fff; padding:24px; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
-  h1 { font-size:20px; margin:0 0 16px; }
-  label { display:block; font-size:13px; margin:10px 0 4px; color:#333; }
-  input, select, textarea { width:100%; padding:8px 10px; border:1px solid #ccd; border-radius:8px; font-size:14px; box-sizing:border-box; }
-  .row { display:flex; gap:12px; }
-  .row > div { flex:1; }
-  #preview { width:200px; height:auto; border-radius:8px; margin-top:8px; border:1px solid #ddd; display:none; }
-  .note { font-size:12px; color:#a33; background:#fff4f4; padding:8px 10px; border-radius:8px; margin:10px 0; }
-  button { background:#1a73e8; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-size:14px; cursor:pointer; margin-top:16px; }
-  button:disabled { background:#9bb; cursor:not-allowed; }
-  #msg { margin-top:12px; font-size:14px; }
+  :root {
+    --bg:#f4f6fb; --card:#fff; --primary:#2563eb; --primary-dark:#1d4ed8;
+    --warning:#f59e0b; --danger:#e11d48; --success:#16a34a;
+    --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+    --radius:16px; --shadow:0 8px 30px rgba(15,23,42,.08);
+  }
+  * { box-sizing:border-box; }
+  body {
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg); margin:0; padding:24px 16px 0; color:var(--text);
+    -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column;
+  }
+  .container { max-width:1100px; margin:0 auto; width:100%; flex:1; }
+
+  .header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:20px; flex-wrap:wrap; gap:12px;
+  }
+  .header h1 {
+    font-size:22px; margin:0; font-weight:700;
+    display:flex; align-items:center; gap:10px;
+  }
+  .header h1 .logo {
+    width:40px; height:40px; object-fit:contain; flex-shrink:0;
+  }
+  .month-picker {
+    display:flex; align-items:center; gap:8px; background:#fff;
+    padding:8px 12px; border-radius:999px; box-shadow:var(--shadow);
+  }
+  .month-picker label { font-size:12px; color:var(--muted); font-weight:600; }
+  .month-picker input {
+    border:none; font-size:14px; font-weight:600; color:var(--text);
+    outline:none; background:transparent;
+  }
+
+  .btn {
+    border:none; border-radius:12px; padding:10px 18px;
+    font-size:14px; font-weight:600; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s ease, box-shadow .2s ease;
+  }
+  .btn:active { transform:scale(.97); }
+  .btn-primary {
+    background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+    color:#fff; box-shadow:0 6px 18px rgba(37,99,235,.35);
+  }
+  .btn-warning { background:linear-gradient(135deg,#fbbf24,var(--warning)); color:#fff; }
+  .btn-danger { background:linear-gradient(135deg,#fb7185,var(--danger)); color:#fff; }
+  .btn-ghost { background:#fff; color:var(--text); box-shadow:var(--shadow); }
+  .btn-sm { padding:6px 12px; font-size:12px; border-radius:8px; }
+
+  .toolbar {
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;
+  }
+
+  .stat-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px; margin-bottom:20px;
+  }
+  .stat-card {
+    background:#fff; border-radius:var(--radius); padding:16px 18px;
+    box-shadow:var(--shadow); border-left:4px solid var(--primary);
+    animation:fadeIn .3s ease both;
+  }
+  .stat-card .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; }
+  .stat-card .val { font-size:24px; font-weight:800; margin-top:4px; }
+  .stat-card.green { border-left-color:var(--success); }
+  .stat-card.red { border-left-color:var(--danger); }
+  .stat-card.amber { border-left-color:var(--warning); }
+  .stat-card.blue { border-left-color:#0ea5e9; }
+
+  .charts-grid {
+    display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:20px;
+  }
+  .chart-card {
+    background:#fff; border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:16px 18px;
+  }
+  .chart-card h3 { margin:0 0 10px; font-size:14px; font-weight:700; }
+  .chart-wrap { position:relative; height:260px; }
+
+  .list-card {
+    background:var(--card); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .list-header {
+    padding:14px 20px; border-bottom:1px solid var(--border);
+    font-size:13px; font-weight:700; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.04em;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .item {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 20px; border-bottom:1px solid var(--border);
+    animation:fadeIn .35s ease both;
+  }
+  .item:last-child { border-bottom:none; }
+  .item:hover { background:#f8fafc; }
+
+  .avatar {
+    width:56px; height:56px; border-radius:12px; object-fit:cover;
+    flex-shrink:0; border:2px solid #fff; box-shadow:0 2px 8px rgba(15,23,42,.1);
+  }
+  .avatar-ph {
+    width:56px; height:56px; border-radius:12px; flex-shrink:0;
+    background:linear-gradient(135deg,#e2e8f0,#f1f5f9);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:#94a3b8; font-weight:700;
+  }
+  .info { flex:1; min-width:0; }
+  .nama { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .stat { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+  .pill { background:#f1f5f9; padding:3px 9px; border-radius:999px; font-weight:500; }
+  .pill.hadir { background:#dcfce7; color:#166534; }
+  .pill.alpa { background:#fee2e2; color:#991b1b; }
+  .pill.izin { background:#fef3c7; color:#92400e; }
+  .pill.late { background:#ffedd5; color:#9a3412; }
+  .badge-sp { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#f1f5f9; color:var(--muted); }
+  .badge-sp.sp1 { background:#fef3c7; color:#92400e; }
+  .badge-sp.sp2 { background:#ffedd5; color:#9a3412; }
+  .badge-sp.sp3 { background:#fee2e2; color:#991b1b; }
+  .badge-sp.phk { background:#e11d48; color:#fff; }
+  .item-actions { display:flex; gap:6px; flex-shrink:0; }
+
+  .skeleton { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); }
+  .sk-avatar { width:56px; height:56px; border-radius:12px; flex-shrink:0; }
+  .sk-line { height:12px; border-radius:6px; margin-bottom:8px; }
+  .sk-avatar,.sk-line { background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; }
+  .sk-line.w60 { width:60%; } .sk-line.w40 { width:40%; } .sk-line.w80 { width:80%; }
+
+  .top-bar {
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg,var(--primary),#60a5fa);
+    z-index:2000; transition:width .3s ease; border-radius:0 3px 3px 0;
+  }
+  .top-bar.active { width:80%; }
+
+  .modal {
+    position:fixed; inset:0; background:rgba(15,23,42,.55);
+    display:none; align-items:center; justify-content:center;
+    z-index:1800; padding:16px; backdrop-filter:blur(4px);
+    animation:fadeIn .2s ease; overflow-y:auto;
+  }
+  .modal.show { display:flex; }
+  .modal .box {
+    background:#fff; padding:24px; border-radius:18px;
+    width:100%; max-width:720px; max-height:92vh; overflow-y:auto;
+    box-shadow:0 24px 60px rgba(15,23,42,.25);
+    animation:popIn .25s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  .modal h3 { margin:0 0 14px; font-size:18px; }
+  .modal label { display:block; font-size:12.5px; margin:10px 0 4px; color:var(--muted); font-weight:600; }
+  .modal input, .modal select, .modal textarea {
+    width:100%; padding:9px 11px; border:1px solid var(--border);
+    border-radius:10px; font-size:14px; font-family:inherit;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus {
+    outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.15);
+  }
+  .row { display:flex; gap:12px; } .row > div { flex:1; }
+  #preview { width:160px; height:auto; border-radius:10px; margin-top:8px; border:1px solid #ddd; display:none; }
+  .note { font-size:12px; color:#a33; background:#fff4f4; padding:8px 10px; border-radius:8px; margin:8px 0; }
+  .modal-actions { display:flex; gap:10px; margin-top:16px; }
+  .modal-actions .btn { flex:1; justify-content:center; }
+
+  footer {
+    margin-top:40px; padding:24px 16px; text-align:center;
+    color:var(--muted); font-size:13px; line-height:1.7;
+    border-top:1px solid var(--border); background:#fff;
+  }
+  footer .brand { font-weight:700; color:var(--text); font-size:14px; }
+  footer .admin { font-weight:600; color:var(--primary); text-decoration:none; }
+  footer .admin:hover { text-decoration:underline; }
+
+  #toastWrap { position:fixed; top:20px; right:20px; z-index:2500; display:flex; flex-direction:column; gap:10px; pointer-events:none; }
+  .toast {
+    min-width:260px; max-width:360px; background:#fff; border-radius:14px;
+    padding:14px 16px; box-shadow:0 12px 32px rgba(15,23,42,.18);
+    display:flex; align-items:flex-start; gap:12px;
+    border-left:4px solid var(--primary);
+    animation:slideIn .3s cubic-bezier(.2,.9,.3,1.2) both; pointer-events:auto;
+  }
+  .toast.success { border-left-color:var(--success); }
+  .toast.error { border-left-color:var(--danger); }
+  .toast.warn { border-left-color:var(--warning); }
+  .toast .icon { width:28px; height:28px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#fff; }
+  .toast.success .icon { background:var(--success); }
+  .toast.error .icon { background:var(--danger); }
+  .toast.warn .icon { background:var(--warning); }
+  .toast.info .icon { background:var(--primary); }
+  .toast .body { flex:1; }
+  .toast .title { font-weight:700; font-size:14px; margin-bottom:2px; }
+  .toast .desc { font-size:13px; color:var(--muted); line-height:1.4; }
+
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes popIn { from { opacity:0; transform:scale(.92) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+
+  @media (max-width:820px) {
+    .charts-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width:560px) {
+    .header h1 { font-size:18px; }
+    .row { flex-direction:column; }
+    .item { flex-wrap:wrap; }
+    .item-actions { width:100%; justify-content:flex-end; }
+  }
+
+  /* Print */
+  @media print {
+    body { background:#fff; padding:0; }
+    .no-print, .top-bar, #toastWrap, footer .admin { display:none !important; }
+    .charts-grid { display:none !important; }
+    .list-card { box-shadow:none; border:1px solid #ddd; }
+    .item { page-break-inside:avoid; }
+  }
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>Input Data Anggota Tim Lestari</h1>
-  <div class="note">Foto wajah harus jelas, bersih, pencahayaan cukup, tanpa topi/kacamata, maksimal 10 MB.</div>
+<div class="top-bar" id="topBar"></div>
 
-  <div class="row">
-    <div><label>NIK</label><input id="nik" maxlength="16"></div>
-    <div><label>Nama</label><input id="nama"></div>
-  </div>
-  <div class="row">
-    <div><label>Tempat Lahir</label><input id="tempatLahir"></div>
-    <div><label>Tanggal Lahir</label><input id="tanggalLahir" type="date"></div>
-  </div>
-  <div class="row">
-    <div><label>Jenis Kelamin</label>
-      <select id="jenisKelamin"><option value="">-</option><option>Laki-laki</option><option>Perempuan</option></select>
+<div class="container">
+  <div class="header">
+    <h1>
+      <img class="logo" src="https://senapelan.github.io/Home/assets/metatag/operatorparit/logotimlestarisenapelan.png" alt="Logo Tim Lestari">
+      Dashboard Anggota Tim Lestari
+    </h1>
+    <div class="month-picker no-print">
+      <label for="bulan">Periode</label>
+      <input type="month" id="bulan">
     </div>
-    <div><label>Golongan Darah</label><input id="golonganDarah"></div>
-  </div>
-  <label>Alamat</label><textarea id="alamat" rows="2"></textarea>
-  <div class="row">
-    <div><label>RT/RW</label><input id="rtRw"></div>
-    <div><label>Kelurahan/Desa</label><input id="kelurahan"></div>
-  </div>
-  <div class="row">
-    <div><label>Kecamatan</label><input id="kecamatan"></div>
-    <div><label>Agama</label><input id="agama"></div>
-  </div>
-  <div class="row">
-    <div><label>Status Perkawinan</label><input id="statusPerkawinan"></div>
-    <div><label>Pekerjaan</label><input id="pekerjaan"></div>
-  </div>
-  <div class="row">
-    <div><label>Kewarganegaraan</label><input id="kewarganegaraan" value="WNI"></div>
-    <div><label>Berlaku Hingga</label><input id="berlakuHingga"></div>
-  </div>
-  <div class="row">
-    <div><label>No KK</label><input id="noKK"></div>
-    <div><label>No NIB</label><input id="noNIB"></div>
   </div>
 
-  <label>Foto Wajah (maks 10 MB)</label>
-  <input id="foto" type="file" accept="image/*">
-  <img id="preview" alt="preview">
+  <div class="toolbar no-print">
+    <button class="btn btn-primary" id="btnTambah">＋ Input Data Baru</button>
+    <button class="btn btn-ghost" id="btnRefresh">⟳ Refresh</button>
+    <button class="btn btn-ghost" id="btnCetak">🖨️ Cetak Laporan</button>
+  </div>
 
-  <button id="btnSimpan">Simpan Data</button>
-  <div id="msg"></div>
+  <div class="stat-grid" id="statGrid"></div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Grafik Kehadiran per Anggota</h3>
+      <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Komposisi Kehadiran</h3>
+      <div class="chart-wrap"><canvas id="chartDonut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="list-card">
+    <div class="list-header">
+      <span>Daftar Anggota &amp; Rekap Bulanan</span>
+      <span id="listInfo"></span>
+    </div>
+    <div id="list"></div>
+  </div>
 </div>
 
-<script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbyR3IGY6B3C5g1NQpB92_GxS_4TY9iWOPE2z6PZ_BUahGo3eB_Xd8ljAXLkpBrMDa3xsg/exec';
+<footer>
+  <div class="brand">Dashboard Anggota Tim Lestari Kecamatan Senapelan</div>
+  <div>Dibuat oleh <strong>TRY HOLLY</strong></div>
+  <div>
+    Hubungi admin jika terdapat masalah teknis:
+    <a class="admin" href="https://wa.me/6281539399656" target="_blank" rel="noopener">📱 081539399656</a>
+  </div>
+</footer>
 
-// Auto-init sistem saat halaman pertama kali dibuka
+<!-- Modal Form Input/Edit -->
+<div class="modal" id="formModal">
+  <div class="box">
+    <h3 id="formTitle">Input Data Anggota</h3>
+    <div class="note">Foto wajah harus jelas, bersih, pencahayaan cukup, tanpa topi/kacamata, maks 10 MB.</div>
+
+    <div class="row">
+      <div><label>NIK</label><input id="nik" maxlength="16"></div>
+      <div><label>Nama</label><input id="nama"></div>
+    </div>
+    <div class="row">
+      <div><label>Tempat Lahir</label><input id="tempatLahir"></div>
+      <div><label>Tanggal Lahir</label><input id="tanggalLahir" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label>Jenis Kelamin</label>
+        <select id="jenisKelamin"><option value="">-</option><option>Laki-laki</option><option>Perempuan</option></select>
+      </div>
+      <div><label>Golongan Darah</label><input id="golonganDarah"></div>
+    </div>
+    <label>Alamat</label><textarea id="alamat" rows="2"></textarea>
+    <div class="row">
+      <div><label>RT/RW</label><input id="rtRw"></div>
+      <div><label>Kelurahan/Desa</label><input id="kelurahan"></div>
+    </div>
+    <div class="row">
+      <div><label>Kecamatan</label><input id="kecamatan"></div>
+      <div><label>Agama</label><input id="agama"></div>
+    </div>
+    <div class="row">
+      <div><label>Status Perkawinan</label><input id="statusPerkawinan"></div>
+      <div><label>Pekerjaan</label><input id="pekerjaan"></div>
+    </div>
+    <div class="row">
+      <div><label>Kewarganegaraan</label><input id="kewarganegaraan" value="WNI"></div>
+      <div><label>Berlaku Hingga</label><input id="berlakuHingga"></div>
+    </div>
+    <div class="row">
+      <div><label>No KK</label><input id="noKK"></div>
+      <div><label>No NIB</label><input id="noNIB"></div>
+    </div>
+
+    <label>Foto Wajah (maks 10 MB)</label>
+    <input id="foto" type="file" accept="image/*">
+    <img id="preview" alt="preview">
+    <div id="formMsg" style="font-size:13px;margin-top:8px"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnBatal">Batal</button>
+      <button class="btn btn-primary" id="btnSimpan">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbztejfWidjE0oTjCMHFSEF9V35lXmgWQXnUwqf0vRcdQiSc8wDGI6dDFZ0vehIwV_2tsw/exec';
+const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+
+const topBar = document.getElementById('topBar');
+function showBar() { topBar.classList.add('active'); }
+function hideBar() { topBar.classList.remove('active'); topBar.style.width = '0%'; }
+
+function toast(title, desc = '', type = 'info') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  const icons = { success:'✓', error:'✕', warn:'!', info:'i' };
+  el.innerHTML = `<div class="icon">${icons[type]||'i'}</div>
+    <div class="body"><div class="title">${title}</div>${desc?`<div class="desc">${desc}</div>`:''}</div>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity='0'; el.style.transform='translateX(40px)';
+    el.style.transition='all .3s ease'; setTimeout(()=>el.remove(),300);
+  }, 3200);
+}
+
+function esc(s) {
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function call(fn, args = {}) {
+  showBar();
+  try {
+    const r = await fetch(API_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ fn, args })
+    });
+    const j = await r.json();
+    hideBar();
+    return j;
+  } catch (e) { hideBar(); throw e; }
+}
+
+// Face models
+faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+// State
+let pegawaiList = [];
+let laporan = { ringkasan:{}, data:[] };
+let editId = null;          // null = tambah, non-null = edit
+let fotoBase64 = null;
+let descriptor = null;
+let chartBar = null, chartDonut = null;
+
+// Bulan default = bulan ini
+(function initMonth() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('bulan').value = `${y}-${m}`;
+})();
+
+// Auto init backend
 (async () => {
   try {
     await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ fn: 'init', args: {} })
+      method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ fn:'init', args:{} })
     });
   } catch (e) { console.warn('Init gagal:', e); }
 })();
 
-let fotoBase64 = null;
-let descriptor = null;
+function spClass(sp) {
+  if (!sp) return '';
+  const s = String(sp).toUpperCase();
+  if (s.includes('PHK')) return 'phk';
+  if (s.includes('SP3')) return 'sp3';
+  if (s.includes('SP2')) return 'sp2';
+  if (s.includes('SP1')) return 'sp1';
+  return '';
+}
 
-const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
-faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+function renderStatCards(r) {
+  const grid = document.getElementById('statGrid');
+  const items = [
+    { lbl:'Total Pegawai', val:r.totalPegawai||0, cls:'blue' },
+    { lbl:'Total Hadir',   val:r.totalHadir||0,   cls:'green' },
+    { lbl:'Total Alpa',    val:r.totalAlpa||0,    cls:'red' },
+    { lbl:'Terlambat',     val:r.totalTerlambat||0, cls:'amber' },
+    { lbl:'Total Izin',    val:r.totalIzin||0,    cls:'blue' },
+    { lbl:'Total Poin',    val:r.totalPoin||0,    cls:'amber' },
+    { lbl:'Potongan (%)',  val:(r.totalPotongan||0)+'%', cls:'red' }
+  ];
+  grid.innerHTML = items.map(i => `
+    <div class="stat-card ${i.cls}">
+      <div class="lbl">${i.lbl}</div>
+      <div class="val">${i.val}</div>
+    </div>
+  `).join('');
+}
+
+function renderCharts(data, ringkasan) {
+  const labels = data.map(x => x.nama);
+  const hadir = data.map(x => x.hadir);
+  const alpa = data.map(x => x.alpa);
+  const izin = data.map(x => x.izin);
+
+  if (chartBar) chartBar.destroy();
+  chartBar = new Chart(document.getElementById('chartBar'), {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        { label:'Hadir', data:hadir, backgroundColor:'#16a34a', borderRadius:6 },
+        { label:'Alpa',  data:alpa,  backgroundColor:'#e11d48', borderRadius:6 },
+        { label:'Izin',  data:izin,  backgroundColor:'#f59e0b', borderRadius:6 }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{ size:12 } } } },
+      scales:{ x:{ stacked:true, ticks:{ font:{ size:11 } } }, y:{ stacked:true, beginAtZero:true } }
+    }
+  });
+
+  if (chartDonut) chartDonut.destroy();
+  chartDonut = new Chart(document.getElementById('chartDonut'), {
+    type:'doughnut',
+    data:{
+      labels:['Hadir','Alpa','Terlambat','Izin'],
+      datasets:[{
+        data:[ringkasan.totalHadir||0, ringkasan.totalAlpa||0,
+              ringkasan.totalTerlambat||0, ringkasan.totalIzin||0],
+        backgroundColor:['#16a34a','#e11d48','#f59e0b','#0ea5e9'],
+        borderWidth:2, borderColor:'#fff'
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{ size:12 } } } },
+      cutout:'62%'
+    }
+  });
+}
+
+function renderList(data) {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  if (data.length === 0) {
+    list.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b">Belum ada pegawai.</div>';
+    return;
+  }
+  const pegMap = {};
+  pegawaiList.forEach(p => pegMap[p.id] = p);
+
+  data.forEach((x, idx) => {
+    const p = pegMap[x.id] || {};
+    const fotoUrl = p.fotoUrl || '';
+    const avatarHtml = fotoUrl
+      ? `<img class="avatar" src="${fotoUrl}" alt="${esc(x.nama)}" onerror="this.outerHTML='<div class=&quot;avatar-ph&quot;>${esc((x.nama||'?').charAt(0).toUpperCase())}</div>'">`
+      : `<div class="avatar-ph">${esc((x.nama||'?').charAt(0).toUpperCase())}</div>`;
+
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.style.animationDelay = (idx * 30) + 'ms';
+    div.innerHTML = `
+      ${avatarHtml}
+      <div class="info">
+        <div class="nama">${esc(x.nama)}</div>
+        <div class="stat">
+          <span class="pill hadir">Hadir ${x.hadir}</span>
+          <span class="pill alpa">Alpa ${x.alpa}</span>
+          <span class="pill late">Terlambat ${x.terlambat}</span>
+          <span class="pill izin">Izin ${x.izin}</span>
+        </div>
+        <div class="stat" style="margin-top:4px">
+          <span class="badge-sp ${spClass(x.sp)}">${esc(x.sp)}</span>
+          <span class="pill">Poin ${x.poin}</span>
+          <span class="pill">Potongan ${x.potongan}%</span>
+        </div>
+      </div>
+      <div class="item-actions no-print">
+        <button class="btn btn-ghost btn-sm" data-act="edit" data-id="${esc(x.id)}">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" data-act="hapus" data-id="${esc(x.id)}">🗑️ Hapus</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  list.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      if (act === 'edit') openForm(id);
+      if (act === 'hapus') hapusData(id);
+    });
+  });
+}
+
+async function loadData() {
+  const bulan = document.getElementById('bulan').value;
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const sk = document.createElement('div');
+    sk.className = 'skeleton';
+    sk.innerHTML = `<div class="sk-avatar"></div>
+      <div style="flex:1">
+        <div class="sk-line w60"></div><div class="sk-line w40"></div><div class="sk-line w80"></div>
+      </div>`;
+    list.appendChild(sk);
+  }
+
+  try {
+    const [p, l] = await Promise.all([
+      call('daftarPegawai'),
+      call('laporanBulanan', { bulan })
+    ]);
+    pegawaiList = p.data || [];
+    laporan = l;
+
+    renderStatCards(l.ringkasan || {});
+    renderCharts(l.data || [], l.ringkasan || {});
+    renderList(l.data || []);
+
+    document.getElementById('listInfo').textContent =
+      `Periode ${l.tanggal || bulan} • ${l.data.length} pegawai`;
+  } catch (e) {
+    toast('Gagal memuat data', String(e), 'error');
+  }
+}
+
+// ---------- Form Input/Edit ----------
+function resetForm() {
+  editId = null;
+  fotoBase64 = null;
+  descriptor = null;
+  document.getElementById('formTitle').textContent = 'Input Data Anggota';
+  ['nik','nama','tempatLahir','tanggalLahir','golonganDarah','alamat','rtRw',
+   'kelurahan','kecamatan','agama','statusPerkawinan','pekerjaan',
+   'berlakuHingga','noKK','noNIB'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('jenisKelamin').value = '';
+  document.getElementById('kewarganegaraan').value = 'WNI';
+  document.getElementById('foto').value = '';
+  const pv = document.getElementById('preview');
+  pv.style.display = 'none'; pv.src = '';
+  document.getElementById('formMsg').textContent = '';
+}
+
+function openForm(id) {
+  resetForm();
+  if (id) {
+    const p = pegawaiList.find(x => String(x.id) === String(id));
+    if (!p) { toast('Data tidak ditemukan', '', 'error'); return; }
+    editId = p.id;
+    document.getElementById('formTitle').textContent = 'Edit Data Anggota';
+    ['nik','nama','tempatLahir','tanggalLahir','golonganDarah','alamat','rtRw',
+     'kelurahan','kecamatan','agama','statusPerkawinan','pekerjaan',
+     'berlakuHingga','noKK','noNIB'].forEach(k => {
+      document.getElementById(k).value = p[k] || '';
+    });
+    document.getElementById('jenisKelamin').value = p.jenisKelamin || '';
+    document.getElementById('kewarganegaraan').value = p.kewarganegaraan || 'WNI';
+    if (p.tanggalLahir) {
+      document.getElementById('tanggalLahir').value = String(p.tanggalLahir).slice(0,10);
+    }
+    if (p.berlakuHingga) {
+      document.getElementById('berlakuHingga').value = String(p.berlakuHingga).slice(0,10);
+    }
+    if (p.fotoUrl) {
+      const pv = document.getElementById('preview');
+      pv.src = p.fotoUrl; pv.style.display = 'block';
+    }
+  }
+  document.getElementById('formModal').classList.add('show');
+}
+
+document.getElementById('btnTambah').addEventListener('click', () => openForm(null));
+document.getElementById('btnBatal').addEventListener('click', () => {
+  document.getElementById('formModal').classList.remove('show');
+});
+document.getElementById('formModal').addEventListener('click', (e) => {
+  if (e.target.id === 'formModal') document.getElementById('formModal').classList.remove('show');
+});
 
 document.getElementById('foto').addEventListener('change', async e => {
   const file = e.target.files[0];
   if (!file) return;
   if (file.size > 10 * 1024 * 1024) { alert('Maksimal 10 MB'); e.target.value=''; return; }
-
   const img = document.getElementById('preview');
   const reader = new FileReader();
   reader.onload = async ev => {
@@ -107,47 +636,84 @@ document.getElementById('foto').addEventListener('change', async e => {
       .withFaceLandmarks().withFaceDescriptor();
     if (!det) {
       descriptor = null;
-      document.getElementById('msg').innerHTML = '<span style="color:#a33">Wajah tidak terdeteksi. Gunakan foto wajah yang jelas.</span>';
+      document.getElementById('formMsg').innerHTML = '<span style="color:#a33">Wajah tidak terdeteksi.</span>';
     } else {
       descriptor = Array.from(det.descriptor);
-      document.getElementById('msg').innerHTML = '<span style="color:#1a7">Wajah terdeteksi, siap disimpan.</span>';
+      document.getElementById('formMsg').innerHTML = '<span style="color:#1a7">Wajah terdeteksi, siap disimpan.</span>';
     }
   };
   reader.readAsDataURL(file);
 });
 
 document.getElementById('btnSimpan').addEventListener('click', async () => {
-  const msg = document.getElementById('msg');
-  if (!descriptor) { msg.innerHTML = '<span style="color:#a33">Pilih foto wajah yang terdeteksi dulu.</span>'; return; }
+  const msg = document.getElementById('formMsg');
+  if (!editId && !descriptor) {
+    msg.innerHTML = '<span style="color:#a33">Pilih foto wajah yang terdeteksi dulu.</span>';
+    return;
+  }
 
-  const payload = {
-    fn: 'simpanPegawai',
-    args: {
-      nik: nik.value, nama: nama.value, tempatLahir: tempatLahir.value,
-      tanggalLahir: tanggalLahir.value, jenisKelamin: jenisKelamin.value,
-      golonganDarah: golonganDarah.value, alamat: alamat.value, rtRw: rtRw.value,
-      kelurahan: kelurahan.value, kecamatan: kecamatan.value, agama: agama.value,
-      statusPerkawinan: statusPerkawinan.value, pekerjaan: pekerjaan.value,
-      kewarganegaraan: kewarganegaraan.value, berlakuHingga: berlakuHingga.value,
-      noKK: noKK.value, noNIB: noNIB.value,
-      fotoBase64: fotoBase64, descriptor: descriptor
-    }
+  const data = {
+    nik: nik.value, nama: nama.value, tempatLahir: tempatLahir.value,
+    tanggalLahir: tanggalLahir.value, jenisKelamin: jenisKelamin.value,
+    golonganDarah: golonganDarah.value, alamat: alamat.value, rtRw: rtRw.value,
+    kelurahan: kelurahan.value, kecamatan: kecamatan.value, agama: agama.value,
+    statusPerkawinan: statusPerkawinan.value, pekerjaan: pekerjaan.value,
+    kewarganegaraan: kewarganegaraan.value, berlakuHingga: berlakuHingga.value,
+    noKK: noKK.value, noNIB: noNIB.value
   };
+  if (fotoBase64) data.fotoBase64 = fotoBase64;
+  if (descriptor) data.descriptor = descriptor;
 
   msg.textContent = 'Menyimpan...';
   try {
-    const r = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload)
-    });
-    const j = await r.json();
-    if (j.ok) { msg.innerHTML = '<span style="color:#1a7">Tersimpan. ID: ' + j.id + '</span>'; }
-    else msg.innerHTML = '<span style="color:#a33">' + j.message + '</span>';
+    let res;
+    if (editId) {
+      data.id = editId;
+      res = await call('editPegawai', data);
+    } else {
+      res = await call('simpanPegawai', data);
+    }
+    if (res.ok) {
+      toast(editId ? 'Data diperbarui' : 'Data tersimpan',
+            editId ? 'Perubahan berhasil disimpan' : 'ID: ' + res.id, 'success');
+      document.getElementById('formModal').classList.remove('show');
+      await loadData();
+    } else {
+      msg.innerHTML = '<span style="color:#a33">' + esc(res.message) + '</span>';
+      toast('Gagal simpan', res.message, 'error');
+    }
   } catch (err) {
-    msg.innerHTML = '<span style="color:#a33">Gagal: ' + err + '</span>';
+    msg.innerHTML = '<span style="color:#a33">Gagal: ' + esc(err) + '</span>';
+    toast('Gagal simpan', String(err), 'error');
   }
 });
+
+async function hapusData(id) {
+  const p = pegawaiList.find(x => String(x.id) === String(id));
+  if (!p) return;
+  if (!confirm(`Hapus "${p.nama}"? Data baris dan foto di Drive akan dihapus permanen.`)) return;
+
+  showBar();
+  const res = await call('hapusPegawai', { id });
+  hideBar();
+  if (res.ok) {
+    toast('Terhapus', `${p.nama} dihapus`, 'success');
+    await loadData();
+  } else {
+    toast('Gagal hapus', res.message, 'error');
+  }
+}
+
+// ---------- Tombol lain ----------
+document.getElementById('btnRefresh').addEventListener('click', loadData);
+document.getElementById('bulan').addEventListener('change', loadData);
+
+document.getElementById('btnCetak').addEventListener('click', () => {
+  window.print();
+});
+
+// Init
+loadData();
 </script>
 </body>
 </html>
