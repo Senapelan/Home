@@ -99,6 +99,11 @@
     color: #fff; box-shadow: 0 6px 18px rgba(245,158,11,.35);
   }
   .btn-warning:hover { box-shadow: 0 8px 24px rgba(245,158,11,.45); }
+  .btn-info {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: #fff; box-shadow: 0 6px 18px rgba(14,165,233,.35);
+  }
+  .btn-info:hover { box-shadow: 0 8px 24px rgba(14,165,233,.45); }
   .btn-ghost { background: #fff; color: var(--text); box-shadow: var(--shadow); }
 
   /* Card list */
@@ -323,6 +328,57 @@
     display: flex; align-items: center; gap: 6px;
   }
 
+  /* Panduan modal */
+  #panduanModal .box {
+    max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 0;
+  }
+  .panduan-head {
+    padding: 22px 24px 16px;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff; border-radius: 18px 18px 0 0;
+  }
+  .panduan-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .panduan-head p { margin: 6px 0 0; font-size: 12.5px; opacity: .9; }
+  .panduan-body { padding: 20px 24px 24px; }
+  .rule-section { margin-bottom: 20px; }
+  .rule-section h4 {
+    margin: 0 0 10px; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .rule-section h4 .ic {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: #eff6ff; color: var(--primary);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .rule-list {
+    list-style: none; margin: 0; padding: 0;
+    font-size: 13px; line-height: 1.7; color: #334155;
+  }
+  .rule-list li {
+    padding: 8px 12px; background: #f8fafc; border-radius: 10px;
+    margin-bottom: 6px; border-left: 3px solid #cbd5e1;
+  }
+  .rule-list li strong { color: var(--text); }
+  .rule-list li.warn { border-left-color: var(--warning); background: #fffbeb; }
+  .rule-list li.danger { border-left-color: var(--danger); background: #fff1f2; }
+  .rule-list li.ok { border-left-color: var(--success); background: #f0fdf4; }
+
+  .rule-table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+    margin-top: 4px; background: #fff; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15,23,42,.06);
+  }
+  .rule-table th, .rule-table td {
+    padding: 9px 10px; text-align: left; border-bottom: 1px solid #eef2f7;
+  }
+  .rule-table th {
+    background: #f1f5f9; font-weight: 700; color: #475569;
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em;
+  }
+  .rule-table tr:last-child td { border-bottom: none; }
+  .rule-table td:first-child { font-weight: 600; }
+
   /* Footer */
   footer {
     margin-top: 40px; padding: 24px 16px; text-align: center;
@@ -383,6 +439,7 @@
   @media (max-width: 560px) {
     .detail-grid { grid-template-columns: 1fr; }
     .header h1 { font-size: 18px; }
+    .rule-table { font-size: 11.5px; }
   }
 </style>
 </head>
@@ -401,6 +458,7 @@
   <div class="actions">
     <button class="btn btn-primary" id="btnAbsen">📷 Mulai Absen</button>
     <button class="btn btn-warning" id="btnIzin">📝 Ajukan Izin</button>
+    <button class="btn btn-info" id="btnPanduan">📖 Ketentuan &amp; Peraturan</button>
   </div>
 
   <div class="list-card">
@@ -450,6 +508,98 @@
   <div class="box">
     <div class="detail-head" id="detailHead"></div>
     <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="panduanModal">
+  <div class="box">
+    <div class="panduan-head">
+      <h2>📖 Ketentuan &amp; Peraturan Absensi</h2>
+      <p>Tim Lestari Kecamatan Senapelan</p>
+    </div>
+    <div class="panduan-body">
+
+      <div class="rule-section">
+        <h4><span class="ic">⏰</span> Waktu Absensi</h4>
+        <ul class="rule-list">
+          <li class="ok"><strong>Absen Pagi:</strong> 07:30 – 08:30 WIB. Setelah 08:30 dikunci (dicatat terlambat/alpa).</li>
+          <li class="ok"><strong>Absen Pulang:</strong> 16:00 – 18:00 WIB. Setelah 18:00 dikunci.</li>
+          <li>Absen di hari yang sama akan <strong>menimpa data sebelumnya</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="ic">⚠️</span> Jenis Pelanggaran &amp; Poin</h4>
+        <table class="rule-table">
+          <thead>
+            <tr><th>Pelanggaran</th><th>Poin</th><th>Keterangan</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Terlambat masuk kerja</td><td>1</td><td>Lewat 08:30</td></tr>
+            <tr><td>Pulang lebih awal</td><td>1</td><td>Sebelum 16:00</td></tr>
+            <tr><td>Alpa (tanpa absen &amp; tanpa izin)</td><td>2</td><td>Tidak ada catatan absensi</td></tr>
+          </tbody>
+        </table>
+        <ul class="rule-list" style="margin-top:8px">
+          <li class="ok"><strong>Izin resmi</strong> (sakit/cuti/pribadi) tidak dikenakan poin dan tidak memotong gaji.</li>
+        </ul>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="ic">📊</span> Akumulasi Poin 30 Hari &amp; Sanksi</h4>
+        <table class="rule-table">
+          <thead>
+            <tr><th>Akumulasi Poin</th><th>Konsekuensi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>≥ 5 poin</td><td>Peringatan Lisan</td></tr>
+            <tr><td>≥ 10 poin</td><td>SP1 (berlaku 6 bulan)</td></tr>
+            <tr><td>≥ 15 poin</td><td>SP2 (berlaku 6 bulan)</td></tr>
+            <tr><td>≥ 20 poin</td><td>SP3 (berlaku 6 bulan)</td></tr>
+            <tr><td>≥ 25 poin</td><td>Dapat dipertimbangkan PHK</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="ic">💰</span> Pemotongan Gaji</h4>
+        <table class="rule-table">
+          <thead>
+            <tr><th>Situasi</th><th>Pemotongan</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Alpa (tanpa absen &amp; tanpa izin)</td><td>1 hari upah (No Work No Pay)</td></tr>
+            <tr><td>Terlambat</td><td>0,5% upah bulanan / kejadian</td></tr>
+            <tr><td>Pulang lebih awal</td><td>0,5% upah bulanan / kejadian</td></tr>
+            <tr><td>Akumulasi alpa ≥ 3/bulan</td><td>Tambahan potong 5%</td></tr>
+          </tbody>
+        </table>
+        <ul class="rule-list" style="margin-top:8px">
+          <li class="warn">Perhitungan mengasumsikan <strong>26 hari kerja/bulan</strong>.</li>
+          <li class="warn">Pemotongan maksimal <strong>100%</strong> dari upah bulanan.</li>
+        </ul>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="ic">📸</span> Panduan Absensi Wajah</h4>
+        <ul class="rule-list">
+          <li>Pastikan wajah <strong>jelas, bersih, pencahayaan cukup</strong>.</li>
+          <li>Posisikan wajah di dalam <strong>bingkai oval</strong> pada kamera.</li>
+          <li><strong>Jangan bergerak</strong> selama proses pemindaian (3 frame stabil).</li>
+          <li>Jika wajah tidak dikenali, hubungi admin teknis.</li>
+        </ul>
+      </div>
+
+      <div class="rule-section">
+        <h4><span class="ic">🔒</span> Keamanan Data</h4>
+        <ul class="rule-list">
+          <li>Data pribadi Milik Kecamatan Senapelan.</li>
+          <li>Absensi menggunakan pencocokan fitur wajah (Euclidean distance, threshold 0.6).</li>
+        </ul>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%" id="panduanClose">Saya Mengerti</button>
+    </div>
   </div>
 </div>
 
@@ -726,6 +876,17 @@ document.getElementById('detailModal').addEventListener('click', (e) => {
 
 document.getElementById('izinModal').addEventListener('click', (e) => {
   if (e.target.id === 'izinModal') document.getElementById('izinModal').classList.remove('show');
+});
+
+// Panduan
+document.getElementById('btnPanduan').addEventListener('click', () => {
+  document.getElementById('panduanModal').classList.add('show');
+});
+document.getElementById('panduanClose').addEventListener('click', () => {
+  document.getElementById('panduanModal').classList.remove('show');
+});
+document.getElementById('panduanModal').addEventListener('click', (e) => {
+  if (e.target.id === 'panduanModal') document.getElementById('panduanModal').classList.remove('show');
 });
 
 document.getElementById('btnAbsen').addEventListener('click', async () => {
