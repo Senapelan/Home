@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Tim Lestari Kecamatan Senapelan</title>
+<script src="https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --warning: #f59e0b;
+    --danger: #e11d48;
+    --success: #16a34a;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 8px 30px rgba(15, 23, 42, .08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 24px 16px;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .header h1 {
+    font-size: 22px; margin: 0; font-weight: 700;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header h1 .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 4px rgba(22,163,74,.15);
+  }
+  .clock {
+    font-size: 14px; color: var(--muted);
+    background: #fff; padding: 8px 14px; border-radius: 999px;
+    box-shadow: var(--shadow); font-variant-numeric: tabular-nums;
+  }
+
+  /* Actions */
+  .actions { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 12px; padding: 12px 22px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; box-shadow: 0 6px 18px rgba(37,99,235,.35);
+  }
+  .btn-primary:hover { box-shadow: 0 8px 24px rgba(37,99,235,.45); }
+  .btn-warning {
+    background: linear-gradient(135deg, #fbbf24, var(--warning));
+    color: #fff; box-shadow: 0 6px 18px rgba(245,158,11,.35);
+  }
+  .btn-warning:hover { box-shadow: 0 8px 24px rgba(245,158,11,.45); }
+  .btn-ghost { background: #fff; color: var(--text); box-shadow: var(--shadow); }
+
+  /* Card list */
+  .list-card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .list-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    transition: background .2s ease;
+    animation: fadeIn .35s ease both;
+  }
+  .item:hover { background: #f8fafc; }
+  .item:last-child { border-bottom: none; }
+
+  .avatar {
+    width: 64px; height: 64px; border-radius: 14px;
+    object-fit: cover; flex-shrink: 0;
+    background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+    box-shadow: 0 2px 8px rgba(15,23,42,.1);
+    border: 2px solid #fff;
+  }
+  .avatar-placeholder {
+    width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0;
+    background: linear-gradient(135deg, #e2e8f0, #f1f5f9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #94a3b8; font-weight: 700;
+  }
+  .info { flex: 1; min-width: 0; }
+  .nama {
+    font-weight: 700; font-size: 15px; margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .stat {
+    font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;
+  }
+  .stat .pill {
+    background: #f1f5f9; padding: 3px 9px; border-radius: 999px;
+    font-weight: 500;
+  }
+  .pill.hadir { background: #dcfce7; color: #166534; }
+  .pill.alpa { background: #fee2e2; color: #991b1b; }
+  .pill.izin { background: #fef3c7; color: #92400e; }
+  .badge-sp {
+    font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: #f1f5f9; color: var(--muted);
+  }
+  .badge-sp.sp1 { background: #fef3c7; color: #92400e; }
+  .badge-sp.sp2 { background: #ffedd5; color: #9a3412; }
+  .badge-sp.sp3 { background: #fee2e2; color: #991b1b; }
+  .badge-sp.phk { background: #e11d48; color: #fff; }
+
+  /* Skeleton */
+  .skeleton {
+    display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .skeleton .sk-avatar {
+    width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0;
+  }
+  .skeleton .sk-line { height: 12px; border-radius: 6px; margin-bottom: 8px; }
+  .sk-avatar, .sk-line {
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  .sk-line.w60 { width: 60%; }
+  .sk-line.w40 { width: 40%; }
+  .sk-line.w80 { width: 80%; }
+
+  /* Loading bar top */
+  .top-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--primary), #60a5fa);
+    z-index: 2000; transition: width .3s ease; border-radius: 0 3px 3px 0;
+  }
+  .top-bar.active { width: 80%; }
+
+  /* Camera overlay */
+  #camWrap {
+    position: fixed; inset: 0; background: rgba(0,0,0,.92);
+    z-index: 1500; display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(6px);
+    animation: fadeIn .25s ease;
+  }
+  #cam {
+    max-width: 90%; max-height: 72vh; border-radius: 18px;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.1), 0 20px 60px rgba(0,0,0,.6);
+    transform: scaleX(-1);
+  }
+  #camMsg {
+    color: #fff; margin-top: 18px; font-size: 15px; font-weight: 500;
+    background: rgba(255,255,255,.1); padding: 10px 20px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+  #camClose {
+    position: absolute; top: 20px; right: 20px;
+    background: var(--danger); border-radius: 999px;
+    padding: 10px 18px; box-shadow: 0 6px 18px rgba(225,29,72,.4);
+  }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1800; padding: 16px; backdrop-filter: blur(4px);
+    animation: fadeIn .2s ease;
+  }
+  .modal.show { display: flex; }
+  .modal .box {
+    background: #fff; padding: 24px; border-radius: 18px;
+    width: 100%; max-width: 380px;
+    box-shadow: 0 24px 60px rgba(15,23,42,.25);
+    animation: popIn .25s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  .modal h3 { margin: 0 0 16px; font-size: 17px; }
+  .modal label { display: block; font-size: 13px; margin: 10px 0 5px; color: var(--muted); font-weight: 500; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: inherit;
+    transition: border .2s, box-shadow .2s;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  }
+  .modal .btn { width: 100%; justify-content: center; margin-top: 12px; }
+
+  /* Toast */
+  #toastWrap {
+    position: fixed; top: 20px; right: 20px; z-index: 2500;
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
+  }
+  .toast {
+    min-width: 260px; max-width: 360px; background: #fff;
+    border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 12px 32px rgba(15,23,42,.18);
+    display: flex; align-items: flex-start; gap: 12px;
+    border-left: 4px solid var(--primary);
+    animation: slideIn .3s cubic-bezier(.2,.9,.3,1.2) both;
+    pointer-events: auto;
+  }
+  .toast.success { border-left-color: var(--success); }
+  .toast.error { border-left-color: var(--danger); }
+  .toast.warn { border-left-color: var(--warning); }
+  .toast .icon {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #fff;
+  }
+  .toast.success .icon { background: var(--success); }
+  .toast.error .icon { background: var(--danger); }
+  .toast.warn .icon { background: var(--warning); }
+  .toast.info .icon { background: var(--primary); }
+  .toast .body { flex: 1; }
+  .toast .title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+  .toast .desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; transform: scale(.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body>
+<div class="top-bar" id="topBar"></div>
+
+<div class="container">
+  <div class="header">
+    <h1><span class="dot"></span> Absensi Tim Lestari Kecamatan Senapelan</h1>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="btnAbsen">📷 Mulai Absen</button>
+    <button class="btn btn-warning" id="btnIzin">📝 Ajukan Izin</button>
+  </div>
+
+  <div class="list-card">
+    <div class="list-header">Daftar Anggota</div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div id="camWrap">
+  <button class="btn" id="camClose">✕ Tutup</button>
+  <video id="cam" autoplay playsinline></video>
+  <div id="camMsg">Arahkan wajah ke kamera...</div>
+</div>
+
+<div class="modal" id="izinModal">
+  <div class="box">
+    <h3>Ajukan Izin</h3>
+    <label>Pegawai</label>
+    <select id="izinId"></select>
+    <label>Jenis Izin</label>
+    <select id="izinJenis">
+      <option>Sakit</option>
+      <option>Cuti</option>
+      <option>Keperluan Pribadi</option>
+    </select>
+    <label>Alasan</label>
+    <textarea id="izinAlasan" rows="2" placeholder="Tulis alasan singkat..."></textarea>
+    <button class="btn btn-primary" id="izinKirim">Kirim Izin</button>
+    <button class="btn btn-ghost" id="izinBatal">Batal</button>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxtRYEiNXp-lXQ5_rifwuJFSGL271XMi5DP1qEIZ0D8Cpuu16feGxW3hGU8eX8Rweqy2g/exec';
+const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+
+const topBar = document.getElementById('topBar');
+function showBar() { topBar.classList.add('active'); }
+function hideBar() { topBar.classList.remove('active'); topBar.style.width = '0%'; }
+
+function toast(title, desc = '', type = 'info') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  const icons = { success: '✓', error: '✕', warn: '!', info: 'i' };
+  el.innerHTML = `
+    <div class="icon">${icons[type] || 'i'}</div>
+    <div class="body">
+      <div class="title">${title}</div>
+      ${desc ? `<div class="desc">${desc}</div>` : ''}
+    </div>
+  `;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(40px)';
+    el.style.transition = 'all .3s ease';
+    setTimeout(() => el.remove(), 300);
+  }, 3200);
+}
+
+// Jam realtime
+function updateClock() {
+  const now = new Date();
+  const jam = now.toLocaleTimeString('id-ID', { hour12: false });
+  document.getElementById('clock').textContent = jam + ' WIB';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Auto-init
+(async () => {
+  try {
+    await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ fn: 'init', args: {} })
+    });
+  } catch (e) { console.warn('Init gagal:', e); }
+})();
+
+let pegawaiList = [];
+let stream = null;
+
+async function call(fn, args = {}) {
+  showBar();
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ fn, args })
+    });
+    const j = await r.json();
+    hideBar();
+    return j;
+  } catch (e) {
+    hideBar();
+    throw e;
+  }
+}
+
+function renderSkeleton() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const sk = document.createElement('div');
+    sk.className = 'skeleton';
+    sk.innerHTML = `
+      <div class="sk-avatar"></div>
+      <div style="flex:1">
+        <div class="sk-line w60"></div>
+        <div class="sk-line w40"></div>
+        <div class="sk-line w80"></div>
+      </div>
+    `;
+    list.appendChild(sk);
+  }
+}
+
+function spClass(sp) {
+  if (!sp) return '';
+  const s = String(sp).toUpperCase();
+  if (s.includes('PHK')) return 'phk';
+  if (s.includes('SP3')) return 'sp3';
+  if (s.includes('SP2')) return 'sp2';
+  if (s.includes('SP1')) return 'sp1';
+  return '';
+}
+
+async function loadData() {
+  renderSkeleton();
+  try {
+    const [p, pel] = await Promise.all([
+      call('daftarPegawai'),
+      call('hitungPelanggaran')
+    ]);
+    pegawaiList = p.data || [];
+    const pelMap = {};
+    (pel.data || []).forEach(x => pelMap[x.id] = x);
+
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+    if (pegawaiList.length === 0) {
+      list.innerHTML = '<div style="padding:28px;text-align:center;color:#64748b">Belum ada pegawai terdaftar.</div>';
+    }
+
+    pegawaiList.forEach((x, idx) => {
+      const s = pelMap[x.id] || { hadir:0, alpa:0, izin:0, sp:'-', potongan:0 };
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.style.animationDelay = (idx * 40) + 'ms';
+
+      const avatarHtml = x.fotoUrl
+        ? `<img class="avatar" src="${x.fotoUrl}" alt="${x.nama}" onerror="this.outerHTML='<div class=&quot;avatar-placeholder&quot;>${(x.nama||'?').charAt(0).toUpperCase()}</div>'">`
+        : `<div class="avatar-placeholder">${(x.nama||'?').charAt(0).toUpperCase()}</div>`;
+
+      div.innerHTML = `
+        ${avatarHtml}
+        <div class="info">
+          <div class="nama">${x.nama || '-'}</div>
+          <div class="stat">
+            <span class="pill hadir">Absen ${s.hadir}</span>
+            <span class="pill alpa">Alpa ${s.alpa}</span>
+            <span class="pill izin">Izin ${s.izin}</span>
+          </div>
+          <div class="stat" style="margin-top:6px">
+            <span class="badge-sp ${spClass(s.sp)}">${s.sp || '-'}</span>
+            <span class="pill">Potongan ${s.potongan}%</span>
+          </div>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+
+    const sel = document.getElementById('izinId');
+    sel.innerHTML = pegawaiList.map(x => `<option value="${x.id}" data-nama="${x.nama}">${x.nama}</option>`).join('');
+  } catch (e) {
+    document.getElementById('list').innerHTML = '<div style="padding:28px;text-align:center;color:#e11d48">Gagal memuat data: ' + e + '</div>';
+    toast('Gagal memuat data', String(e), 'error');
+  }
+}
+
+document.getElementById('btnAbsen').addEventListener('click', async () => {
+  const wrap = document.getElementById('camWrap');
+  const video = document.getElementById('cam');
+  const camMsg = document.getElementById('camMsg');
+  wrap.style.display = 'flex';
+  camMsg.textContent = 'Menyiapkan kamera...';
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    video.srcObject = stream;
+  } catch (e) {
+    camMsg.textContent = 'Kamera tidak dapat diakses: ' + e;
+    toast('Kamera gagal', 'Periksa izin kamera browser', 'error');
+    return;
+  }
+
+  showBar();
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+  hideBar();
+
+  const jam = new Date().getHours();
+  const jenis = jam < 12 ? 'pagi' : 'pulang';
+  camMsg.textContent = 'Mencari wajah...';
+
+  let busy = false;
+  const interval = setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks().withFaceDescriptor();
+    busy = false;
+    if (!det) return;
+
+    clearInterval(interval);
+    camMsg.textContent = 'Memverifikasi...';
+    const res = await call('absensi', { jenis, descriptor: Array.from(det.descriptor) });
+    if (res.ok) {
+      camMsg.textContent = `✅ ${res.nama} — ${res.status}`;
+      toast('Absensi berhasil', `${res.nama} • ${res.status}`, 'success');
+    } else {
+      camMsg.textContent = `❌ ${res.message}`;
+      toast('Absensi gagal', res.message, 'error');
+    }
+    setTimeout(() => closeCam(), 1800);
+  }, 800);
+});
+
+function closeCam() {
+  document.getElementById('camWrap').style.display = 'none';
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  loadData();
+}
+document.getElementById('camClose').addEventListener('click', closeCam);
+
+document.getElementById('btnIzin').addEventListener('click', () => {
+  if (pegawaiList.length === 0) {
+    toast('Belum ada pegawai', 'Daftarkan pegawai terlebih dahulu', 'warn');
+    return;
+  }
+  document.getElementById('izinModal').classList.add('show');
+});
+document.getElementById('izinBatal').addEventListener('click', () => {
+  document.getElementById('izinModal').classList.remove('show');
+});
+document.getElementById('izinKirim').addEventListener('click', async () => {
+  const sel = document.getElementById('izinId');
+  const id = sel.value;
+  const nama = sel.options[sel.selectedIndex].dataset.nama;
+  const alasan = document.getElementById('izinAlasan').value.trim();
+  if (!alasan) { toast('Alasan kosong', 'Tulis alasan izin terlebih dahulu', 'warn'); return; }
+
+  showBar();
+  const res = await call('ajukanIzin', {
+    id, nama,
+    jenisIzin: document.getElementById('izinJenis').value,
+    alasan
+  });
+  hideBar();
+  document.getElementById('izinModal').classList.remove('show');
+  if (res.ok) toast('Izin terkirim', `${nama} • ${document.getElementById('izinJenis').value}`, 'success');
+  else toast('Gagal kirim izin', res.message, 'error');
+  document.getElementById('izinAlasan').value = '';
+  loadData();
+});
+
+loadData();
+</script>
+</body>
+</html>

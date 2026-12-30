@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Input Data Anggota Tim Lestari</title>
+<script src="https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; background:#f5f7fa; margin:0; padding:20px; }
+  .card { max-width:720px; margin:auto; background:#fff; padding:24px; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  h1 { font-size:20px; margin:0 0 16px; }
+  label { display:block; font-size:13px; margin:10px 0 4px; color:#333; }
+  input, select, textarea { width:100%; padding:8px 10px; border:1px solid #ccd; border-radius:8px; font-size:14px; box-sizing:border-box; }
+  .row { display:flex; gap:12px; }
+  .row > div { flex:1; }
+  #preview { width:200px; height:auto; border-radius:8px; margin-top:8px; border:1px solid #ddd; display:none; }
+  .note { font-size:12px; color:#a33; background:#fff4f4; padding:8px 10px; border-radius:8px; margin:10px 0; }
+  button { background:#1a73e8; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-size:14px; cursor:pointer; margin-top:16px; }
+  button:disabled { background:#9bb; cursor:not-allowed; }
+  #msg { margin-top:12px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Input Data Anggota Tim Lestari</h1>
+  <div class="note">Foto wajah harus jelas, bersih, pencahayaan cukup, tanpa topi/kacamata, maksimal 10 MB.</div>
+
+  <div class="row">
+    <div><label>NIK</label><input id="nik" maxlength="16"></div>
+    <div><label>Nama</label><input id="nama"></div>
+  </div>
+  <div class="row">
+    <div><label>Tempat Lahir</label><input id="tempatLahir"></div>
+    <div><label>Tanggal Lahir</label><input id="tanggalLahir" type="date"></div>
+  </div>
+  <div class="row">
+    <div><label>Jenis Kelamin</label>
+      <select id="jenisKelamin"><option value="">-</option><option>Laki-laki</option><option>Perempuan</option></select>
+    </div>
+    <div><label>Golongan Darah</label><input id="golonganDarah"></div>
+  </div>
+  <label>Alamat</label><textarea id="alamat" rows="2"></textarea>
+  <div class="row">
+    <div><label>RT/RW</label><input id="rtRw"></div>
+    <div><label>Kelurahan/Desa</label><input id="kelurahan"></div>
+  </div>
+  <div class="row">
+    <div><label>Kecamatan</label><input id="kecamatan"></div>
+    <div><label>Agama</label><input id="agama"></div>
+  </div>
+  <div class="row">
+    <div><label>Status Perkawinan</label><input id="statusPerkawinan"></div>
+    <div><label>Pekerjaan</label><input id="pekerjaan"></div>
+  </div>
+  <div class="row">
+    <div><label>Kewarganegaraan</label><input id="kewarganegaraan" value="WNI"></div>
+    <div><label>Berlaku Hingga</label><input id="berlakuHingga"></div>
+  </div>
+  <div class="row">
+    <div><label>No KK</label><input id="noKK"></div>
+    <div><label>No NIB</label><input id="noNIB"></div>
+  </div>
+
+  <label>Foto Wajah (maks 10 MB)</label>
+  <input id="foto" type="file" accept="image/*">
+  <img id="preview" alt="preview">
+
+  <button id="btnSimpan">Simpan Data</button>
+  <div id="msg"></div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbxtRYEiNXp-lXQ5_rifwuJFSGL271XMi5DP1qEIZ0D8Cpuu16feGxW3hGU8eX8Rweqy2g/exec';
+
+// Auto-init sistem saat halaman pertama kali dibuka
+(async () => {
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ fn: 'init', args: {} })
+    });
+  } catch (e) { console.warn('Init gagal:', e); }
+})();
+
+let fotoBase64 = null;
+let descriptor = null;
+
+const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+document.getElementById('foto').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 10 * 1024 * 1024) { alert('Maksimal 10 MB'); e.target.value=''; return; }
+
+  const img = document.getElementById('preview');
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    fotoBase64 = ev.target.result;
+
+    const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks().withFaceDescriptor();
+    if (!det) {
+      descriptor = null;
+      document.getElementById('msg').innerHTML = '<span style="color:#a33">Wajah tidak terdeteksi. Gunakan foto wajah yang jelas.</span>';
+    } else {
+      descriptor = Array.from(det.descriptor);
+      document.getElementById('msg').innerHTML = '<span style="color:#1a7">Wajah terdeteksi, siap disimpan.</span>';
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('btnSimpan').addEventListener('click', async () => {
+  const msg = document.getElementById('msg');
+  if (!descriptor) { msg.innerHTML = '<span style="color:#a33">Pilih foto wajah yang terdeteksi dulu.</span>'; return; }
+
+  const payload = {
+    fn: 'simpanPegawai',
+    args: {
+      nik: nik.value, nama: nama.value, tempatLahir: tempatLahir.value,
+      tanggalLahir: tanggalLahir.value, jenisKelamin: jenisKelamin.value,
+      golonganDarah: golonganDarah.value, alamat: alamat.value, rtRw: rtRw.value,
+      kelurahan: kelurahan.value, kecamatan: kecamatan.value, agama: agama.value,
+      statusPerkawinan: statusPerkawinan.value, pekerjaan: pekerjaan.value,
+      kewarganegaraan: kewarganegaraan.value, berlakuHingga: berlakuHingga.value,
+      noKK: noKK.value, noNIB: noNIB.value,
+      fotoBase64: fotoBase64, descriptor: descriptor
+    }
+  };
+
+  msg.textContent = 'Menyimpan...';
+  try {
+    const r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (j.ok) { msg.innerHTML = '<span style="color:#1a7">Tersimpan. ID: ' + j.id + '</span>'; }
+    else msg.innerHTML = '<span style="color:#a33">' + j.message + '</span>';
+  } catch (err) {
+    msg.innerHTML = '<span style="color:#a33">Gagal: ' + err + '</span>';
+  }
+});
+</script>
+</body>
+</html>
