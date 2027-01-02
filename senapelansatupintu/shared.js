@@ -1,7 +1,7 @@
 /* ============================================================
    SHARED JS — Senapelan SuperApp Beta Version
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbx_uIwInfhwob_qgoBBbMa_mRbKn8Yx7xwzozoF_ahfFAjMWZdbW_7qzJ-aQZK2Wc8FgQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyr2-V3QgFS6JdWoBlz3M-oeU4jriWnb4aJJA3UiUcjYfIljJiuB49yRzvU-CDrV8lOQw/exec';
 
 /* ===== SESSION ===== */
 const Session = (function(){
@@ -262,9 +262,73 @@ async function autoSyncSession(){
   } catch(_) {}
 }
 
-/* ===== GLOBAL CSS THEME FROM SETTINGS ===== */
-function themeCssUrl(value){const raw=String(value||'').trim();if(!raw||raw==='shared.css')return '';if(!/^tema\/[a-z0-9_-]+\.css$/i.test(raw))throw new Error('Lokasi file tema tidak valid');return new URL(raw,document.baseURI).href;}
-async function applyRemoteThemeCss(){let next=null;try{const res=await api({action:'getBrand'}),css=String((res.data||{}).THEME_CSS||'shared.css').trim(),url=themeCssUrl(css);const old=document.getElementById('appGlobalThemeStylesheet');if(!url){if(old)old.remove();return true;}if(old&&old.href===url)return true;next=document.createElement('link');next.id='appGlobalThemeStylesheetPending';next.rel='stylesheet';next.href=url;await new Promise((resolve,reject)=>{next.onload=resolve;next.onerror=()=>reject(new Error('File tema tidak ditemukan: '+css));document.head.appendChild(next);});next.id='appGlobalThemeStylesheet';if(old)old.remove();return true;}catch(err){if(next)next.remove();console.warn('Tema global gagal dimuat; tema sebelumnya dipertahankan:',err.message);return false;}}
+/* ===== GLOBAL THEME CSS + JS FROM SETTINGS ===== */
+const GLOBAL_THEME_BASE = 'tema/';
+function normalizeGlobalThemePath(path, ext) {
+  const value = String(path || '').trim();
+  const re = ext === 'css'
+    ? /^tema\/[a-z0-9 _-]+\/[a-z0-9_-]+\.css$/i
+    : /^tema\/[a-z0-9 _-]+\/[a-z0-9_-]+\.js$/i;
+  if (!re.test(value)) throw new Error('Path aset tema tidak valid: ' + value);
+  return value.split('/').map((part, i) => i === 0 ? part : encodeURIComponent(part)).join('/');
+}
+function loadThemeStylesheet(path) {
+  return new Promise((resolve, reject) => {
+    const next = document.createElement('link');
+    next.rel = 'stylesheet';
+    next.id = 'appGlobalThemeStylesheetPending';
+    next.href = normalizeGlobalThemePath(path, 'css') + '?v=' + encodeURIComponent(String(Date.now()));
+    next.onload = () => resolve(next);
+    next.onerror = () => { next.remove(); reject(new Error('CSS tema gagal dimuat: ' + path)); };
+    document.head.appendChild(next);
+  });
+}
+function loadThemeScript(path) {
+  return new Promise((resolve, reject) => {
+    const next = document.createElement('script');
+    next.id = 'appGlobalThemeScriptPending';
+    next.src = normalizeGlobalThemePath(path, 'js') + '?v=' + encodeURIComponent(String(Date.now()));
+    next.onload = () => resolve(next);
+    next.onerror = () => { next.remove(); reject(new Error('JS tema gagal dimuat: ' + path)); };
+    document.head.appendChild(next);
+  });
+}
+async function applyRemoteThemeCss() {
+  let oldCss = document.getElementById('appGlobalThemeStylesheet');
+  let oldJs = document.getElementById('appGlobalThemeScript');
+  let pendingCss = null, pendingJs = null;
+  try {
+    const res = await api({ action:'getBrand' });
+    const data = res.data || {};
+    const cssPath = String(data.THEME_CSS || '').trim();
+    const jsPath = String(data.THEME_JS || '').trim();
+    if (!cssPath || !jsPath) {
+      // No active theme configured: retain shared.css/shared.js as the base design.
+      return true;
+    }
+    const current = oldCss?.dataset?.themePath || '';
+    const currentJs = oldJs?.dataset?.themePath || '';
+    if (current === cssPath && currentJs === jsPath) return true;
+
+    pendingCss = await loadThemeStylesheet(cssPath);
+    pendingJs = await loadThemeScript(jsPath);
+    pendingCss.id = 'appGlobalThemeStylesheet';
+    pendingCss.dataset.themePath = cssPath;
+    pendingJs.id = 'appGlobalThemeScript';
+    pendingJs.dataset.themePath = jsPath;
+    if (oldCss) oldCss.remove();
+    if (oldJs) oldJs.remove();
+    localStorage.setItem('senapelan_active_theme_v1', JSON.stringify({css:cssPath, js:jsPath}));
+    return true;
+  } catch(err) {
+    if (pendingCss) pendingCss.remove();
+    if (pendingJs) pendingJs.remove();
+    document.getElementById('appGlobalThemeStylesheetPending')?.remove();
+    document.getElementById('appGlobalThemeScriptPending')?.remove();
+    console.warn('Tema global gagal dimuat; tema sebelumnya dipertahankan:', err.message);
+    return false;
+  }
+}
 
 /* ===== INIT GLOBAL ===== */
 document.addEventListener('DOMContentLoaded', () => {

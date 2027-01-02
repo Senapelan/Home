@@ -7,7 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link id="appThemeStylesheet" rel="stylesheet" href="shared.css">
+<link id="appThemeStylesheet" rel="stylesheet" href="shared.css">\n<script>
+(function(){
+  try {
+    var saved = JSON.parse(localStorage.getItem('senapelan_active_theme_v1') || 'null');
+    if (!saved || !saved.css) return;
+    var css = String(saved.css);
+    if (!/^tema\/[a-z0-9 _-]+\/[a-z0-9_-]+\.css$/i.test(css)) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.id = 'appGlobalThemeStylesheet';
+    link.dataset.themePath = css;
+    link.href = css.split('/').map(function(p,i){ return i===0?p:encodeURIComponent(p); }).join('/');
+    document.head.appendChild(link);
+  } catch(e) {}
+})();
+</script>
 <style>
   .app{
     position:relative;z-index:1;
@@ -849,12 +864,17 @@
             <label class="full" style="font-size:12px;font-weight:800;color:var(--text)">URL Video Background Login (MP4)</label>
             <input id="loginVideoUrl" class="full" type="url" placeholder="https://.../video.mp4"/>
             <label class="full" style="font-size:12px;font-weight:800;color:var(--text)">Tema Global Aktif</label>
-            <select id="loginThemeCss" class="full"><option value="shared.css">Tema Dasar (shared.css)</option></select>
-            <p class="sub full" style="margin-top:-4px">Tema berlaku untuk seluruh pengguna dan halaman. File tema berada di folder <b>tema/</b>; shared.css tetap menjadi fondasi tampilan.</p>
+            <select id="loginThemeCss" class="full"><option value="">Memuat daftar tema...</option></select>
+            <p class="sub full" style="margin-top:-4px">Tema terpilih akan menjadi default global untuk seluruh pengguna dan halaman, termasuk CSS dan efek JavaScript.</p>
             <div class="full" style="border:1px solid var(--stroke);border-radius:12px;padding:14px;margin-top:4px">
               <b style="font-size:12px">➕ Daftarkan Tema Baru</b>
-              <div class="inline-form" style="margin-top:10px"><input id="newThemeName" class="full" type="text" maxlength="80" placeholder="Nama tema, contoh: Hari Guru 2027"/><input id="newThemeCss" class="full" type="text" placeholder="Nama file CSS, contoh: hari_guru.css"/></div>
-              <p class="sub full" style="margin:6px 0">Unggah file ke folder <b>tema/</b> pada GitHub Pages sebelum mengaktifkannya.</p>
+              <div class="inline-form" style="margin-top:10px">
+                <input id="newThemeName" class="full" type="text" maxlength="80" placeholder="Nama tema, contoh: Hari Guru"/>
+                <input id="newThemeFolder" class="full" type="text" maxlength="80" placeholder="Nama folder, contoh: Hari Guru"/>
+                <input id="newThemeCss" class="full" type="text" placeholder="File CSS, contoh: hari_guru.css"/>
+                <input id="newThemeJs" class="full" type="text" placeholder="File JS, contoh: hari_guru.js"/>
+              </div>
+              <p class="sub full" style="margin:6px 0">Unggah kedua file ke tema/Nama Folder/ di GitHub Pages sebelum mengaktifkan tema.</p>
               <button type="button" class="btn btn-secondary" id="btnRegisterTheme" onclick="registerGlobalTheme()">Daftarkan Tema</button>
             </div>
 
@@ -1327,10 +1347,48 @@ async function loadPickerOptions(){
 /* ============================================================
    PENGATURAN HALAMAN LOGIN
    ============================================================ */
-function normalizeThemeCssName(value){const n=String(value||'shared.css').trim();return n==='shared.css'||/^tema\/[a-z0-9_-]+\.css$/i.test(n)?n:'shared.css';}
-function applyDashboardThemeCss(value){const el=$('loginThemeCss');if(el)el.value=normalizeThemeCssName(value);}
-async function loadThemeRegistry(){const el=$('loginThemeCss');if(!el)return;const r=await api({action:'getThemes'}),d=r.data||{},themes=d.themes||[],active=d.active_css||'shared.css';el.innerHTML='<option value="shared.css">Tema Dasar (shared.css)</option>'+themes.map(t=>'<option value="'+esc(t.CSS_FILE)+'">'+esc(t.THEME_NAME)+'</option>').join('');if(active!=='shared.css'&&!themes.some(t=>t.CSS_FILE===active))el.innerHTML+='<option value="'+esc(active)+'">'+esc(active)+' (belum terdaftar)</option>';el.value=active;}
-async function registerGlobalTheme(){const btn=$('btnRegisterTheme'),name=$('newThemeName').value.trim(),file=$('newThemeCss').value.trim();if(!name||!file){toast('Nama tema dan nama file CSS wajib diisi','error');return;}btn.disabled=true;try{await api({action:'addTheme',username:U.username,theme_name:name,css_file:file});$('newThemeName').value='';$('newThemeCss').value='';await loadThemeRegistry();toast('Tema berhasil didaftarkan','success');}catch(e){toast('Gagal mendaftarkan tema: '+e.message,'error');}finally{btn.disabled=false;}}
+async function loadThemeRegistry(){
+  const select = $('loginThemeCss');
+  if (!select) return;
+  const res = await api({action:'getThemes'});
+  const data = res.data || {};
+  const themes = data.themes || [];
+  select.innerHTML = themes.map(t =>
+    '<option value="' + esc(t.THEME_ID) + '">' + esc(t.THEME_NAME) + ' — ' + esc(t.THEME_FOLDER) + '</option>'
+  ).join('') || '<option value="">Belum ada tema terdaftar</option>';
+  if (data.active_theme_id) select.value = data.active_theme_id;
+}
+async function registerGlobalTheme(){
+  const btn = $('btnRegisterTheme');
+  const payload = {
+    action:'addTheme', username:U.username,
+    theme_name:$('newThemeName').value.trim(),
+    theme_folder:$('newThemeFolder').value.trim(),
+    css_file:$('newThemeCss').value.trim(),
+    js_file:$('newThemeJs').value.trim()
+  };
+  if (!payload.theme_name || !payload.theme_folder || !payload.css_file || !payload.js_file) {
+    toast('Nama tema, folder, file CSS, dan file JS wajib diisi','error'); return;
+  }
+  btn.disabled = true;
+  try {
+    await api(payload);
+    ['newThemeName','newThemeFolder','newThemeCss','newThemeJs'].forEach(id => $(id).value = '');
+    await loadThemeRegistry();
+    toast('Tema berhasil didaftarkan','success');
+  } catch(err) {
+    toast('Gagal mendaftarkan tema: ' + err.message,'error');
+  } finally { btn.disabled = false; }
+}
+async function activateSelectedGlobalTheme(){
+  const id = $('loginThemeCss')?.value;
+  if (!id) throw new Error('Pilih tema terlebih dahulu');
+  const result = await api({action:'setActiveTheme', username:U.username, theme_id:id});
+  if (!result || result.ok === false) throw new Error(result?.error || 'Gagal mengaktifkan tema');
+  const loaded = await applyRemoteThemeCss();
+  if (!loaded) throw new Error('CSS/JS tema gagal dimuat. Tema sebelumnya tetap digunakan pada browser ini.');
+  return result;
+}
 
 async function loadLoginSettings(){
   const info = $('loginSettingsInfo');
@@ -1341,8 +1399,7 @@ async function loadLoginSettings(){
     $('loginPrestasiUrl').value = d.PRESTASI_URL || '';
     $('loginGaleriUrl').value = d.GALERI_URL || '';
     $('loginVideoUrl').value = d.VIDEO_URL || '';
-    try { await loadThemeRegistry(); } catch(themeErr) { console.warn('Daftar tema:',themeErr.message); }
-    $('loginThemeCss').value = normalizeThemeCssName(d.THEME_CSS || 'shared.css');
+    await loadThemeRegistry();
     if (info) info.textContent = '✓ Pengaturan berhasil dimuat dari database.';
   } catch(err){
     if (info) info.textContent = 'Gagal memuat: ' + err.message;
@@ -1359,7 +1416,6 @@ async function saveLoginSettings(){
     prestasi_url:$('loginPrestasiUrl').value.trim(),
     galeri_url:$('loginGaleriUrl').value.trim(),
     video_url:$('loginVideoUrl').value.trim(),
-    theme_css:normalizeThemeCssName($('loginThemeCss').value)
   };
   const fields = [
     ['URL Profile',payload.profile_url],
@@ -1379,11 +1435,8 @@ async function saveLoginSettings(){
   try {
     const res = await api(payload);
     if (res && res.ok === false) throw new Error(res.error || 'Gagal menyimpan');
-    const tr = await api({action:'setActiveTheme',username:U.username,css_file:payload.theme_css});
-    if (tr && tr.ok === false) throw new Error(tr.error || 'Gagal mengaktifkan tema');
+    await activateSelectedGlobalTheme();
     if (info) info.textContent = '✓ Tersimpan. Halaman login akan menggunakan pengaturan terbaru.';
-    applyDashboardThemeCss(payload.theme_css);
-    if (!await applyRemoteThemeCss()) throw new Error('Tema gagal dimuat; tema sebelumnya tetap digunakan.');
     toast('Pengaturan halaman login dan tema global berhasil disimpan','success');
   } catch(err){
     if (info) info.textContent = 'Gagal menyimpan: ' + err.message;
