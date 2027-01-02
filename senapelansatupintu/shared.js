@@ -1,7 +1,7 @@
 /* ============================================================
    SHARED JS — Senapelan SuperApp Beta Version
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyqdRt-CYLIJqYv6IMLbvdmCDPnV3uh_w8yf5LR0KvTpjWPMP0aZ83qNBIxENKg3WF4RQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxSpb9XbqrjPUuP5OJ2kvvChXKJZTMwA6IdZXzTivE-yH6TWslNbTXqD0I_GALDH96GmA/exec';
 
 /* ===== SESSION ===== */
 const Session = (function(){
