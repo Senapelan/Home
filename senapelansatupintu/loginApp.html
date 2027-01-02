@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Login — Pusat Data Senapelan Satu Pintu</title>
+<title>Login — Senapelan SuperApp</title>
+<link rel="stylesheet" href="shared.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#f7f8fc;
@@ -433,423 +434,732 @@
     .bg-video{ animation:none !important; }
   }
   :focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+
+/* Penyesuaian CAPTCHA versi terbaru pada visual login lama */
+.captcha-row{display:flex;align-items:center;gap:9px}
+.captcha-row .input-wrap{flex:1;min-width:0}
+.captcha-box{width:112px;height:46px;flex:0 0 112px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-strong);display:grid;place-items:center;overflow:hidden}
+.captcha-box img{width:100%;height:100%;object-fit:contain;display:block}
+.captcha-refresh{width:42px;height:46px;flex:0 0 42px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-2);color:var(--primary);font-size:20px;cursor:pointer}
+.captcha-refresh:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){.captcha-box{width:92px;flex-basis:92px}.captcha-refresh{width:38px;flex-basis:38px}}
+
+/* ============================================================
+   AURUM 2027 — LOGIN VISUAL REFINEMENT
+   Hanya override tampilan; struktur/ID/form/JavaScript tetap.
+   Palet diselaraskan dengan shared.css Senapelan.
+   ============================================================ */
+:root{
+  --bg:#080909;
+  --bg-grad:radial-gradient(900px 600px at 5% 0%,rgba(216,173,77,.11),transparent 58%),radial-gradient(800px 600px at 100% 100%,rgba(141,100,32,.14),transparent 58%),#080909;
+  --panel-fallback:linear-gradient(135deg,#11120f 0%,#211b10 100%);
+  --panel-overlay:linear-gradient(135deg,rgba(8,9,9,.48) 0%,rgba(17,18,15,.38) 52%,rgba(33,27,16,.42) 100%);
+  --glass:rgba(23,24,20,.88);
+  --glass-2:rgba(34,32,24,.72);
+  --glass-border:rgba(218,181,83,.25);
+  --glass-strong:rgba(34,32,24,.94);
+  --text:#f8f5eb; --text-2:#d6cba9; --muted:#9d9273;
+  --primary:#d8ad4d; --primary-2:#ffe6a0; --primary-soft:rgba(216,173,77,.12);
+  --success:#5ec7a0; --success-soft:rgba(94,199,160,.12);
+  --danger:#ef7880; --danger-soft:rgba(239,120,128,.12);
+  --shadow-lg:0 28px 80px rgba(0,0,0,.52),0 8px 28px rgba(216,173,77,.07);
+  --radius:22px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+html[data-theme="dark"]{
+  --bg:#080909;
+  --bg-grad:radial-gradient(900px 600px at 5% 0%,rgba(216,173,77,.11),transparent 58%),radial-gradient(800px 600px at 100% 100%,rgba(141,100,32,.14),transparent 58%),#080909;
+  --panel-overlay:linear-gradient(135deg,rgba(8,9,9,.48),rgba(17,18,15,.38) 52%,rgba(33,27,16,.42));
+  --glass:rgba(23,24,20,.88);--glass-2:rgba(34,32,24,.72);--glass-border:rgba(218,181,83,.25);--glass-strong:rgba(34,32,24,.94);
+  --text:#f8f5eb;--text-2:#d6cba9;--muted:#9d9273;--primary:#d8ad4d;--primary-2:#ffe6a0;--primary-soft:rgba(216,173,77,.12);
+  --success:#5ec7a0;--success-soft:rgba(94,199,160,.12);--danger:#ef7880;--danger-soft:rgba(239,120,128,.12);
+  --shadow-lg:0 28px 80px rgba(0,0,0,.52),0 8px 28px rgba(216,173,77,.07);
+}
+html[data-theme="light"]{
+  --bg:#f7f4eb;--bg-grad:radial-gradient(900px 600px at 5% 0%,rgba(216,173,77,.15),transparent 58%),linear-gradient(135deg,#f7f4eb,#eee8d8 62%,#e5dac0);
+  --panel-overlay:linear-gradient(135deg,rgba(20,17,10,.43),rgba(46,36,17,.3) 55%,rgba(33,27,16,.4));
+  --glass:rgba(255,253,247,.94);--glass-2:rgba(250,246,235,.88);--glass-border:rgba(151,115,43,.25);--glass-strong:rgba(255,253,247,.98);
+  --text:#282317;--text-2:#655735;--muted:#938363;--primary:#9b7024;--primary-2:#d8ad4d;--primary-soft:rgba(216,173,77,.13);
+  --success:#237a59;--success-soft:rgba(94,199,160,.14);--danger:#bd4653;--danger-soft:rgba(239,120,128,.12);
+  --shadow-lg:0 24px 65px rgba(74,57,22,.18),0 8px 24px rgba(74,57,22,.08);
+}
+body{font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg-grad);color:var(--text)}
+.shell{background:transparent}
+.panel{background:var(--panel-fallback);padding:clamp(30px,4vw,56px)}
+.panel::before{background:var(--panel-overlay)}
+.bg-video{filter:brightness(.78) saturate(.82) contrast(1.06)}
+.panel-top{gap:15px}
+.brand-logo{filter:drop-shadow(0 5px 14px rgba(0,0,0,.45))}
+.brand-name{text-shadow:0 2px 14px rgba(0,0,0,.5);letter-spacing:.025em}
+.brand-name span{letter-spacing:.11em}
+.panel-mid h1{letter-spacing:-.045em;text-shadow:0 5px 28px rgba(0,0,0,.5)}
+.panel-mid h1 em{background:linear-gradient(90deg,#fff8df 0%,#ffe6a0 52%,#d8ad4d 100%);-webkit-background-clip:text;background-clip:text}
+.panel-mid p{color:rgba(255,250,235,.9);text-shadow:0 2px 16px rgba(0,0,0,.55)}
+.chip{background:rgba(18,17,13,.42);border:1px solid rgba(255,230,160,.3);box-shadow:inset 0 1px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.12)}
+.chip:hover{background:rgba(35,29,17,.68);border-color:rgba(255,230,160,.52)}
+.chip .ic{background:rgba(216,173,77,.16);border-color:rgba(255,230,160,.25)}
+.panel-foot{color:rgba(255,248,225,.78)}
+.panel-foot .dot{background:#5ec7a0;box-shadow:0 0 0 4px rgba(94,199,160,.18)}
+.form-side{padding:clamp(22px,3vw,42px);background:radial-gradient(ellipse at 85% 85%,rgba(141,100,32,.12),transparent 42%),radial-gradient(ellipse at 10% 5%,rgba(216,173,77,.07),transparent 40%),var(--bg)}
+.login-card{max-width:420px;padding:34px 32px 27px;border:1px solid var(--glass-border);border-radius:24px;background:linear-gradient(145deg,rgba(255,226,157,.055),transparent 38%),var(--glass);box-shadow:var(--shadow-lg),inset 0 1px rgba(255,230,160,.1);backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);overflow:hidden}
+.login-card::before{content:"";position:absolute;top:0;left:16%;right:16%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,230,160,.65),transparent);pointer-events:none}
+.login-card::after{content:"";position:absolute;width:180px;height:180px;right:-105px;bottom:-115px;border-radius:50%;border:1px solid rgba(216,173,77,.12);box-shadow:0 0 0 18px rgba(216,173,77,.025),0 0 0 38px rgba(216,173,77,.018);pointer-events:none}
+.theme-toggle{background:var(--glass-2);border:1px solid var(--glass-border);color:var(--text-2);box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.theme-toggle:hover{background:rgba(216,173,77,.14);border-color:var(--primary);color:var(--primary-2)}
+.card-head{margin-bottom:23px}
+.card-head .brand-logo.small{width:48px;height:48px;margin-bottom:7px;font-size:32px}
+.card-head .brand-name.small{font-size:13px;font-weight:850;letter-spacing:.045em;color:var(--text)}
+.card-head .brand-name.small span{font-size:9px;color:var(--muted);letter-spacing:.14em}
+.card-head h2{margin-top:13px;font-size:23px;letter-spacing:-.035em;color:var(--text)}
+.card-head p{color:var(--muted);line-height:1.55}
+.fg{margin-bottom:15px}
+.fg label{color:var(--text-2);font-size:10.5px;font-weight:800;letter-spacing:.075em}
+.input-wrap .lead{background:rgba(216,173,77,.075);border:1px solid rgba(218,181,83,.17);color:var(--primary-2);border-radius:10px}
+.input-wrap input{background:rgba(255,255,255,.035);border:1px solid rgba(218,181,83,.19);border-radius:12px;color:var(--text);padding-top:13px;padding-bottom:13px}
+.input-wrap input:hover{border-color:rgba(218,181,83,.38)}
+.input-wrap input:focus{border-color:var(--primary);background:rgba(216,173,77,.055);box-shadow:0 0 0 3px rgba(216,173,77,.13),0 5px 18px rgba(216,173,77,.06)}
+.input-wrap:focus-within .lead{color:var(--primary-2);background:rgba(216,173,77,.13);border-color:rgba(216,173,77,.38)}
+.input-wrap .eye{color:var(--muted)}
+.input-wrap .eye:hover{color:var(--primary-2);background:rgba(216,173,77,.09);border-color:var(--glass-border)}
+.row-between{margin:3px 0 19px}
+.row-between a{color:var(--primary-2);font-weight:750}
+.row-between a:hover{color:var(--gold-bright,#ffe6a0)}
+.msg{border-radius:12px}
+.msg.info{background:rgba(216,173,77,.1);color:var(--primary-2);border-color:rgba(216,173,77,.3)}
+.btn-login{border:1px solid rgba(255,232,166,.7);border-radius:12px;background:linear-gradient(120deg,#f9e7ad 0%,#d9ae4e 42%,#a87825 100%);color:#211909;box-shadow:0 9px 25px rgba(190,143,44,.22),inset 0 1px rgba(255,255,255,.62);font-weight:850;letter-spacing:.01em}
+.btn-login:hover:not(:disabled){color:#211909;box-shadow:0 13px 30px rgba(190,143,44,.32);transform:translateY(-2px)}
+.btn-login::before{background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.38) 50%,transparent 75%)}
+.progress::after{background:rgba(255,250,225,.85)}
+.btn-outline{display:flex;align-items:center;justify-content:center;width:100%;min-height:39px;margin-top:9px;padding:9px 14px;border:1px solid var(--glass-border);border-radius:11px;background:rgba(216,173,77,.055);color:var(--text-2);font:700 12px inherit;cursor:pointer;transition:all .2s var(--ease)}
+.btn-outline:hover{border-color:var(--primary);background:rgba(216,173,77,.12);color:var(--primary-2);transform:translateY(-1px)}
+.captcha-box{background:rgba(255,255,255,.045);border-color:rgba(218,181,83,.22);border-radius:11px}
+.captcha-refresh{background:rgba(216,173,77,.07);border-color:rgba(218,181,83,.22);color:var(--primary-2);border-radius:11px;transition:all .2s var(--ease)}
+.captcha-refresh:hover:not(:disabled){background:rgba(216,173,77,.15);border-color:var(--primary);transform:rotate(12deg)}
+.captcha-refresh:focus-visible,.btn-outline:focus-visible{outline:2px solid var(--primary-2);outline-offset:3px}
+.foot{margin-top:20px;padding-top:15px;border-top:1px solid rgba(218,181,83,.12);font-size:10.5px;letter-spacing:.01em;color:var(--muted)}
+:focus-visible{outline-color:var(--primary-2)}
+@media(max-width:900px){.panel{padding:28px 24px 25px}.panel-mid h1{font-size:clamp(25px,5vw,32px)}.form-side{padding:22px 16px 34px}.login-card{padding:28px 23px 23px}}
+@media(max-width:420px){.panel{padding:24px 19px 22px}.login-card{padding:24px 18px 20px}.card-head h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.login-card::after{display:none}}
+
+
+/* ===== RESPONSIVE REFINEMENT — mempertahankan layout dan ID asli ===== */
+.features .chip{ text-decoration:none; color:inherit; cursor:pointer; }
+.features .chip:focus-visible{outline:2px solid #ffe6a0;outline-offset:3px}
+.shell{min-height:100svh;min-height:100dvh;grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr)}
+.panel,.form-side{min-width:0}
+.panel{min-height:100svh;min-height:100dvh}
+.form-side{min-height:100svh;min-height:100dvh;display:flex;align-items:center;justify-content:center}
+.login-card{width:min(100%,440px);max-height:calc(100dvh - 44px);overflow-y:auto;overscroll-behavior:contain}
+.captcha-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,96px) 42px;gap:8px;align-items:stretch}
+.captcha-row>.input-wrap{min-width:0}
+.captcha-box{width:100%;min-width:0;flex:initial}
+.captcha-refresh{width:42px;min-width:42px;flex:initial}
+@media (min-width:901px) and (max-height:760px){
+ .panel{padding-top:28px;padding-bottom:24px}
+ .panel-mid h1{font-size:clamp(30px,3.5vw,48px);line-height:1.08}
+ .panel-mid p{margin-top:12px;margin-bottom:18px}
+ .login-card{padding:24px 28px 20px}
+ .card-head{margin-bottom:16px}
+ .card-head h2{margin-top:8px;font-size:21px}
+ .fg{margin-bottom:11px}
+ .row-between{margin-bottom:13px}
+ .foot{margin-top:13px;padding-top:11px}
+}
+@media (max-width:900px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .panel{min-height:0;height:auto;min-height:250px;padding:24px 24px 22px;gap:24px}
+ .panel-top{gap:10px}
+ .brand-logo{width:46px;height:46px}
+ .panel-mid h1{font-size:clamp(27px,5.5vw,36px);line-height:1.06;margin:0 0 10px}
+ .panel-mid p{max-width:680px;margin:0 0 14px;font-size:13px;line-height:1.5}
+ .features{gap:8px;flex-wrap:wrap}
+ .chip{padding:8px 12px}
+ .panel-foot{display:none}
+ .form-side{min-height:0;padding:20px 16px 28px;align-items:flex-start}
+ .login-card{max-height:none;width:min(100%,520px);padding:24px 22px 20px}
+}
+@media (max-width:520px){
+ html,body{height:auto;min-height:100%;overflow-x:hidden}
+ .shell{min-height:100svh;min-height:100dvh}
+ .panel{min-height:0;padding:17px 18px 16px;gap:12px}
+ .panel-top{gap:9px}
+ .brand-logo{width:40px;height:40px;font-size:29px}
+ .brand-name{font-size:13px}
+ .brand-name span{font-size:9px}
+ .panel-mid h1{font-size:clamp(25px,7vw,31px);line-height:1.02;margin:0 0 8px}
+ .panel-mid p{font-size:12px;line-height:1.42;margin-bottom:10px}
+ .features{gap:6px}
+ .chip{font-size:11px;padding:7px 9px;gap:6px}
+ .chip .ic{width:22px;height:22px}
+ .form-side{padding:12px 12px 18px}
+ .login-card{padding:19px 16px 16px;border-radius:19px}
+ .card-head{margin-bottom:15px}
+ .card-head .brand-logo.small{width:39px;height:39px;font-size:27px}
+ .card-head h2{font-size:19px;margin-top:7px}
+ .card-head p{font-size:12px;margin-top:4px}
+ .fg{margin-bottom:11px}
+ .fg label{margin-bottom:5px}
+ .input-wrap input{min-height:42px;padding-top:10px;padding-bottom:10px;font-size:13px}
+ .captcha-row{grid-template-columns:minmax(0,1fr) 78px 38px;gap:6px}
+ .captcha-box{height:42px}
+ .captcha-refresh{width:38px;min-width:38px;height:42px}
+ .row-between{margin:1px 0 12px}
+ .btn-login{min-height:43px}
+ .btn-outline{min-height:36px;margin-top:7px}
+ .foot{margin-top:13px;padding-top:10px;font-size:9.5px}
+}
+@media (max-width:360px){
+ .captcha-row{grid-template-columns:minmax(0,1fr) 68px 34px;gap:5px}
+ .captcha-refresh{width:34px;min-width:34px}
+ .login-card{padding-left:13px;padding-right:13px}
+}
+
+
+
+/* ===== FULL-PANEL LOGIN — desktop tetap split 50/50 ===== */
+@media (min-width:901px){
+  .shell{
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:stretch;
+  }
+  .panel{
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:clamp(30px,4vw,64px);
+  }
+  .form-side{
+    width:100%;
+    min-width:0;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:0;
+    align-items:stretch;
+    justify-content:stretch;
+    background:
+      radial-gradient(ellipse at 85% 12%,rgba(216,173,77,.075),transparent 38%),
+      linear-gradient(145deg,var(--bg-0,#080909),var(--bg-1,#11120f));
+  }
+  .login-card{
+    width:100%;
+    max-width:none;
+    min-height:100vh;
+    min-height:100dvh;
+    max-height:none;
+    overflow:visible;
+    border-radius:0;
+    border:0;
+    border-left:1px solid rgba(218,181,83,.18);
+    box-shadow:none;
+    background:transparent;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+    padding:clamp(34px,5vh,72px) clamp(34px,6vw,96px);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .login-card::before{left:10%;right:10%;opacity:.65}
+  .login-card::after{right:-90px;bottom:-115px;opacity:.45}
+  .login-card>.card-head,
+  .login-card>#msg,
+  .login-card>#loginForm,
+  .login-card>.foot{
+    width:100%;
+    max-width:520px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .login-card>.card-head{margin-bottom:clamp(18px,2.5vh,28px)}
+  .login-card>.foot{margin-top:clamp(16px,2.5vh,24px)}
+  .login-card>.theme-toggle{top:clamp(22px,3vh,38px);right:clamp(24px,3vw,48px)}
+}
+
+/* Panel kiri dan kanan tetap utuh pada layar tablet/HP. */
+@media (max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .form-side{width:100%;min-height:0;padding:18px 14px 24px;align-items:center;justify-content:center}
+  .login-card{
+    width:min(100%,520px);
+    min-height:0;
+    max-height:none;
+    border-radius:20px;
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow-lg);
+    background:var(--glass);
+    padding:24px 22px 20px;
+  }
+}
+
+
+/* ===== LOGIN HEADER — CLEAN PREMIUM PRESENTATION ===== */
+.card-head{
+  position:relative;
+  width:100%;
+  padding:0 0 22px;
+  margin-bottom:26px;
+  border-bottom:1px solid rgba(218,181,83,.16);
+}
+.card-head::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-1px;
+  width:min(34%,190px);
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#ffe6a0,#d8ad4d,rgba(216,173,77,0));
+  box-shadow:0 0 14px rgba(216,173,77,.22);
+}
+.card-head .login-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 12px;
+  color:var(--primary-2);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.2em;
+  line-height:1.4;
+  text-transform:uppercase;
+}
+.card-head .login-kicker::before{
+  content:"";
+  display:inline-block;
+  width:24px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--primary));
+}
+.card-head h2{
+  display:block;
+  width:100%;
+  margin:0 0 8px;
+  color:var(--text);
+  font-size:clamp(27px,2.25vw,38px);
+  font-weight:850;
+  letter-spacing:-.045em;
+  line-height:1.12;
+  text-wrap:balance;
+}
+.card-head p{
+  width:100%;
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+}
+@media(max-width:900px){
+  .card-head{padding-bottom:17px;margin-bottom:20px}
+  .card-head h2{font-size:clamp(23px,5vw,30px)}
+}
+@media(max-width:520px){
+  .card-head{padding-bottom:14px;margin-bottom:16px}
+  .card-head .login-kicker{font-size:9px;margin-bottom:9px}
+  .card-head h2{font-size:23px}
+  .card-head p{font-size:12px}
+}
+
+
+
+/* ============================================================
+   FINAL VIEWPORT + VIDEO SEAM REFINEMENT
+   Desktop: tepat satu viewport, tanpa scroll halaman.
+   Mobile/tablet: tetap boleh scroll bila konten memerlukan.
+   ============================================================ */
+@media (min-width:901px){
+  html, body{
+    width:100%;
+    height:100%;
+    min-height:0;
+    margin:0;
+    overflow:hidden !important;
+  }
+  body{
+    height:100vh;
+    height:100dvh;
+  }
+  .shell{
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);
+  }
+  .panel,
+  .form-side{
+    height:100%;
+    min-height:0;
+    max-height:100%;
+  }
+  .panel{
+    position:relative;
+    overflow:hidden;
+    padding:clamp(26px,3.5vw,54px);
+  }
+  .bg-video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center center;
+  }
+
+  /* Gradasi lembut di tepi video agar menyatu dengan panel login. */
+  .panel::after{
+    content:"";
+    position:absolute;
+    z-index:2;
+    top:0;
+    right:0;
+    bottom:0;
+    width:clamp(44px,6vw,104px);
+    pointer-events:none;
+    background:linear-gradient(90deg,
+      rgba(8,9,9,0) 0%,
+      rgba(8,9,9,.16) 42%,
+      rgba(8,9,9,.58) 78%,
+      #080909 100%);
+  }
+  .panel-top,
+  .panel-mid,
+  .panel-foot{
+    z-index:3;
+  }
+  .form-side{
+    overflow:hidden;
+    padding:0;
+    align-items:stretch;
+    justify-content:stretch;
+  }
+  .login-card{
+    width:100%;
+    height:100%;
+    min-height:0;
+    max-height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(216,173,77,.25) transparent;
+    padding:clamp(26px,4vh,54px) clamp(28px,5vw,78px);
+    justify-content:center;
+  }
+  .login-card::-webkit-scrollbar{width:5px}
+  .login-card::-webkit-scrollbar-track{background:transparent}
+  .login-card::-webkit-scrollbar-thumb{
+    background:rgba(216,173,77,.22);
+    border-radius:8px;
+  }
+  .login-card>.card-head,
+  .login-card>#msg,
+  .login-card>#loginForm,
+  .login-card>.foot{
+    max-width:560px;
+  }
+  .login-card>.card-head{margin-bottom:clamp(14px,2.1vh,24px)}
+  .login-card .fg{margin-bottom:clamp(9px,1.5vh,14px)}
+  .login-card .row-between{margin-bottom:clamp(12px,1.8vh,19px)}
+  .login-card .foot{margin-top:clamp(12px,2vh,20px)}
+}
+
+/* Pada layar pendek, rapatkan isi panel kanan agar tetap muat. */
+@media (min-width:901px) and (max-height:700px){
+  .login-card{padding-top:18px;padding-bottom:16px}
+  .login-card>.card-head{padding-bottom:13px;margin-bottom:13px}
+  .login-card .card-head h2{font-size:clamp(23px,2vw,30px)}
+  .login-card .card-head p{font-size:12px}
+  .login-card .fg{margin-bottom:8px}
+  .login-card .input-wrap input{padding-top:10px;padding-bottom:10px}
+  .login-card .row-between{margin-bottom:10px}
+  .login-card .btn-login{padding-top:11px;padding-bottom:11px}
+  .login-card .foot{margin-top:10px;padding-top:9px}
+}
+
+/* Mobile/tablet: biarkan halaman bertambah tinggi secara alami,
+   tanpa memotong CAPTCHA atau form. */
+@media (max-width:900px){
+  html, body{
+    height:auto;
+    min-height:100%;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+  .shell{
+    height:auto;
+    min-height:100svh;
+    min-height:100dvh;
+    overflow:visible;
+    grid-template-rows:auto auto;
+  }
+  .panel,
+  .form-side{
+    height:auto;
+    max-height:none;
+  }
+  .panel::after{display:none}
+  .form-side{overflow:visible}
+  .login-card{
+    height:auto;
+    max-height:none;
+    overflow:visible;
+  }
+}
+
+/* Hindari animasi masuk menggeser layout dan memicu overflow sesaat. */
+@media (min-width:901px){
+  .panel,.form-side{animation:none}
+}
+
 </style>
 </head>
 <body>
-
 <div class="shell">
-
-  <!-- ================= PANEL KIRI ================= -->
   <aside class="panel" id="panelLeft">
-    <video class="bg-video" id="bgVideo"
-       autoplay muted loop playsinline
-       webkit-playsinline x5-playsinline
-       preload="auto"
-       disablepictureinpicture
-       disableremoteplayback
-       poster="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMGExMDI4Ii8+PC9zdmc+">
+    <video class="bg-video" id="bgVideo" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" disablepictureinpicture disableremoteplayback>
       <source id="bgVideoSource" src="" type="video/mp4">
     </video>
-    <div class="blob b1"></div>
-    <div class="blob b2"></div>
-
+    <div class="blob b1"></div><div class="blob b2"></div>
     <div class="panel-top">
-      <div class="brand-logo" id="brandLogo">🏛️</div>
-      <div class="brand-name">
-        Pusat Data
-        <span>Senapelan Satu Pintu</span>
-      </div>
+      <div class="brand-logo" id="brandLogoLeft">🏛️</div>
+      <div class="brand-name">Pusat Data<span>Senapelan Satu Pintu</span></div>
     </div>
-
     <div class="panel-mid">
       <h1>Satu pintu,<br><em>semua data</em><br>terpadu.</h1>
       <p>Akses aman ke pusat data Kecamatan Senapelan. Kelola informasi layanan dalam satu dashboard terintegrasi.</p>
-
-      <div class="features">
-        <div class="chip">
-          <span class="ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </span>
-          Aman
-        </div>
-        <div class="chip">
-          <span class="ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-          </span>
-          Cepat
-        </div>
-        <div class="chip">
-          <span class="ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          </span>
-          Terpadu
-        </div>
-      </div>
+      <nav class="features" aria-label="Navigasi informasi publik">
+        <a class="chip" id="loginProfileLink" href="https://senapelan.github.io/Home/publik/bag_informasi/sejarah.html" target="_blank" rel="noopener noreferrer"><span class="ic">👤</span>Profile</a>
+        <a class="chip" id="loginPrestasiLink" href="https://senapelan.github.io/Home/publik/bag_informasi/sejarah.html" target="_blank" rel="noopener noreferrer"><span class="ic">🏆</span>Prestasi</a>
+        <a class="chip" id="loginGaleriLink" href="https://senapelan.github.io/Home/publik/bag_informasi/sejarah.html" target="_blank" rel="noopener noreferrer"><span class="ic">▧</span>Galeri</a>
+      </nav>
     </div>
-
-    <div class="panel-foot">
-      <span class="dot"></span>
-      Sistem aktif &amp; siap diakses
-    </div>
+    <div class="panel-foot"><span class="dot"></span>Sistem aktif &amp; siap diakses</div>
   </aside>
 
-  <!-- ================= PANEL KANAN ================= -->
   <main class="form-side">
     <div class="login-card">
-      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Ganti tema" aria-label="Ganti tema">
-        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-      </button>
-
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Ganti tema" aria-label="Ganti tema"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></button>
       <div class="card-head">
-        <h2>Selamat datang 👋</h2>
-        <p>Masuk untuk melanjutkan ke dashboard</p>
+        <div class="login-kicker">PUSAT DATA SENAPELAN</div>
+        <h2 id="loginTitle">Selamat Datang</h2>
+        <p id="loginSub">Silakan masuk untuk melanjutkan ke layanan terpadu.</p>
       </div>
-
       <div class="msg" id="msg"></div>
-
       <form id="loginForm" onsubmit="doLogin(event)" autocomplete="on">
-        <div class="fg">
-          <label for="username">Username</label>
-          <div class="input-wrap">
-            <input id="username" name="username" placeholder="Masukkan username" autocomplete="username" required />
-            <span class="lead">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
-          </div>
-        </div>
-
-        <div class="fg">
-          <label for="password">Password</label>
-          <div class="input-wrap">
-            <input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
-            <span class="lead">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-            </span>
-            <button type="button" class="eye" id="eyeBtn" onclick="togglePwd()" title="Lihat password" aria-label="Lihat password">
-              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="row-between">
-          <label class="switch">
-            <input type="checkbox" id="rememberMe" />
-            <span class="track"></span>
-            <span>Ingat saya</span>
-          </label>
-          <a href="#" onclick="alert('Hubungi Admin untuk reset password.');return false;">Lupa password?</a>
-        </div>
-
-        <button class="btn-login" id="btnLogin" type="submit">
-          <span id="btnLabel">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;margin-right:6px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-            Masuk
-          </span>
-          <span class="progress"></span>
-        </button>
+        <div class="fg"><label for="username">Username</label><div class="input-wrap"><input id="username" name="username" placeholder="Masukkan username" autocomplete="username" required/><span class="lead">👤</span></div></div>
+        <div class="fg"><label for="password">Password</label><div class="input-wrap"><input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required/><span class="lead">🔒</span><button type="button" class="eye" id="eyeBtn" onclick="togglePwd()" title="Lihat password" aria-label="Lihat password">👁️</button></div></div>
+        <div class="fg"><label for="captchaAnswer">Kode Keamanan *</label><div class="captcha-row"><div class="input-wrap"><input id="captchaAnswer" name="captcha" placeholder="Masukkan captcha" autocomplete="off" required/><span class="lead">🛡️</span></div><div class="captcha-box" id="captchaBox"><span style="font-size:11px;color:var(--muted)">Memuat…</span></div><button type="button" class="captcha-refresh" id="captchaRefresh" onclick="loadCaptcha()" title="Ganti kode">⟳</button></div></div>
+        <div class="row-between"><span></span><a href="#" onclick="showForgot();return false;">Lupa Password?</a></div>
+        <button class="btn-login" id="btnLogin" type="submit"><span id="btnLabel">Masuk →</span><span class="progress"></span></button>
+        <button class="btn-outline" type="button" onclick="toast('Fitur LAPOR! segera hadir','info')">LAPOR!...</button>
       </form>
-
-      <div class="foot">© <span id="year"></span> Kecamatan Senapelan</div>
+      <div class="foot">© <span id="year"></span> Kecamatan Senapelan — Pusat Data Senapelan</div>
     </div>
   </main>
 </div>
-
+<script src="shared.js"></script>
 <script>
-/* ============================================================
-   KONFIGURASI
-   ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwRc0m_P83whm9jlvv3XPzXA4BPCZOKANfd3FIO7rgdCyLszDk6h3Ky-myewUUvoSiSpA/exec';
-const SHEET_ID = '1ZVrXNj5_iSFnfFediAXKO2IYqzYX4GkYTGNX3atwHFA';
 const FALLBACK_VIDEO = 'https://senapelan.github.io/Home/data/video/home.mp4';
+function setLoginVideo(url){
+  const v = $('bgVideo'), src = $('bgVideoSource'), panel = $('panelLeft');
+  if (!v || !src || !panel || !/^https?:\/\//i.test(String(url || '').trim())) {
+    if (panel) panel.classList.add('video-off');
+    return;
+  }
+  src.src = url; v.muted = true; v.defaultMuted = true; v.playsInline = true;
+  v.setAttribute('muted',''); v.setAttribute('playsinline','');
+  v.setAttribute('webkit-playsinline',''); v.load();
+  const play = () => { const p = v.play(); if (p && p.catch) p.catch(err => console.warn('[video] autoplay:', err)); };
+  v.addEventListener('playing', () => { panel.classList.remove('video-off'); v.classList.add('ready'); }, {once:true});
+  v.addEventListener('loadeddata', () => { panel.classList.remove('video-off'); v.classList.add('ready'); }, {once:true});
+  v.addEventListener('error', () => { panel.classList.add('video-off'); v.classList.remove('ready'); }, {once:true});
+  play();
+  ['click','touchstart','keydown'].forEach(ev => window.addEventListener(ev, () => { if (v.paused) play(); }, {once:true,passive:true}));
+}
+async function loadLoginVideo(){
+  let url = '';
+  try {
+    const res = await api({action:'getBrand'});
+    const d = (res && res.data) || {};
+    url = d.VIDEO_URL || d.WALPAPER_VIDEO_LOGIN || d.WALLPAPER_VIDEO_LOGIN || d.WALPAPER_VIDEO || '';
+  } catch(err) { console.warn('[video] getBrand gagal, gunakan video fallback', err); }
+  setLoginVideo(url || FALLBACK_VIDEO);
+}
 
-/* ============================================================
-   SESSION
-   ============================================================ */
-const Session = (function () {
-  const KEY = 'app_session_v1';
-  const SHORT_TTL = 60 * 60 * 1000;
-  const FIELDS = ['nama_user','username','email','role','id_user',
-    'jabatan','kategori','wilayah','no_hp','foto_profil'];
-  function _write(obj){ try{ localStorage.setItem(KEY, JSON.stringify(obj)); }catch(e){} }
-  return {
-    set(data, mode){
-      mode = (mode === 'long') ? 'long' : 'short';
-      const clean = {};
-      FIELDS.forEach(k => clean[k] = (data && data[k] != null) ? String(data[k]) : '');
-      _write({ data: clean, mode,
-        expiresAt: (mode === 'short') ? (Date.now() + SHORT_TTL) : null,
-        createdAt: Date.now() });
-    },
-    clear(){ localStorage.removeItem(KEY); }
-  };
-})();
-
-/* ============================================================
-   UTIL
-   ============================================================ */
-function $(id){ return document.getElementById(id); }
-function esc(v){ return (v==null?'':v.toString()).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-const ICONS = {
-  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
-  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
-  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 16v-4M12 8h.01"/></svg>'
-};
+let CAPTCHA_ID = '';
+let REDIRECT_TARGET = '';
 
 function showMsg(text, type){
   const el = $('msg');
-  el.className = 'msg show ' + (type||'info');
-  el.innerHTML = '<span class="ic">'+(ICONS[type]||ICONS.info)+'</span><span>'+esc(text)+'</span>';
+  el.className = 'msg show ' + (type || 'info');
+  const ic = { error:'✕', success:'✓', info:'ℹ' }[type] || 'ℹ';
+  el.innerHTML = '<span>' + ic + '</span><span>' + esc(text) + '</span>';
 }
 function hideMsg(){ $('msg').className = 'msg'; }
 
-/* ============================================================
-   API
-   ============================================================ */
-async function api(payload){
-  console.log('[API]', payload.action, payload);
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-  });
-  const text = await res.text();
-  let json;
-  try { json = JSON.parse(text); }
-  catch(_){ throw new Error('Respon backend bukan JSON: ' + text.slice(0,120)); }
-  if (json.ok === false || json.success === false) throw new Error(json.error || json.message || 'Gagal');
-  return json;
-}
-
-/* ============================================================
-   THEME
-   ============================================================ */
-const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
-
-function applyTheme(theme){
-  document.documentElement.setAttribute('data-theme', theme);
-  const icon = $('themeIcon');
-  if (icon) icon.outerHTML = (theme === 'dark' ? SUN_ICON : MOON_ICON).replace('<svg ', '<svg id="themeIcon" ');
-}
-function initTheme(){
-  let saved = localStorage.getItem('theme');
-  if (!saved){
-    saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+async function loadCaptcha(){
+  const box = $('captchaBox');
+  const btn = $('captchaRefresh');
+  box.innerHTML = '<span style="font-size:11px;color:var(--muted)">Memuat…</span>';
+  btn.disabled = true;
+  try {
+    const res = await api({ action:'getCaptcha' });
+    CAPTCHA_ID = res.id || '';
+    if (res.svg) {
+      box.innerHTML = '<img src="' + res.svg + '" alt="captcha"/>';
+    } else {
+      box.innerHTML = '<span style="font-size:11px;color:var(--danger)">Gagal</span>';
+    }
+    $('captchaAnswer').value = '';
+  } catch(err){
+    box.innerHTML = '<span style="font-size:11px;color:var(--danger)">Gagal</span>';
+    toast('Gagal memuat captcha: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
   }
-  applyTheme(saved);
 }
-function toggleTheme(){
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  localStorage.setItem('theme', next);
-}
-
-/* ============================================================
-   SHOW / HIDE PASSWORD
-   ============================================================ */
-const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>';
 
 function togglePwd(){
   const inp = $('password');
   const btn = $('eyeBtn');
-  if (inp.type === 'password'){
-    inp.type = 'text'; btn.innerHTML = EYE_OFF; btn.title = 'Sembunyikan password';
-  } else {
-    inp.type = 'password'; btn.innerHTML = EYE_OPEN; btn.title = 'Lihat password';
-  }
+  if (inp.type === 'password'){ inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁️'; }
 }
 
-/* ============================================================
-   VIDEO WALLPAPER — mobile friendly, tanpa tombol play bawaan
-   ============================================================ */
-function isValidUrl(u){
-  return typeof u === 'string' && /^https?:\/\//i.test(u.trim());
-}
-function setVideo(url){
-  const v = $('bgVideo');
-  const src = $('bgVideoSource');
-  const panel = $('panelLeft');
-  if (!v || !isValidUrl(url)){
-    panel.classList.add('video-off');
-    return;
-  }
-
-  src.src = url;
-  v.load();
-
-  // Pastikan muted (syarat autoplay di mobile) + play eksplisit
-  v.muted = true;
-  v.defaultMuted = true;
-  v.playsInline = true;
-  v.setAttribute('muted','');
-  v.setAttribute('playsinline','');
-  v.setAttribute('webkit-playsinline','');
-  v.setAttribute('x5-playsinline','');
-
-  const tryPlay = () => {
-    const p = v.play();
-    if (p && p.catch) p.catch(err => {
-      console.warn('[video] play() ditolak:', err && err.name, err && err.message);
-    });
-  };
-  tryPlay();
-
-  let settled = false;
-  const ok = () => {
-    if (settled) return;
-    settled = true;
-    panel.classList.remove('video-off');
-    v.classList.add('ready');   // muncul setelah playing
-    console.log('[video] siap:', {
-      readyState: v.readyState,
-      w: v.videoWidth, h: v.videoHeight,
-      src: v.currentSrc,
-      paused: v.paused
-    });
-  };
-  const fail = (why) => {
-    if (settled) return;
-    settled = true;
-    panel.classList.add('video-off');
-    v.classList.remove('ready');
-    console.warn('[video] gagal:', why || (v.error && v.error.code), v.currentSrc);
-  };
-
-  // `playing` = jaminan ada frame yang sedang dilukis
-  v.addEventListener('playing',    ok, { once:true });
-  v.addEventListener('loadeddata', ok, { once:true });
-  v.addEventListener('canplay',    ok, { once:true });
-  v.addEventListener('error',      () => fail('error event'), { once:true });
-  v.addEventListener('stalled',    () => console.warn('[video] stalled'), { once:true });
-
-  // Resume jika autoplay sempat ditolak (mobile hemat data / low power)
-  const resume = () => { if (v.paused) tryPlay(); };
-  ['click','touchstart','keydown','scroll'].forEach(ev =>
-    window.addEventListener(ev, resume, { once:true, passive:true })
-  );
-
-  setTimeout(() => { if (!settled) fail('watchdog 12s'); }, 12000);
+function showForgot(){
+  toast('Hubungi Admin / Super Admin untuk reset password.', 'info');
 }
 
-/* ============================================================
-   BRAND + VIDEO dari backend
-   ============================================================ */
-async function loadBrand(){
-  let iconUrl = '';
-  let videoUrl = '';
-  try {
-    const res = await api({ action:'getBrand', sheetId: SHEET_ID });
-    console.log('[getBrand]', res);
-    const d = (res && res.data) || {};
-    iconUrl  = d.ICON_URL || d.BRAND_ICON || '';
-    videoUrl = d.WALPAPER_VIDEO_LOGIN
-            || d.WALLPAPER_VIDEO_LOGIN
-            || d.VIDEO_URL
-            || d.WALPAPER_VIDEO
-            || '';
-  } catch(err) {
-    console.warn('[getBrand] gagal:', err);
-  }
-
-  if (iconUrl){
-    $('brandLogo').innerHTML = '<img src="'+esc(iconUrl)+'" alt="Logo"/>';
-  }
-  console.log('[video] pakai url:', videoUrl || FALLBACK_VIDEO);
-  setVideo(videoUrl || FALLBACK_VIDEO);
+function resolveRedirect(){
+  // Ambil ?redirect= dari URL, validasi aman, fallback dashboard
+  const params = new URLSearchParams(location.search);
+  const raw = params.get('redirect') || '';
+  const safe = (typeof safeReturnUrl === 'function') ? safeReturnUrl(raw) : '';
+  return safe || 'dashboard_senapelansatupintu.html';
 }
 
-/* ============================================================
-   LOADING STATE TOMBOL
-   ============================================================ */
-function setLoading(on){
-  const btn = $('btnLogin');
-  const label = $('btnLabel');
-  if (on){
-    btn.disabled = true;
-    btn.classList.add('loading');
-    label.innerHTML = '<svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-opacity=".3"/><path d="M21 12a9 9 0 00-9-9"/></svg> Memproses…';
-  } else {
-    btn.disabled = false;
-    btn.classList.remove('loading');
-    label.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:-3px;margin-right:6px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Masuk';
-  }
-}
-
-/* ============================================================
-   LOGIN
-   ============================================================ */
 async function doLogin(e){
   e.preventDefault();
   hideMsg();
 
   const username = $('username').value.trim();
   const password = $('password').value;
-  const remember = $('rememberMe').checked;
+  const captchaAnswer = $('captchaAnswer').value.trim();
 
   if (!username){ showMsg('Username wajib diisi','error'); $('username').focus(); return; }
   if (!password){ showMsg('Password wajib diisi','error'); $('password').focus(); return; }
+  if (!captchaAnswer){ showMsg('Kode keamanan wajib diisi','error'); $('captchaAnswer').focus(); return; }
+  if (!CAPTCHA_ID){ showMsg('Captcha belum dimuat. Klik ⟳ untuk memuat ulang.','error'); return; }
 
-  setLoading(true);
+  const btn = $('btnLogin');
+  const label = $('btnLabel');
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span> Memproses…';
 
   try {
-    const res = await api({ action:'login', username, password });
+    const res = await api({
+      action: 'login',
+      username, password,
+      captchaId: CAPTCHA_ID,
+      captchaAnswer
+    });
 
     const d = res.data || {};
     const payload = {
       username:    d.USERNAME     || username,
       nama_user:   d.NAMA_LENGKAP || d.NAMA || username,
       email:       d.EMAIL        || '',
-      role:        d.HAK_AKSES    || d.ROLE || 'User',
+      role:        d.HAK_AKSES    || 'User',
       id_user:     d.ID_USER      || '',
       jabatan:     d.JABATAN      || '',
       kategori:    d.STATUS_AKUN  || '',
       wilayah:     d.WILAYAH      || '',
       no_hp:       d.NO_HP        || '',
-      foto_profil: d.FOTO_PROFIL  || ''
+      foto_profil: d.FOTO_PROFIL  || '',
+      instansi:    d.INSTANSI     || ''
     };
 
-    const r = String(payload.role || '').toLowerCase();
-    payload.role = (r === 'admin') ? 'Admin' : 'User';
-
-    Session.set(payload, remember ? 'long' : 'short');
+    Session.set(payload, 'short');
+    const target = REDIRECT_TARGET || 'dashboard_senapelansatupintu.html';
     showMsg('Login berhasil. Mengalihkan…','success');
-
-    setTimeout(()=>{ location.replace('dashboard_senapelansatupintu.html'); }, 600);
+    setTimeout(() => { location.replace(target); }, 400);
 
   } catch(err){
     showMsg(err.message || 'Login gagal','error');
-    setLoading(false);
+    btn.disabled = false;
+    label.textContent = 'Masuk →';
     $('password').focus();
     $('password').select();
+    loadCaptcha();
   }
 }
 
-/* ============================================================
-   INIT
-   ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
+async function loadBrand(){
+  try {
+    const res = await api({ action:'getBrand' });
+    if (res.data && res.data.ICON_URL){
+      const url = esc(res.data.ICON_URL);
+      ['brandLogoLeft'].forEach(id => {
+        const el = $(id);
+        if (el) el.innerHTML = '<img src="' + url + '" alt=""/>';
+      });
+    }
+  } catch(_) {}
+}
+
+const FALLBACK_PUBLIC_LINK = 'https://senapelan.github.io/Home/publik/bag_informasi/sejarah.html';
+function safePublicLink(value){
+  const url = String(value || '').trim();
+  return /^https?:\/\//i.test(url) ? url : FALLBACK_PUBLIC_LINK;
+}
+async function loadLoginLinks(){
+  try {
+    const res = await api({ action:'getBrand' });
+    const d = (res && res.data) || {};
+    const links = [
+      ['loginProfileLink', d.PROFILE_URL],
+      ['loginPrestasiLink', d.PRESTASI_URL],
+      ['loginGaleriLink', d.GALERI_URL]
+    ];
+    links.forEach(([id, value]) => {
+      const el = $(id);
+      if (el) el.href = safePublicLink(value);
+    });
+  } catch(err) {
+    console.warn('[login links] getBrand gagal, gunakan tautan fallback', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
   $('year').textContent = new Date().getFullYear();
 
-  // Sesi valid -> langsung dashboard
-  try {
-    const raw = localStorage.getItem('app_session_v1');
-    if (raw){
-      const s = JSON.parse(raw);
-      const valid = s && s.data && s.data.username &&
-        (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
-      if (valid){ location.replace('dashboard_senapelansatupintu.html'); return; }
-      localStorage.removeItem('app_session_v1');
-    }
-  } catch(_){ localStorage.removeItem('app_session_v1'); }
+  // Siapkan target redirect (validasi same-origin)
+  REDIRECT_TARGET = resolveRedirect();
+  if (REDIRECT_TARGET && REDIRECT_TARGET !== 'dashboard_senapelansatupintu.html') {
+    // Ubah subjudul agar user tahu akan diarahkan ke halaman yang dituju
+    const sub = $('loginSub');
+    if (sub) sub.textContent = 'Masuk untuk melanjutkan ke halaman yang Anda tuju';
+  }
+
+  // Jika sudah punya session valid → langsung ke target
+  const s = Session.all();
+  if (s && s.username){
+    await autoSyncSession();
+    location.replace(REDIRECT_TARGET);
+    return;
+  }
 
   loadBrand();
-  setTimeout(()=> $('username').focus(), 300);
+  loadLoginVideo();
+  loadLoginLinks();
+  loadCaptcha();
+  setTimeout(() => $('username').focus(), 200);
 
-  $('username').addEventListener('keydown', (e)=>{
+  $('username').addEventListener('keydown', (e) => {
     if (e.key === 'Enter'){ e.preventDefault(); $('password').focus(); }
   });
 });

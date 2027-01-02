@@ -3,360 +3,337 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Editor Form — Pusat Data Senapelan</title>
-
-<script>
-(function(){
-  try {
-    const raw = localStorage.getItem('app_session_v1');
-    const s = raw ? JSON.parse(raw) : null;
-    const valid = s && s.data && s.data.username &&
-                  (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
-    if (!valid) {
-      localStorage.removeItem('app_session_v1');
-      document.documentElement.innerHTML = '<head><title>Redirect…</title></head><body></body>';
-      location.replace('loginApp.html');
-    }
-  } catch (_) {
-    localStorage.removeItem('app_session_v1');
-    location.replace('loginApp.html');
-  }
-})();
-</script>
+<title>Editor Form — Senapelan Super App</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
+<link rel="stylesheet" href="shared.css">
 <style>
-:root{
-  --bg:#f6f7fb; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#e0e7ff 0%,transparent 60%),
-            radial-gradient(900px 500px at 110% 10%,#fce7f3 0%,transparent 55%), #f6f7fb;
-  --card:#ffffff; --card-2:#fbfcfe;
-  --border:#e6e8ef; --border-2:#eef0f6;
-  --text:#0f172a; --text-2:#475569; --muted:#94a3b8;
-  --primary:#4f46e5; --primary-2:#6366f1; --primary-soft:#eef2ff;
-  --success:#10b981; --success-soft:#d1fae5;
-  --danger:#ef4444; --danger-soft:#fee2e2;
-  --warn:#f59e0b; --warn-soft:#fef3c7;
-  --info:#2563eb; --info-soft:#dbeafe;
-  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
-  --shadow:0 4px 14px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.04);
-  --shadow-lg:0 20px 50px rgba(15,23,42,.18);
-  --radius:16px; --radius-sm:12px;
-}
-html[data-theme="dark"]{
-  --bg:#0b1020; --bg-grad:radial-gradient(1000px 500px at 10% -10%,#1e1b4b 0%,transparent 60%),
-            radial-gradient(900px 500px at 110% 10%,#3b0764 0%,transparent 55%), #0b1020;
-  --card:#111827; --card-2:#0f172a;
-  --border:#1f2937; --border-2:#1a2231;
-  --text:#e5e7eb; --text-2:#cbd5e1; --muted:#64748b;
-  --primary:#818cf8; --primary-2:#a5b4fc; --primary-soft:#1e1b4b;
-  --success:#34d399; --success-soft:#064e3b;
-  --danger:#f87171; --danger-soft:#450a0a;
-  --warn:#fbbf24; --warn-soft:#451a03;
-  --info:#60a5fa; --info-soft:#1e3a8a;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow:0 6px 20px rgba(0,0,0,.5); --shadow-lg:0 24px 60px rgba(0,0,0,.6);
-}
-*{box-sizing:border-box}
-html,body{height:100%;overflow-x:hidden}
-body{
-  font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:var(--bg-grad);margin:0;color:var(--text);min-height:100vh;
-  transition:background .4s ease,color .3s ease;padding-bottom:40px;
-}
-.wrap{max-width:1400px;margin:0 auto;padding:20px}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px}
 
-/* HEADER */
-.header{display:flex;justify-content:space-between;align-items:flex-start;
-  gap:14px;flex-wrap:wrap;margin-bottom:18px;}
-.header .title-block{display:flex;align-items:center;gap:14px}
-.logo-badge{width:52px;height:52px;border-radius:14px;
-  background:linear-gradient(135deg,var(--primary),#8b5cf6);
-  display:grid;place-items:center;font-size:24px;color:#fff;
-  box-shadow:0 8px 24px rgba(79,70,229,.35);flex-shrink:0;}
-h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
-.sub{font-size:13px;color:var(--text-2);margin-top:4px}
-.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.icon-btn{width:42px;height:42px;border-radius:12px;padding:0;font-size:18px;
-  background:var(--card);border:1px solid var(--border);color:var(--text-2);
-  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-  transition:all .15s;box-shadow:var(--shadow-sm);}
-.icon-btn:hover{background:var(--card-2);color:var(--text)}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .header .title-block{display:flex;align-items:center;gap:14px}
+  .logo-badge{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));
+    display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.35);flex-shrink:0}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .sub{font-size:13px;color:var(--text-2);margin-top:4px}
+  .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .icon-btn{width:42px;height:42px;border-radius:12px;padding:0;font-size:18px;
+    background:var(--glass);border:1px solid var(--stroke);color:var(--text-2);
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+  .icon-btn:hover{border-color:var(--cyan);color:var(--cyan)}
 
-/* BUTTONS */
-button{font-family:inherit;cursor:pointer;border:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;
-  transition:all .15s;white-space:nowrap;}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
-.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px rgba(79,70,229,.45)}
-.btn-secondary{background:var(--card);color:var(--text-2);
-  border:1px solid var(--border);box-shadow:var(--shadow-sm);}
-.btn-secondary:hover:not(:disabled){background:var(--card-2);color:var(--text);border-color:var(--primary)}
-.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-2)}
-.btn-ghost:hover{background:var(--card);color:var(--text)}
-.btn-danger{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;box-shadow:0 6px 18px rgba(239,68,68,.28);}
-.btn-success{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 6px 18px rgba(16,185,129,.28);}
-.btn-warn{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;}
-.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
-.btn-icon{width:36px;height:36px;padding:0;font-size:15px}
-.btn-block{width:100%;justify-content:center}
+  .main-tabs{display:flex;gap:6px;margin-bottom:16px;padding:5px;background:var(--glass-2);border-radius:14px;border:1px solid var(--stroke)}
+  .main-tab{flex:1;padding:13px 16px;border-radius:10px;border:none;background:transparent;color:var(--text-2);
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .main-tab:hover{background:var(--glass);color:var(--text)}
+  .main-tab.active{background:linear-gradient(135deg,var(--cyan),var(--indigo));color:#04121f;box-shadow:0 6px 16px rgba(34,211,238,.35)}
 
-/* MAIN TABS */
-.main-tabs{display:flex;gap:6px;margin-bottom:16px;padding:5px;
-  background:var(--card-2);border-radius:14px;border:1px solid var(--border);}
-.main-tab{flex:1;padding:13px 16px;border-radius:10px;border:none;
-  background:transparent;color:var(--text-2);font-size:14px;font-weight:700;
-  cursor:pointer;font-family:inherit;transition:all .15s;
-  display:flex;align-items:center;justify-content:center;gap:8px;}
-.main-tab:hover{background:var(--card);color:var(--text)}
-.main-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35);}
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .search-wrap{position:relative;flex:1;min-width:180px}
+  .search-wrap input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);
+    background:var(--glass);color:var(--text);font-size:14px;font-family:inherit}
+  .search-wrap input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+  .toolbar select{
+    padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);
+    background:var(--glass);color:var(--text);font-size:13px;font-family:inherit;
+    cursor:pointer;min-width:160px;
+  }
+  .toolbar select:focus{outline:none;border-color:var(--cyan)}
 
-.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
-.search-wrap{position:relative;flex:1;min-width:200px}
-.search-wrap input{width:100%;padding:12px 14px;border-radius:12px;
-  border:1px solid var(--border);background:var(--card);color:var(--text);
-  font-size:14px;font-family:inherit;box-shadow:var(--shadow-sm);}
-.search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+  .group-wrap{margin-bottom:16px;background:var(--glass);border:1px solid var(--stroke);border-radius:14px;overflow:hidden}
+  .group-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--glass-2);cursor:pointer;transition:background .15s}
+  .group-head:hover{background:rgba(120,180,255,.08)}
+  .group-head .g-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--text)}
+  .group-head .g-meta{font-size:12px;color:var(--muted);font-weight:600;background:var(--glass);padding:4px 10px;border-radius:999px;border:1px solid var(--stroke)}
+  .group-head .g-arrow{transition:transform .3s;font-size:14px;color:var(--muted)}
+  .group-wrap.collapsed .g-arrow{transform:rotate(-90deg)}
+  .group-wrap.collapsed .group-body{display:none}
+  .group-body{display:flex;flex-direction:column;gap:10px;padding:14px}
 
-/* GROUP HIRARKI */
-.group-wrap{margin-bottom:16px;background:var(--card);border:1px solid var(--border);
-  border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
-.group-head{display:flex;justify-content:space-between;align-items:center;
-  padding:16px 20px;background:var(--card-2);cursor:pointer;transition:background .15s}
-.group-head:hover{background:var(--border-2)}
-.group-head .g-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--text)}
-.group-head .g-meta{font-size:12px;color:var(--muted);font-weight:600;background:var(--card);padding:4px 10px;border-radius:999px;border:1px solid var(--border)}
-.group-head .g-arrow{transition:transform .3s;font-size:14px;color:var(--muted)}
-.group-wrap.collapsed .g-arrow{transform:rotate(-90deg)}
-.group-wrap.collapsed .group-body{display:none}
-.group-body{display:flex;flex-direction:column;gap:10px;padding:14px}
+  .form-card{display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--glass);
+    border:1px solid var(--stroke);border-radius:12px;transition:all .15s;cursor:pointer}
+  .form-card:hover{box-shadow:var(--shadow);border-color:var(--cyan)}
+  .form-card .thumb{width:72px;height:72px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg, rgba(34,211,238,.25), rgba(99,102,241,.25));display:grid;place-items:center;font-size:30px;overflow:hidden}
+  .form-card .thumb img{width:100%;height:100%;object-fit:cover}
+  .form-card .info{flex:1;min-width:0}
+  .form-card .info h3{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.3}
+  .form-card .info .meta{font-size:12.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .form-card .info .meta b{color:var(--text-2);font-weight:600}
+  .form-card .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .form-card .actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
 
-/* FORM CARDS */
-.form-list{display:flex;flex-direction:column;gap:12px}
-.form-card{display:flex;align-items:flex-start;gap:16px;padding:16px;
-  background:var(--card);border:1px solid var(--border);border-radius:12px;
-  transition:all .15s;cursor:pointer;}
-.form-card:hover{box-shadow:var(--shadow);border-color:var(--primary)}
-.form-card .thumb{width:72px;height:72px;border-radius:10px;flex-shrink:0;
-  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;
-  font-size:30px;overflow:hidden;}
-html[data-theme="dark"] .form-card .thumb{background:linear-gradient(135deg,#3730a3,#6b21a8)}
-.form-card .thumb img{width:100%;height:100%;object-fit:cover}
-.form-card .info{flex:1;min-width:0}
-.form-card .info h3{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.3}
-.form-card .info .meta{font-size:12.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-.form-card .info .meta span{display:inline-flex;align-items:center;gap:4px}
-.form-card .info .meta b{color:var(--text-2);font-weight:600}
-.form-card .badges{display:flex;gap:6px;flex-wrap:wrap}
-.form-card .actions{display:flex;gap:6px;flex-shrink:0}
+  .badge.pub{background:rgba(52,211,153,.14);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+  .badge.draft{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.35)}
+  .badge.verif{background:rgba(34,211,238,.14);color:var(--cyan);border-color:rgba(34,211,238,.35)}
+  .badge.st-wait{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.35)}
+  .badge.st-ok{background:rgba(52,211,153,.14);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+  .badge.st-rev{background:rgba(251,113,133,.14);color:var(--danger);border-color:rgba(251,113,133,.35)}
+  .badge.st-none{background:rgba(251,113,133,.14);color:var(--danger);border-color:rgba(251,113,133,.35)}
+  .badge.creator{background:rgba(99,102,241,.18);color:#a5b4fc;border-color:rgba(99,102,241,.4)}
+  .badge.tahun{background:rgba(139,92,246,.16);color:#c4b5fd;border-color:rgba(139,92,246,.4)}
+  .badge.kategori{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.35)}
+  .badge.poin{background:rgba(52,211,153,.14);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+  .badge.usertarget{background:rgba(34,211,238,.14);color:var(--cyan);border-color:rgba(34,211,238,.35)}
 
-/* BADGES */
-.badge{display:inline-flex;align-items:center;gap:5px;
-  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
-.badge.pub{background:var(--success-soft);color:var(--success)}
-.badge.draft{background:var(--warn-soft);color:var(--warn)}
-.badge.verif{background:var(--info-soft);color:var(--info)}
-.badge.st-wait{background:var(--warn-soft);color:var(--warn)}
-.badge.st-ok{background:var(--success-soft);color:var(--success)}
-.badge.st-rev{background:var(--danger-soft);color:var(--danger)}
-.badge.st-none{background:var(--danger-soft);color:var(--danger)} /* Belum verifikasi merah */
+  .loading-box{text-align:center;padding:40px 20px;color:var(--text-2);font-size:13px}
 
-/* EMPTY */
-.empty{text-align:center;padding:60px 20px;color:var(--text-2);
-  background:var(--card);border-radius:var(--radius);border:1px dashed var(--border)}
-.empty .ico{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;
-  background:var(--primary-soft);display:grid;place-items:center;font-size:32px;}
-.empty h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--text)}
-.empty p{margin:0;font-size:13px;color:var(--muted);max-width:400px;margin:0 auto}
+  .field-item{background:var(--glass-2);border:1px solid var(--stroke);border-radius:12px;padding:14px;margin-bottom:10px}
+  .field-item .f-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+  .field-item .f-num{background:rgba(34,211,238,.18);color:var(--cyan);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}
+  .field-item .f-actions{display:flex;gap:4px}
+  .field-item .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .field-item .row.one{grid-template-columns:1fr}
+  .field-item .row.three{grid-template-columns:1fr 1fr 1fr}
+  .field-item .row label{font-size:10.5px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
+  .field-item .row input,.field-item .row select,.field-item .row textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--stroke);background:var(--glass);color:var(--text);font-size:13px;font-family:inherit}
+  .field-item .opts-wrap,.field-item .up-wrap,.field-item .peta-wrap,.field-item .dd-wrap{margin-top:6px;display:none}
+  .field-item .opts-wrap.show,.field-item .peta-wrap.show,.field-item .dd-wrap.show{display:block}
+  .field-item .up-wrap.show{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field-item .peta-wrap.show{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 
-/* MODALS */
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  display:none;align-items:center;justify-content:center;
-  z-index:100;padding:20px;animation:fadeIn .18s ease;}
-.modal-bg.show{display:flex}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{background:var(--card);border-radius:20px;width:100%;max-width:760px;
-  max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);
-  border:1px solid var(--border);animation:slideUp .22s cubic-bezier(.2,.8,.2,1);}
-.modal-lg{max-width:1050px}
-.modal-xl{max-width:1200px}
-@keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.modal-head{display:flex;justify-content:space-between;align-items:center;
-  padding:20px 24px;border-bottom:1px solid var(--border);
-  position:sticky;top:0;background:var(--card);z-index:5;border-radius:20px 20px 0 0;}
-.modal-head h2{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
-.close-x{background:var(--border-2);color:var(--text-2);border:none;
-  width:34px;height:34px;padding:0;border-radius:9px;font-size:15px;
-  display:grid;place-items:center;cursor:pointer;}
-.close-x:hover{background:var(--border);color:var(--text)}
-.modal-body{padding:22px 24px}
-.modal-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
-  padding:16px 24px;border-top:1px solid var(--border);
-  position:sticky;bottom:0;background:var(--card);border-radius:0 0 20px 20px;}
+  .dd-panel{padding:10px 12px;border-radius:10px;background:var(--glass);border:1px dashed var(--stroke);margin-top:4px}
+  .dd-panel .dd-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+  .dd-panel .dd-row:last-child{margin-bottom:0}
+  .dd-panel .dd-col{flex:1;min-width:140px}
+  .dd-panel .dd-col label{font-size:10px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
+  .dd-panel select,.dd-panel input,.dd-panel textarea{width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--stroke);background:var(--glass-2);color:var(--text);font-size:12.5px;font-family:inherit}
+  .dd-panel .dd-picked{
+    display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;
+    padding:6px 8px;border-radius:8px;background:var(--glass-2);border:1px solid var(--stroke);
+    font-size:11.5px;color:var(--text-2);min-height:32px;align-items:center;
+  }
+  .dd-panel .dd-picked .chip{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;
+    background:rgba(34,211,238,.16);color:var(--cyan);border:1px solid rgba(34,211,238,.35);
+  }
+  .dd-panel .dd-picked .chip button{background:transparent;border:none;color:inherit;cursor:pointer;font-size:10px;padding:0;font-weight:800}
+  .dd-panel .dd-hint{font-size:10.5px;color:var(--muted);margin-top:4px}
 
-/* FORMS */
-.fg{margin-bottom:16px}
-.fg label{display:block;font-size:11.5px;font-weight:600;color:var(--text-2);
-  margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase;}
-.fg label .req{color:var(--danger);margin-left:2px}
-.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border-radius:10px;
-  border:1px solid var(--border);background:var(--card-2);
-  color:var(--text);font-size:14px;font-family:inherit;transition:all .15s;}
-.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);
-  background:var(--card);box-shadow:0 0 0 4px rgba(79,70,229,.12);}
-.fg textarea{resize:vertical;min-height:70px}
-.fg .hint{font-size:11.5px;color:var(--muted);margin-top:5px;display:block}
-.fg input[readonly],.fg select[disabled]{background:var(--border-2);color:var(--muted);cursor:not-allowed}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid-2 .full{grid-column:1/-1}
-@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+  .poin-badge{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;
+    background:rgba(52,211,153,.14);color:var(--emerald);
+    border:1px solid rgba(52,211,153,.35);
+  }
 
-/* BUILDER FIELDS */
-.field-item{background:var(--card-2);border:1px solid var(--border);
-  border-radius:12px;padding:14px;margin-bottom:10px;}
-.field-item .f-head{display:flex;justify-content:space-between;align-items:center;
-  margin-bottom:10px;gap:8px;}
-.field-item .f-num{background:var(--primary-soft);color:var(--primary);
-  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
-  font-size:12px;font-weight:800;flex-shrink:0;}
-.field-item .f-actions{display:flex;gap:4px}
-.field-item .f-actions .btn{width:30px;height:30px;padding:0;font-size:13px}
-.field-item .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
-.field-item .row.one{grid-template-columns:1fr}
-.field-item .row.three{grid-template-columns:1fr 1fr 1fr}
-@media(max-width:600px){.field-item .row,.field-item .row.three{grid-template-columns:1fr}}
-.field-item .row label{font-size:10.5px;font-weight:700;color:var(--text-2);
-  text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
-.field-item .row input,.field-item .row select,.field-item .row textarea{
-  width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);
-  background:var(--card);color:var(--text);font-size:13px;font-family:inherit;}
-.field-item .opts-wrap,.field-item .up-wrap,.field-item .peta-wrap{margin-top:6px;display:none}
-.field-item .opts-wrap.show,.field-item .up-wrap.show,.field-item .peta-wrap.show{display:block}
-.field-item .up-wrap.show{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field-item .peta-wrap.show{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .thumb-up{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .thumb-prev{width:80px;height:80px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg, rgba(34,211,238,.25), rgba(99,102,241,.25));
+    display:grid;place-items:center;font-size:30px;overflow:hidden;cursor:pointer;border:2px dashed var(--stroke)}
+  .thumb-prev img{width:100%;height:100%;object-fit:cover}
+  .thumb-prev.filled{border-style:solid}
+  .thumb-info{font-size:12px;color:var(--muted)}
 
-.thumb-up{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.thumb-prev{width:80px;height:80px;border-radius:12px;flex-shrink:0;
-  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;
-  font-size:30px;overflow:hidden;cursor:pointer;border:2px dashed var(--border)}
-html[data-theme="dark"] .thumb-prev{background:linear-gradient(135deg,#3730a3,#6b21a8)}
-.thumb-prev img{width:100%;height:100%;object-fit:cover}
-.thumb-prev.filled{border-style:solid}
-.thumb-info{font-size:12px;color:var(--muted)}
+  .fill-form .form-field{margin-bottom:16px;padding:14px;background:var(--glass-2);border-radius:10px;border:1px solid var(--stroke)}
+  .fill-form .form-field .lbl{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
+  .fill-form .form-field .req{color:var(--danger);margin-left:2px}
+  .fill-form .form-field input,.fill-form .form-field select,.fill-form .form-field textarea{
+    width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--stroke);
+    background:var(--glass);color:var(--text);font-size:14px;font-family:inherit}
+  .fill-form .form-field textarea{resize:vertical;min-height:80px}
 
-/* FILL FORM */
-.fill-form .form-field{margin-bottom:16px;padding:14px;background:var(--card-2);
-  border-radius:10px;border:1px solid var(--border-2);}
-.fill-form .form-field .lbl{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
-.fill-form .form-field .req{color:var(--danger);margin-left:2px}
-.fill-form .form-field input,.fill-form .form-field select,.fill-form .form-field textarea{
-  width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);
-  background:var(--card);color:var(--text);font-size:14px;font-family:inherit;}
-.fill-form .form-field textarea{resize:vertical;min-height:80px}
-.fill-form .form-field .hint{font-size:11px;color:var(--muted);margin-top:4px;display:block}
+  .upload-area{border:2px dashed var(--stroke);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--glass)}
+  .upload-area:hover{border-color:var(--cyan);background:rgba(34,211,238,.06)}
+  .upload-area .big{font-size:32px;margin-bottom:6px}
+  .upload-area .txt{font-size:12px;color:var(--muted)}
+  .file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .file-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--glass);border-radius:8px;border:1px solid var(--stroke);font-size:12.5px}
+  .file-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .file-item .del{background:transparent;color:var(--danger);border:none;padding:4px 8px;cursor:pointer;font-size:14px;border-radius:6px}
+  .file-item .del:hover{background:rgba(251,113,133,.14)}
 
-.upload-area{border:2px dashed var(--border);border-radius:10px;padding:20px;
-  text-align:center;cursor:pointer;transition:all .15s;background:var(--card);}
-.upload-area:hover{border-color:var(--primary);background:var(--primary-soft)}
-.upload-area .big{font-size:32px;margin-bottom:6px}
-.upload-area .txt{font-size:12px;color:var(--muted)}
-.file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
-.file-item{display:flex;justify-content:space-between;align-items:center;
-  padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--border-2);
-  font-size:12.5px;}
-.file-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.file-item .del{background:transparent;color:var(--danger);border:none;
-  padding:4px 8px;cursor:pointer;font-size:14px;border-radius:6px;}
-.file-item .del:hover{background:var(--danger-soft)}
+  .peta-toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .peta-toggle{padding:6px 12px;border-radius:8px;border:1px solid var(--stroke);background:var(--glass);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer}
+  .peta-toggle.active{background:var(--cyan);color:#04121f;border-color:transparent}
+  .peta-gps{background:linear-gradient(135deg,#059669,#10b981)!important;color:#fff!important;border-color:transparent!important;font-weight:700}
+  .peta-map{width:100%;height:280px;border-radius:10px;overflow:hidden;border:1px solid var(--stroke)}
+  .peta-coord{font-family:monospace;font-size:11px;color:var(--muted);margin-top:6px;display:block}
 
-/* PETA */
-.peta-toolbar{display:flex;gap:6px;margin-bottom:8px}
-.peta-toggle{padding:6px 12px;border-radius:8px;border:1px solid var(--border);
-  background:var(--card);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;}
-.peta-toggle.active{background:var(--primary);color:#fff;border-color:transparent}
-.peta-map{width:100%;height:280px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
-.peta-coord{font-family:monospace;font-size:11px;color:var(--muted);margin-top:6px;display:block}
+  .peta-thumb{width:120px;height:80px;border-radius:8px;overflow:hidden;border:1px solid var(--stroke);cursor:pointer;position:relative;background:#eee}
+  .peta-thumb .leaflet-container{width:120px;height:80px}
+  .peta-thumb .coord-label{position:absolute;bottom:0;left:0;right:0;background:rgba(5,11,24,.75);color:#fff;font-size:9px;padding:2px 4px;text-align:center;z-index:500}
+  .peta-thumb-empty{width:120px;height:80px;border-radius:8px;border:1px dashed var(--stroke);display:grid;place-items:center;font-size:10px;color:var(--muted);background:var(--glass-2)}
 
-.peta-thumb{width:120px;height:80px;border-radius:8px;overflow:hidden;border:1px solid var(--border);
-  cursor:pointer;position:relative;background:#eee}
-.peta-thumb .leaflet-container{width:120px;height:80px}
-.peta-thumb .coord-label{position:absolute;bottom:0;left:0;right:0;
-  background:rgba(15,23,42,.75);color:#fff;font-size:9px;padding:2px 4px;
-  text-align:center;z-index:500}
-.peta-thumb-empty{width:120px;height:80px;border-radius:8px;border:1px dashed var(--border);
-  display:grid;place-items:center;font-size:10px;color:var(--muted);background:var(--card-2)}
+  .table-wrap{overflow-x:auto;width:100%;border-radius:10px;border:1px solid var(--stroke)}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+  thead th{background:var(--glass-2);color:var(--text-2);padding:12px 14px;text-align:left;white-space:nowrap;font-weight:600;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid var(--stroke)}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--stroke);color:var(--text);vertical-align:middle}
+  tbody tr:hover td{background:var(--glass-2)}
 
-/* TABLE DATA */
-.table-wrap{overflow-x:auto;width:100%;border-radius:10px;border:1px solid var(--border)}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-thead th{background:var(--card-2);color:var(--text-2);padding:12px 14px;
-  text-align:left;white-space:nowrap;font-weight:600;font-size:11.5px;
-  letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid var(--border);}
-tbody td{padding:11px 14px;border-bottom:1px solid var(--border-2);
-  color:var(--text);vertical-align:middle;}
-tbody tr:hover td{background:var(--card-2)}
+  .log-list{display:flex;flex-direction:column;gap:8px}
+  .log-item{display:flex;gap:12px;padding:12px 14px;border-radius:10px;background:var(--glass);border:1px solid var(--stroke);font-size:12.5px}
+  .log-item .log-ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;background:rgba(34,211,238,.18);color:var(--cyan);display:grid;place-items:center;font-size:16px}
+  .log-item .log-body{flex:1;min-width:0}
+  .log-item .log-body .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+  .log-item .log-body .uname{font-weight:700;color:var(--text)}
+  .log-item .log-body .badge-act{font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;background:rgba(34,211,238,.18);color:var(--cyan);text-transform:uppercase}
+  .log-item .log-body .badge-act.ok{background:rgba(52,211,153,.18);color:var(--emerald)}
+  .log-item .log-body .badge-act.err{background:rgba(251,113,133,.18);color:var(--danger)}
+  .log-item .log-body .time{margin-left:auto;font-size:11px;color:var(--muted)}
+  .log-item .log-body .detail{color:var(--text-2);margin-top:2px}
+  .log-item .log-body .form-tag{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--glass-2);border:1px solid var(--stroke);font-size:10.5px;color:var(--text-2);margin-left:6px}
 
-/* LOG */
-.log-list{display:flex;flex-direction:column;gap:8px}
-.log-item{display:flex;gap:12px;padding:12px 14px;border-radius:10px;
-  background:var(--card);border:1px solid var(--border-2);font-size:12.5px;}
-.log-item .log-ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;
-  background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:16px;}
-.log-item .log-body{flex:1;min-width:0}
-.log-item .log-body .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
-.log-item .log-body .uname{font-weight:700;color:var(--text)}
-.log-item .log-body .badge-act{font-size:10px;font-weight:800;padding:2px 8px;
-  border-radius:6px;background:var(--primary-soft);color:var(--primary);text-transform:uppercase;}
-.log-item .log-body .badge-act.ok{background:var(--success-soft);color:var(--success)}
-.log-item .log-body .badge-act.err{background:var(--danger-soft);color:var(--danger)}
-.log-item .log-body .time{margin-left:auto;font-size:11px;color:var(--muted)}
-.log-item .log-body .detail{color:var(--text-2);margin-top:2px}
-.log-item .log-body .form-tag{display:inline-block;padding:1px 7px;border-radius:5px;
-  background:var(--card-2);border:1px solid var(--border-2);font-size:10.5px;color:var(--text-2);margin-left:6px;}
+  .detail-row{display:grid;grid-template-columns:180px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--stroke);font-size:13px}
+  .detail-row:last-child{border-bottom:none}
+  .detail-row .lbl{font-weight:700;color:var(--text-2)}
+  .detail-row .val{color:var(--text);word-break:break-word}
 
-.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;
-  border-radius:14px;color:#fff;font-size:14px;font-weight:600;
-  opacity:0;transform:translateY(20px) scale(.95);
-  transition:all .3s cubic-bezier(.2,.8,.2,1);
-  z-index:200;max-width:400px;box-shadow:var(--shadow-lg);
-  display:flex;align-items:center;gap:10px;pointer-events:none;}
-.toast.show{opacity:1;transform:translateY(0) scale(1)}
-.toast .ico{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);
-  display:grid;place-items:center;font-size:13px;flex-shrink:0;}
-.toast.success{background:linear-gradient(135deg,#059669,#10b981)}
-.toast.error{background:linear-gradient(135deg,#dc2626,#ef4444)}
-.toast.info{background:linear-gradient(135deg,#2563eb,#4f46e5)}
-.toast.warn{background:linear-gradient(135deg,#f59e0b,#f97316)}
+  .thumb-cell{
+    width:44px;height:44px;border-radius:8px;overflow:hidden;
+    border:1px solid var(--stroke);cursor:pointer;
+    display:inline-block;vertical-align:middle;background:var(--glass-2);
+    transition:transform .15s;margin:2px;
+  }
+  .thumb-cell:hover{transform:scale(1.08);border-color:var(--cyan)}
+  .thumb-cell img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb-more{
+    display:inline-block;margin-left:4px;font-size:10px;font-weight:800;
+    color:var(--cyan);cursor:pointer;vertical-align:middle;
+  }
+  .attach-link{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 8px;
+    border-radius:7px;background:var(--glass-2);border:1px solid var(--stroke);
+    color:var(--cyan);font-size:11px;font-weight:700;text-decoration:none;
+    margin:2px 2px 2px 0;
+  }
+  .attach-link:hover{background:rgba(34,211,238,.14)}
 
-.spinner{width:34px;height:34px;border:3px solid var(--border);
-  border-top-color:var(--primary);border-radius:50%;
-  animation:spin 1s linear infinite;margin:0 auto 12px;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading-box{text-align:center;padding:40px 20px;color:var(--text-2);font-size:13px}
+  #lightbox{
+    position:fixed;inset:0;background:rgba(5,11,24,.9);
+    backdrop-filter:blur(8px);z-index:9999;
+    display:none;align-items:center;justify-content:center;padding:24px;
+  }
+  #lightbox.show{display:flex}
+  #lightbox img{
+    max-width:92vw;max-height:88vh;border-radius:12px;
+    box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain;
+  }
+  #lightbox .lb-close{
+    position:absolute;top:20px;right:24px;width:44px;height:44px;
+    border-radius:50%;background:var(--glass);border:1px solid var(--stroke);
+    color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;
+  }
+  #lightbox .lb-close:hover{border-color:var(--cyan);color:var(--cyan)}
+  #lightbox .lb-open{
+    position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+    padding:10px 18px;border-radius:10px;background:var(--glass);
+    border:1px solid var(--stroke);color:var(--cyan);font-size:12.5px;
+    font-weight:700;text-decoration:none;
+  }
 
-.detail-row{display:grid;grid-template-columns:180px 1fr;gap:8px;
-  padding:10px 0;border-bottom:1px solid var(--border-2);font-size:13px;}
-.detail-row:last-child{border-bottom:none}
-.detail-row .lbl{font-weight:700;color:var(--text-2)}
-.detail-row .val{color:var(--text);word-break:break-word}
+  .pick-list{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .pick-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:10px;background:var(--glass-2);border:1px solid var(--stroke);
+    cursor:pointer;transition:all .12s;
+  }
+  .pick-item:hover{border-color:rgba(34,211,238,.35)}
+  .pick-item.selected{background:rgba(34,211,238,.10);border-color:rgba(34,211,238,.5)}
+  .pick-item input{accent-color:var(--cyan);cursor:pointer;flex-shrink:0}
+  .pick-item .pi-meta{flex:1;min-width:0}
+  .pick-item .pi-meta .pi-title{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pick-item .pi-meta .pi-sub{font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-@media(max-width:768px){
-  .wrap{padding:14px}
-  h1{font-size:18px}
-  .logo-badge{width:44px;height:44px;font-size:20px}
-  .form-card{flex-wrap:wrap}
-  .form-card .actions{width:100%;justify-content:flex-end}
-  .main-tab{font-size:12px;padding:11px 8px}
-  .detail-row{grid-template-columns:1fr}
-}
+  .link-box{
+    padding:12px 14px;border-radius:12px;background:var(--glass-2);
+    border:1px solid var(--stroke);font-family:monospace;font-size:12px;
+    word-break:break-all;color:var(--cyan);
+  }
+  .link-toggle{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+  .link-toggle input[type="checkbox"]{width:18px;height:18px;accent-color:var(--cyan);cursor:pointer}
+
+  /* ===== JUDUL BAKU ===== */
+  .judul-row{display:flex;gap:8px;align-items:stretch}
+  .judul-row input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--text);font-size:13.5px;font-family:inherit}
+  html[data-theme="light"] .judul-row input{background:rgba(255,255,255,.6)}
+  .judul-row input:focus{outline:none;border-color:var(--cyan);background:rgba(34,211,238,.06);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+  .judul-row .btn-icon-sq{
+    width:46px;padding:0;border-radius:12px;border:1px solid var(--stroke);
+    background:var(--glass);color:var(--text-2);font-size:18px;cursor:pointer;
+    display:grid;place-items:center;transition:all .15s;flex-shrink:0;
+  }
+  .judul-row .btn-icon-sq:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  .jb-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border-radius:10px;background:var(--glass-2);border:1px solid var(--stroke);
+    margin-bottom:6px;cursor:pointer;transition:all .12s;
+  }
+  .jb-item:hover{border-color:var(--cyan)}
+  .jb-item .jb-meta{flex:1;min-width:0}
+  .jb-item .jb-meta .jb-title{font-size:13px;font-weight:700;color:var(--text);word-break:break-word}
+  .jb-item .jb-meta .jb-sub{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+  .jb-item .jb-actions{display:flex;gap:4px;flex-shrink:0}
+  .jb-item .jb-actions button{
+    border:1px solid var(--stroke);background:var(--glass);color:var(--text-2);
+    border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;font-family:inherit;
+  }
+  .jb-item .jb-actions button:hover{border-color:var(--cyan);color:var(--cyan)}
+  .jb-item.nonaktif{opacity:.55}
+
+  .mp-wrap{position:relative;margin-bottom:4px}
+  .mp-trigger{
+    width:100%;min-height:44px;padding:8px 12px;border-radius:11px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.04);
+    color:var(--text);font-size:12.5px;font-family:inherit;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    cursor:pointer;transition:all .15s;text-align:left;
+  }
+  html[data-theme="light"] .mp-trigger{background:rgba(255,255,255,.6)}
+  .mp-trigger:hover{border-color:var(--cyan)}
+  .mp-trigger.open{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+  .mp-trigger .mp-placeholder{color:var(--muted);font-size:12px}
+  .mp-trigger .mp-chip{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;
+    background:rgba(34,211,238,.16);color:var(--cyan);
+    border:1px solid rgba(34,211,238,.35);
+  }
+  .mp-trigger .mp-chip button{background:transparent;border:none;color:inherit;cursor:pointer;font-size:11px;padding:0;font-weight:800}
+  .mp-trigger .mp-arrow{margin-left:auto;font-size:11px;color:var(--muted);flex-shrink:0}
+  .mp-dropdown{
+    position:absolute;left:0;right:0;top:calc(100% + 4px);
+    background:var(--glass);border:1px solid var(--stroke);border-radius:12px;
+    box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    z-index:60;max-height:240px;overflow-y:auto;display:none;
+    padding:6px;
+  }
+  .mp-dropdown.show{display:block}
+  .mp-search{
+    width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04);color:var(--text);font-size:12px;
+    font-family:inherit;margin-bottom:6px;
+  }
+  html[data-theme="light"] .mp-search{background:rgba(255,255,255,.6)}
+  .mp-search:focus{outline:none;border-color:var(--cyan)}
+  .mp-opt{
+    display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;
+    font-size:12.5px;color:var(--text-2);cursor:pointer;transition:background .12s;
+  }
+  .mp-opt:hover{background:var(--glass-2);color:var(--text)}
+  .mp-opt.selected{background:rgba(34,211,238,.12);color:var(--cyan);font-weight:700}
+  .mp-opt input{accent-color:var(--cyan);cursor:pointer;flex-shrink:0}
+  .mp-opt .sub{font-size:10.5px;color:var(--muted);margin-left:auto}
+  .mp-empty{padding:10px;text-align:center;font-size:11.5px;color:var(--muted)}
+
+  @media(max-width:768px){
+    .wrap{padding:14px}
+    h1{font-size:18px}
+    .logo-badge{width:44px;height:44px;font-size:20px}
+    .form-card{flex-wrap:wrap}
+    .form-card .actions{width:100%;justify-content:flex-end}
+    .main-tab{font-size:12px;padding:11px 8px}
+    .detail-row{grid-template-columns:1fr}
+    .field-item .row{grid-template-columns:1fr}
+    .field-item .row.three{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
@@ -372,28 +349,20 @@ tbody tr:hover td{background:var(--card-2)}
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
-      <button class="btn btn-secondary" onclick="reloadPage()" title="Muat ulang">
-        <span>🔄</span> Refresh
-      </button>
-      <button class="btn btn-danger btn-sm" onclick="logout()" title="Keluar">
-        <span>⏻</span> Logout
-      </button>
+      <button class="btn btn-secondary" onclick="reloadPage()" title="Muat ulang"><span>🔄</span> Refresh</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()" title="Keluar"><span>⏻</span> Logout</button>
     </div>
   </div>
 
   <div id="loading" class="loading-box">
-    <div class="spinner"></div>
+    <div class="spinner" style="margin:0 auto 12px"></div>
     <div>Memuat data form…</div>
   </div>
 
   <div id="mainContent" style="display:none">
     <div class="main-tabs">
-      <button class="main-tab active" data-main-tab="forms" onclick="switchMainTab('forms')">
-        📋 Daftar Form
-      </button>
-      <button class="main-tab" data-main-tab="log" id="tabLogBtn" onclick="switchMainTab('log')" style="display:none">
-        📜 Log Aktivitas
-      </button>
+      <button class="main-tab active" data-main-tab="forms" onclick="switchMainTab('forms')">📋 Daftar Form</button>
+      <button class="main-tab" data-main-tab="log" id="tabLogBtn" onclick="switchMainTab('log')" style="display:none">📜 Log Aktivitas</button>
     </div>
 
     <div id="tabForms">
@@ -401,10 +370,14 @@ tbody tr:hover td{background:var(--card-2)}
         <div class="search-wrap">
           <input id="search" placeholder="Cari judul form…" autocomplete="off"/>
         </div>
+        <select id="filterTahun" onchange="renderGroupedForms()">
+          <option value="">📅 Semua Tahun</option>
+        </select>
+        <select id="filterKategori" onchange="renderGroupedForms()">
+          <option value="">📂 Semua Kategori</option>
+        </select>
         <span class="badge pub" id="totalForm">0 form</span>
-        <button class="btn btn-primary" id="btnAdd" onclick="openFormBuilder()" style="display:none">
-          <span>➕</span> Buat Form Baru
-        </button>
+        <button class="btn btn-primary" id="btnAdd" onclick="openFormBuilder()" style="display:none"><span>➕</span> Buat Form Baru</button>
       </div>
       <div id="formGroupedList"></div>
     </div>
@@ -424,14 +397,19 @@ tbody tr:hover td{background:var(--card-2)}
 <div class="modal-bg" id="modalBuilder">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <h2><span id="builderIcon">➕</span> <span id="builderTitle">Buat Form Baru</span></h2>
+      <h3><span id="builderIcon">➕</span> <span id="builderTitle">Buat Form Baru</span></h3>
       <button class="close-x" onclick="closeBuilder()">✕</button>
     </div>
     <div class="modal-body">
-      <div class="grid-2">
+      <div class="form-grid">
         <div class="fg full">
           <label>Judul Form <span class="req">*</span></label>
-          <input id="bJudul" placeholder="Contoh: Pendataan Barang Milik Daerah 2025"/>
+          <div class="judul-row">
+            <input id="bJudul" placeholder="Contoh: Pendataan Barang Milik Daerah 2025"/>
+            <button type="button" class="btn-icon-sq" id="btnPickJudul" onclick="openJudulPicker()" title="Pilih dari judul baku">📋</button>
+            <button type="button" class="btn-icon-sq" id="btnTetapkanJudul" onclick="tetapkanJudul()" title="Tetapkan sebagai judul baku">📌</button>
+          </div>
+          <span class="hint" id="judulHint">Ketik manual, pilih dari judul baku (📋), atau tetapkan judul baru (📌).</span>
         </div>
         <div class="fg full">
           <label>Deskripsi Form</label>
@@ -449,6 +427,14 @@ tbody tr:hover td{background:var(--card-2)}
           </div>
         </div>
         <div class="fg">
+          <label>Tahun Form <span class="req">*</span></label>
+          <select id="bTahun"></select>
+        </div>
+        <div class="fg">
+          <label>Kategori Form <span class="req">*</span></label>
+          <select id="bKategori"></select>
+        </div>
+        <div class="fg">
           <label>Instansi Target <span class="req">*</span></label>
           <select id="bInstansi"></select>
         </div>
@@ -459,10 +445,20 @@ tbody tr:hover td{background:var(--card-2)}
             <option value="1">Ya</option>
           </select>
         </div>
+        <div class="fg">
+          <label>Poin Dasar Form</label>
+          <input id="bPoinDasar" type="number" min="0" value="1" placeholder="Default 1"/>
+          <span class="hint">Poin yang didapat pengisi saat submit final.</span>
+        </div>
+        <div class="fg full" style="position:relative">
+          <label>User Target (opsional)</label>
+          <div class="mp-wrap" id="bUserTarget"></div>
+          <span class="hint" id="bUserTargetHint">Kosongkan = semua pegawai di instansi target boleh mengisi.</span>
+        </div>
 
         <div class="fg full" id="verifWrap" style="display:none">
-          <div style="padding:10px 14px;background:var(--info-soft);border-radius:8px;font-size:12px;color:var(--info);margin-bottom:12px">
-            ℹ️ Verifikator 1 dipilih manual. Verifikator 2 & 3 akan <b>terkunci otomatis</b> saat user mengisi form (menyesuaikan Lurah/Camat instansi penginput).
+          <div style="padding:10px 14px;background:rgba(34,211,238,.12);border-radius:8px;font-size:12px;color:var(--cyan);margin-bottom:12px">
+            ℹ️ Verifikator 1 dipilih manual. Verifikator 2 & 3 akan <b>terkunci otomatis</b> saat user mengisi form.
           </div>
           <label>Verifikator 1 (bebas)</label>
           <select id="bVerif1"></select>
@@ -476,7 +472,7 @@ tbody tr:hover td{background:var(--card-2)}
         </div>
       </div>
 
-      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0"/>
+      <hr style="border:none;border-top:1px solid var(--stroke);margin:20px 0"/>
       <h3 style="margin:0 0 12px;font-size:15px;font-weight:700">🧩 Field Isian Form</h3>
       <div id="fieldsWrap"></div>
       <button class="btn btn-secondary btn-block" onclick="addField()" style="margin-top:8px">➕ Tambah Field</button>
@@ -489,11 +485,87 @@ tbody tr:hover td{background:var(--card-2)}
   </div>
 </div>
 
+<!-- MODAL: PICKER DATA (Dropdown Otomatis) -->
+<div class="modal-bg" id="modalPickData">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3>📋 Pilih Data untuk Opsi Dropdown</h3>
+      <button class="close-x" onclick="closePickData()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12.5px;color:var(--text-2);margin-bottom:10px" id="pickDataInfo">Pilih data yang akan dijadikan opsi dropdown.</div>
+      <input id="pickSearch" class="search-input" placeholder="Cari data…" oninput="renderPickDataList()" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--stroke);background:var(--glass);color:var(--text);font-size:13px;font-family:inherit"/>
+      <div class="pick-list" id="pickDataList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closePickData()">Batal</button>
+      <button class="btn btn-primary" onclick="konfirmasiPickData()">✓ Gunakan Pilihan (<span id="pickCount">0</span>)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PICKER JUDUL BAKU -->
+<div class="modal-bg" id="modalJudulPicker">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3>📋 Pilih Judul Baku</h3>
+      <button class="close-x" onclick="closeJudulPicker()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input id="jbSearch" placeholder="Cari judul baku…" oninput="renderJudulBakuList()" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--stroke);background:var(--glass);color:var(--text);font-size:13px;font-family:inherit"/>
+        <button class="btn btn-secondary btn-sm" onclick="tetapkanJudulDariModal()">📌 Tetapkan Judul Saat Ini</button>
+      </div>
+      <div id="judulBakuList" style="max-height:55vh;overflow-y:auto">
+        <div class="empty"><div class="ico">⏳</div><h3>Memuat…</h3></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeJudulPicker()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT JUDUL BAKU -->
+<div class="modal-bg" id="modalEditJudul">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>✏️ Edit Judul Baku</h3>
+      <button class="close-x" onclick="closeEditJudul()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg">
+        <label>Judul</label>
+        <input id="ejJudul" placeholder="Teks judul"/>
+      </div>
+      <div class="fg">
+        <label>Kategori Default</label>
+        <select id="ejKategori"><option value="">— Tidak ada —</option></select>
+      </div>
+      <div class="fg">
+        <label>Tahun Default</label>
+        <select id="ejTahun"><option value="">— Tidak ada —</option></select>
+      </div>
+      <div class="fg">
+        <label>Status</label>
+        <select id="ejStatus">
+          <option value="AKTIF">AKTIF</option>
+          <option value="NONAKTIF">NONAKTIF</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeEditJudul()">Batal</button>
+      <button class="btn btn-primary" id="btnSaveEditJudul" onclick="saveEditJudul()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: ISI FORM -->
 <div class="modal-bg" id="modalFill">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <h2>📝 <span id="fillTitle">Isi Form</span></h2>
+      <h3>📝 <span id="fillTitle">Isi Form</span></h3>
       <button class="close-x" onclick="closeFill()">✕</button>
     </div>
     <div class="modal-body">
@@ -510,7 +582,7 @@ tbody tr:hover td{background:var(--card-2)}
 <div class="modal-bg" id="modalData">
   <div class="modal modal-xl">
     <div class="modal-head">
-      <h2>📊 <span id="dataTitle">Data Inputan</span></h2>
+      <h3>📊 <span id="dataTitle">Data Inputan</span></h3>
       <div style="display:flex;gap:6px">
         <button class="btn btn-secondary btn-sm" onclick="printReport()">🖨️ Cetak PDF</button>
         <button class="close-x" onclick="closeData()">✕</button>
@@ -530,11 +602,11 @@ tbody tr:hover td{background:var(--card-2)}
   </div>
 </div>
 
-<!-- MODAL: DETAIL SUBMISSION / VERIFIKASI -->
+<!-- MODAL: DETAIL SUBMISSION -->
 <div class="modal-bg" id="modalDetailSub">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <h2>🔍 Detail Inputan</h2>
+      <h3>🔍 Detail Inputan</h3>
       <button class="close-x" onclick="closeDetailSub()">✕</button>
     </div>
     <div class="modal-body" id="detailSubBody"></div>
@@ -542,11 +614,11 @@ tbody tr:hover td{background:var(--card-2)}
   </div>
 </div>
 
-<!-- MODAL: PETA FULL PREVIEW -->
+<!-- MODAL: PETA FULL -->
 <div class="modal-bg" id="modalPeta">
   <div class="modal modal-xl">
     <div class="modal-head">
-      <h2>🗺️ Peta Lokasi</h2>
+      <h3>🗺️ Peta Lokasi</h3>
       <button class="close-x" onclick="closePeta()">✕</button>
     </div>
     <div class="modal-body">
@@ -564,12 +636,11 @@ tbody tr:hover td{background:var(--card-2)}
 <div class="modal-bg" id="modalDelete">
   <div class="modal">
     <div class="modal-head">
-      <h2>🗑️ Hapus Form</h2>
+      <h3>🗑️ Hapus Form</h3>
       <button class="close-x" onclick="closeDelete()">✕</button>
     </div>
     <div class="modal-body">
-      <div style="padding:14px;background:var(--danger-soft);border-radius:10px;
-        border-left:4px solid var(--danger);margin-bottom:16px;color:var(--danger);font-size:13px;font-weight:600">
+      <div style="padding:14px;background:rgba(251,113,133,.12);border-radius:10px;border-left:4px solid var(--danger);margin-bottom:16px;color:var(--danger);font-size:13px;font-weight:600">
         ⚠️ Menghapus form akan menghapus semua data, sheet, dan folder terkait. Tidak bisa dibatalkan.
       </div>
       <div class="fg">
@@ -584,39 +655,70 @@ tbody tr:hover td{background:var(--card-2)}
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- MODAL: LINK FORM -->
+<div class="modal-bg" id="modalLink">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🔗 Pengaturan Link Form</h3>
+      <button class="close-x" onclick="closeLinkModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="linkModalTitle" style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px">—</div>
+      <div class="fg">
+        <label>Slug (alamat URL pendek)</label>
+        <input id="lkSlug" placeholder="contoh: tugas-harian-pppk" autocomplete="off"/>
+        <span class="hint">Huruf kecil, angka, tanda hubung. Otomatis jika kosong.</span>
+      </div>
+      <div class="link-toggle">
+        <input type="checkbox" id="lkAktif" checked/>
+        <label for="lkAktif" style="margin:0;text-transform:none;font-size:13px;font-weight:600;color:var(--text)">Link Aktif</label>
+      </div>
+      <div class="fg">
+        <label>Kadaluarsa (opsional)</label>
+        <input id="lkExpired" type="datetime-local"/>
+        <span class="hint">Kosongkan jika tidak ada batas waktu.</span>
+      </div>
+      <div class="fg">
+        <label>Link Siap Dibagikan</label>
+        <div class="link-box" id="lkUrl">—</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeLinkModal()">Batal</button>
+      <button class="btn btn-secondary" onclick="copyLinkFromModal()">📋 Salin Link</button>
+      <button class="btn btn-primary" id="btnSaveLink" onclick="saveLinkSettings()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
 
+<!-- LIGHTBOX FOTO -->
+<div id="lightbox" onclick="closeLightbox(event)">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <img id="lbImg" src="" alt=""/>
+  <a id="lbOpen" class="lb-open" href="#" target="_blank" rel="noopener">↗ Buka di tab baru</a>
+</div>
+
+<script src="shared.js"></script>
 <script>
-/* ============================================================ */
-const API_URL_FORM   = 'https://script.google.com/macros/s/AKfycbzTUvkkVP8ciT8YEYJYEZ0MLARlvWneSrc3yK-DYZDYvGd5wo-R_4L5CEyz1iA3amKrKw/exec';
-const API_URL_PUSAT  = 'https://script.google.com/macros/s/AKfycbwrCJtjKC4RNicmWarGrUy4xwGqfWqVzlL3HZVoxi0fCBeZSiQ-UtgR6OyBqxG4sdHt6Q/exec';
-/* ============================================================ */
-
-const Session = (function(){
-  const KEY = 'app_session_v1';
-  function _read(){
-    try {
-      const raw = localStorage.getItem(KEY); if (!raw) return null;
-      const obj = JSON.parse(raw);
-      if (!obj || !obj.data || !obj.data.username){ localStorage.removeItem(KEY); return null; }
-      if (obj.mode === 'short' && obj.expiresAt && Date.now() > obj.expiresAt){ localStorage.removeItem(KEY); return null; }
-      return obj;
-    } catch(_){ localStorage.removeItem(KEY); return null; }
-  }
-  return { get(f){ const s=_read(); return s ? (s.data[f]||null) : null; }, clear(){ localStorage.removeItem(KEY); } };
-})();
-
+/* ============================================================
+   STATE
+   ============================================================ */
 const U = {
   username: Session.get('username') || '',
-  nama: Session.get('nama_user') || '',
-  role: Session.get('role') || 'User'
+  nama:     Session.get('nama_user') || '',
+  role:     Session.get('role') || 'User',
+  instansi: Session.get('instansi') || ''
 };
-let IS_ADMIN = (String(U.role).toLowerCase() === 'admin');
+let IS_ADMIN = isAdmin();
+let IS_SUPER = isSuperAdmin();
 
 let ALL_FORMS = [];
 let ALL_PEGAWAI = [];
 let ALL_INSTANSI = [];
+let ALL_KATEGORI = [];
+let ALL_JUDUL_BAKU = [];
 let MASTER_KASUS = [];
+let MASTER_SOURCES = [];
 let MAIN_TAB = 'forms';
 let CURRENT_FORM = null;
 let BUILDER_MODE = 'add';
@@ -630,6 +732,10 @@ let FILL_PETA = {};
 let DELETE_ID = null;
 let DETAIL_SUB_ID = null;
 let MINI_MAPS = [];
+let LINK_ID = null;
+let EDIT_JUDUL_ID = null;
+
+let PICK_CTX = null;
 
 const PEKANBARU_CENTER = [0.5071, 101.4478];
 const TILE_STREET = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -637,7 +743,6 @@ const TILE_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Ima
 const ATTR_STREET = '© OpenStreetMap';
 const ATTR_SAT = '© Esri, Maxar';
 
-// Hirarki Jabatan untuk pengurutan grup
 const JABATAN_ORDER = [
   'camat', 'sekretaris camat', 'sekretariat kecamatan', 'sub bagian umum', 'sub bagian keuangan',
   'seksi pemerintahan', 'seksi trantib', 'seksi ppm', 'seksi kesos', 'seksi pelayanan terpadu',
@@ -645,107 +750,251 @@ const JABATAN_ORDER = [
   'pelaksana', 'staf', 'pppk penuh waktu', 'pppk paruh waktu', 'pegawai nib'
 ];
 
-function $(id){ return document.getElementById(id); }
-function esc(v){ return (v==null?'':v.toString()).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function driveImg(url, size){
-  if (!url) return '';
-  const s = size || 800;
-  if (/drive\.google\.com\/thumbnail/.test(url)) return url;
-  let m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^/]+)/);
-  if (m && m[1]) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w' + s;
-  return url;
-}
-function toast(msg, type){
-  const el = $('toast');
-  const icons = { success:'✓', error:'✕', info:'ℹ', warn:'⚠' };
-  el.innerHTML = '<span class="ico">'+(icons[type]||'ℹ')+'</span><span>'+esc(msg)+'</span>';
-  el.className = 'toast '+(type||'info')+' show';
-  clearTimeout(el._t);
-  el._t = setTimeout(()=> el.className='toast '+(type||'info'), 3500);
-}
-function fileToDataUrl(file){
-  return new Promise((res, rej)=>{
-    const r = new FileReader();
-    r.onerror = () => rej(new Error('Gagal baca file'));
-    r.onload = () => res(r.result);
-    r.readAsDataURL(file);
-  });
-}
-function fmtTime(s){
-  if (!s) return '—';
-  try {
-    const d = new Date(String(s).replace(' ', 'T'));
-    if (isNaN(d.getTime())) return s;
-    return d.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta' }) + ' WIB';
-  } catch(_){ return s; }
-}
 function getJabatanWeight(jab){
-  const j = String(jab||'').toLowerCase();
-  for (let i=0; i<JABATAN_ORDER.length; i++) {
+  const j = String(jab || '').toLowerCase();
+  for (let i = 0; i < JABATAN_ORDER.length; i++) {
     if (j.includes(JABATAN_ORDER[i])) return i;
   }
   return 99;
 }
-
-async function apiForm(payload){
-  const res = await fetch(API_URL_FORM, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-  const text = await res.text();
-  let json; try { json = JSON.parse(text); } catch(_) { throw new Error('Respon backend form bukan JSON: ' + text.slice(0,120)); }
-  if (json.ok === false) throw new Error(json.error || 'Gagal');
-  return json;
-}
-async function apiPusat(payload){
-  const res = await fetch(API_URL_PUSAT, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-  const text = await res.text();
-  let json; try { json = JSON.parse(text); } catch(_) { throw new Error('Respon backend pusat bukan JSON'); }
-  if (json.ok === false) throw new Error(json.error || 'Gagal');
-  return json;
+function getTahunOptions(){
+  const now = new Date().getFullYear();
+  const arr = [];
+  for (let y = now; y >= 2015; y--) arr.push(y);
+  return arr;
 }
 
-function initTheme(){
-  const saved = localStorage.getItem('theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  $('themeBtn').textContent = saved === 'dark' ? '☀️' : '🌙';
+/* ============================================================
+   LIGHTBOX & UPLOAD HELPER
+   ============================================================ */
+function openLightbox(url){
+  if (!url) return;
+  $('lbImg').src = url;
+  $('lbOpen').href = url;
+  $('lightbox').classList.add('show');
 }
-function toggleTheme(){
-  const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  $('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+function closeLightbox(e){
+  if (e && e.target && !e.target.classList.contains('lb-close') && e.target.id !== 'lightbox') return;
+  $('lightbox').classList.remove('show');
+  $('lbImg').src = '';
 }
-function logout(){ if (!confirm('Keluar?')) return; Session.clear(); try{sessionStorage.clear();}catch(_){} location.replace('loginApp.html'); }
-function reloadPage(){ location.reload(); }
+function isImageUrl(url){
+  return /\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?|$)/i.test(String(url||'')) ||
+         /drive\.google\.com\/thumbnail/i.test(String(url||'')) ||
+         /drive\.google\.com\/uc/i.test(String(url||''));
+}
+function renderUploadCell(v){
+  if (v == null) return '—';
+  const list = Array.isArray(v)
+    ? v
+    : String(v).split(' | ').map(s => s.trim()).filter(Boolean).map(s => ({ url: s, name: '' }));
+  if (!list.length) return '—';
+  let html = '';
+  let imgCount = 0;
+  const imgs = [];
+  list.forEach(x => {
+    const url = typeof x === 'string' ? x : (x.url || x);
+    const name = (x && x.name) || String(url).split('/').pop() || 'File';
+    if (isImageUrl(url)){
+      imgs.push(url);
+      imgCount++;
+      if (imgCount <= 3){
+        html += '<span class="thumb-cell" onclick="event.stopPropagation();openLightbox(\'' + esc(url).replace(/'/g,"\\'") + '\')" title="' + esc(name) + '">' +
+          '<img src="' + esc(url) + '" loading="lazy" onerror="this.parentNode.innerHTML=\'📎\'"/>' +
+        '</span>';
+      }
+    } else {
+      html += '<a class="attach-link" href="' + esc(url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ' + esc(name) + '</a>';
+    }
+  });
+  if (imgCount > 3){
+    const first = imgs[0] || '';
+    html += '<span class="thumb-more" onclick="event.stopPropagation();openLightbox(\'' + esc(first).replace(/'/g,"\\'") + '\')">+' + (imgCount - 3) + '</span>';
+  }
+  return html || '—';
+}
+
+/* ============================================================
+   MULTI PICKER
+   ============================================================ */
+const MultiPicker = (function(){
+  const instances = {};
+  function create(containerId, opts){
+    const el = $(containerId); if (!el) return;
+    instances[containerId] = {
+      selected: new Set(opts.value || []),
+      options: opts.options || [],
+      label: opts.label || 'Pilih',
+      onChange: opts.onChange || (()=>{})
+    };
+    render(containerId);
+  }
+  function render(containerId){
+    const el = $(containerId); const st = instances[containerId];
+    if (!el || !st) return;
+    const ddWasOpen = el.querySelector('.mp-dropdown') && el.querySelector('.mp-dropdown').classList.contains('show');
+    const chips = Array.from(st.selected).map(v =>
+      '<span class="mp-chip">' + esc(v) + '<button type="button" onclick="MultiPicker.remove(\'' + containerId + '\',\'' + esc(v).replace(/'/g,"\\'") + '\');event.stopPropagation()">✕</button></span>'
+    ).join('');
+    el.innerHTML =
+      '<div class="mp-trigger' + (ddWasOpen ? ' open' : '') + '" onclick="MultiPicker.toggle(\'' + containerId + '\')">' +
+        (chips || '<span class="mp-placeholder">' + esc(st.label) + '</span>') +
+        '<span class="mp-arrow">▼</span>' +
+      '</div>' +
+      '<div class="mp-dropdown' + (ddWasOpen ? ' show' : '') + '">' +
+        '<input class="mp-search" placeholder="Cari…" oninput="MultiPicker.filter(\'' + containerId + '\', this.value)" onclick="event.stopPropagation()"/>' +
+        '<div class="mp-list"></div>' +
+      '</div>';
+    renderList(containerId, '');
+  }
+  function renderList(containerId, q){
+    const el = $(containerId); const st = instances[containerId];
+    const listEl = el.querySelector('.mp-list'); if (!listEl) return;
+    const query = String(q||'').toLowerCase().trim();
+    const filtered = st.options.filter(o => !query ||
+      String(o.label||'').toLowerCase().includes(query) ||
+      String(o.value||'').toLowerCase().includes(query));
+    if (!filtered.length){ listEl.innerHTML = '<div class="mp-empty">Tidak ada pilihan</div>'; return; }
+    listEl.innerHTML = filtered.map(o => {
+      const sel = st.selected.has(o.value);
+      return '<div class="mp-opt' + (sel ? ' selected' : '') + '" onclick="MultiPicker.toggleOpt(\'' + containerId + '\',\'' + esc(o.value).replace(/'/g,"\\'") + '\');event.stopPropagation()">' +
+        '<input type="checkbox" ' + (sel ? 'checked' : '') + ' onclick="event.stopPropagation()"/>' +
+        '<span>' + esc(o.label) + '</span>' +
+        (o.sub ? '<span class="sub">' + esc(o.sub) + '</span>' : '') +
+      '</div>';
+    }).join('');
+  }
+  return {
+    create, render, renderList,
+    toggle(id){
+      const el = $(id); const dd = el.querySelector('.mp-dropdown'); const tr = el.querySelector('.mp-trigger');
+      if (!dd) return;
+      const willShow = !dd.classList.contains('show');
+      document.querySelectorAll('.mp-dropdown.show').forEach(x => { if (x !== dd) x.classList.remove('show'); });
+      document.querySelectorAll('.mp-trigger.open').forEach(x => { if (x !== tr) x.classList.remove('open'); });
+      dd.classList.toggle('show', willShow); tr.classList.toggle('open', willShow);
+      if (willShow){ const s = el.querySelector('.mp-search'); if (s) setTimeout(()=>s.focus(), 50); }
+    },
+    toggleOpt(id, value){
+      const st = instances[id]; if (!st) return;
+      if (st.selected.has(value)) st.selected.delete(value); else st.selected.add(value);
+      const dd = $(id).querySelector('.mp-dropdown');
+      const wasOpen = dd && dd.classList.contains('show');
+      render(id);
+      if (wasOpen){
+        const dd2 = $(id).querySelector('.mp-dropdown'); if (dd2) dd2.classList.add('show');
+        const tr2 = $(id).querySelector('.mp-trigger'); if (tr2) tr2.classList.add('open');
+      }
+      st.onChange(Array.from(st.selected));
+    },
+    remove(id, value){
+      const st = instances[id]; if (!st) return;
+      st.selected.delete(value); render(id); st.onChange(Array.from(st.selected));
+    },
+    filter(id, q){ renderList(id, q); },
+    setValue(id, arr){ const st = instances[id]; if (!st) return; st.selected = new Set(arr || []); render(id); st.onChange(Array.from(st.selected)); },
+    setOptions(id, opts){
+      const st = instances[id]; if (!st) return;
+      st.options = opts || [];
+      st.selected = new Set(Array.from(st.selected).filter(v => st.options.some(o => o.value === v)));
+      render(id);
+    },
+    getValue(id){ const st = instances[id]; return st ? Array.from(st.selected) : []; }
+  };
+})();
+
+function closeAllMultiPickers(e){
+  if (e && e.target && e.target.closest && e.target.closest('.mp-wrap')) return;
+  document.querySelectorAll('.mp-dropdown.show').forEach(x => x.classList.remove('show'));
+  document.querySelectorAll('.mp-trigger.open').forEach(x => x.classList.remove('open'));
+}
+document.addEventListener('click', closeAllMultiPickers);
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!guardSession({ roles:['User'] })) return;
+
+  $('search').addEventListener('input', renderGroupedForms);
+  $('filterTahun').addEventListener('change', renderGroupedForms);
+  $('filterKategori').addEventListener('change', renderGroupedForms);
+  $('thumbInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    if (!/^image\//.test(file.type)){ toast('Harus gambar','error'); return; }
+    if (file.size > 2*1024*1024){ toast('Maks 2 MB','error'); return; }
+    BUILDER_THUMB_FILE = file;
+    const r = new FileReader();
+    r.onload = () => { $('thumbPrev').innerHTML = '<img src="' + r.result + '"/>'; $('thumbPrev').classList.add('filled'); $('thumbInfo').textContent = '✓ ' + file.name; };
+    r.readAsDataURL(file);
+  });
+
+  await autoSyncSession();
+  U.instansi = Session.get('instansi') || '';
+  await initApp();
+  ensureCheck();
+
+  const params = new URLSearchParams(location.search);
+  const paramForm = params.get('form');
+  const paramSlug = params.get('slug');
+  if (paramForm || paramSlug) {
+    setTimeout(() => handleFormLink(paramForm, paramSlug), 400);
+  }
+});
 
 async function initApp(){
   initTheme();
   if (!U.username){ location.replace('loginApp.html'); return; }
+
   try {
-    const res = await apiPusat({ action:'getUsers' });
-    ALL_PEGAWAI = (res.data || []).filter(p => String(p.STATUS_AKUN||'AKTIF').toUpperCase() === 'AKTIF');
-    
-    // Buat list instansi unik
+    const [pegawaiRes, kasusRes, formsRes, katRes, srcRes, jbRes] = await Promise.all([
+      api({ action:'getPegawai' }).catch(() => ({ data: [] })),
+      api({ action:'getMasterKasus' }).catch(() => ({ data: [] })),
+      api({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN, instansi: U.instansi }),
+      api({ action:'getMasterKategori' }).catch(() => ({ data: [] })),
+      api({ action:'getMasterSources' }).catch(() => ({ data: [] })),
+      api({ action:'getMasterJudul' }).catch(() => ({ data: [] }))
+    ]);
+
+    ALL_PEGAWAI = (pegawaiRes.data || []).filter(p => String(p.STATUS_HIRARKI || 'AKTIF').toUpperCase() === 'AKTIF');
     const setI = {};
     ALL_PEGAWAI.forEach(p => { if (p.INSTANSI) setI[p.INSTANSI] = true; });
     ALL_INSTANSI = Object.keys(setI).sort();
 
-    try {
-      const rk = await apiForm({ action:'getMasterKasus' });
-      MASTER_KASUS = rk.data || [];
-    } catch(_){}
+    MASTER_KASUS = kasusRes.data || [];
+    ALL_FORMS = formsRes.data || [];
+    ALL_KATEGORI = (katRes.data || []).sort((a,b)=>Number(a.URUTAN||0)-Number(b.URUTAN||0));
+    MASTER_SOURCES = srcRes.data || [];
+    ALL_JUDUL_BAKU = jbRes.data || [];
 
     $('userInfo').innerHTML = '<strong>' + esc(U.nama || U.username) + '</strong>'
-      + ' &middot; <span style="color:var(--primary);font-weight:700">' + esc(IS_ADMIN ? 'Admin' : 'User') + '</span>';
+      + (U.instansi ? ' &middot; ' + esc(U.instansi) : '')
+      + ' &middot; <span style="color:var(--cyan);font-weight:700">' + esc(U.role) + '</span>';
     $('loading').style.display = 'none';
     $('mainContent').style.display = 'block';
 
     if (IS_ADMIN){ $('btnAdd').style.display='inline-flex'; $('tabLogBtn').style.display='flex'; }
-    await loadForms();
+    $('totalForm').textContent = ALL_FORMS.length + ' form';
+    fillFilterOptions();
+    renderGroupedForms();
   } catch (err){
     $('loading').style.display = 'none';
     $('loading').innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px">Gagal memuat: ' + esc(err.message) + '</div>';
   }
 }
+
+function fillFilterOptions(){
+  const years = Array.from(new Set(ALL_FORMS.map(f => String(f.TAHUN||'').trim()).filter(Boolean))).sort().reverse();
+  const selT = $('filterTahun');
+  selT.innerHTML = '<option value="">📅 Semua Tahun</option>' + years.map(y => '<option value="' + esc(y) + '">📅 ' + esc(y) + '</option>').join('');
+
+  const selK = $('filterKategori');
+  selK.innerHTML = '<option value="">📂 Semua Kategori</option>' + ALL_KATEGORI.map(k =>
+    '<option value="' + esc(k.NAMA_KATEGORI) + '">' + esc(k.ICON || '') + ' ' + esc(k.NAMA_KATEGORI) + '</option>'
+  ).join('');
+}
+
+function reloadPage(){ location.reload(); }
 
 function switchMainTab(tab){
   MAIN_TAB = tab;
@@ -757,26 +1006,58 @@ function switchMainTab(tab){
 
 async function loadForms(){
   try {
-    const res = await apiForm({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN });
+    const res = await api({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN, instansi: U.instansi });
     ALL_FORMS = res.data || [];
     $('totalForm').textContent = ALL_FORMS.length + ' form';
+    fillFilterOptions();
     renderGroupedForms();
   } catch (err){
-    $('formGroupedList').innerHTML = '<div class="empty"><div class="ico">⚠️</div><h3>Gagal</h3><p>'+esc(err.message)+'</p></div>';
+    $('formGroupedList').innerHTML = '<div class="empty"><div class="ico">⚠️</div><h3>Gagal</h3><p>' + esc(err.message) + '</p></div>';
   }
 }
 
+/* ============================================================
+   HANDLE FORM LINK (?form= / ?slug=)
+   ============================================================ */
+async function handleFormLink(formId, slug){
+  try {
+    const res = await api({ action:'formResolveLink', username: U.username, id: formId || '', slug: slug || '' });
+    const f = res.data;
+    if (!f){ toast('Form tidak ditemukan','error'); return; }
+    const idx = ALL_FORMS.findIndex(x => String(x.ID) === String(f.ID));
+    if (idx >= 0) ALL_FORMS[idx] = f; else ALL_FORMS.unshift(f);
+    renderGroupedForms();
+    if (f.CAN_INPUT) {
+      await openFill(f.ID);
+    } else {
+      await openDataForm(f.ID);
+    }
+  } catch (err) {
+    toast('Link tidak valid: ' + err.message, 'error');
+  }
+}
+
+/* ============================================================
+   RENDER DAFTAR FORM
+   ============================================================ */
 function renderGroupedForms(){
   const q = ($('search').value || '').toLowerCase().trim();
-  const data = ALL_FORMS.filter(f => !q || String(f.JUDUL||'').toLowerCase().includes(q));
-  
+  const tahunFilter = $('filterTahun').value || '';
+  const katFilter = $('filterKategori').value || '';
+
+  const data = ALL_FORMS.filter(f => {
+    if (tahunFilter && String(f.TAHUN||'').trim() !== tahunFilter) return false;
+    if (katFilter && String(f.KATEGORI||'').trim() !== katFilter) return false;
+    if (q && !String(f.JUDUL||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
   if (!data.length){
     $('formGroupedList').innerHTML = '<div class="empty"><div class="ico">📝</div><h3>Belum ada form</h3>'
       + '<p>' + (IS_ADMIN ? 'Klik "Buat Form Baru" untuk mulai.' : 'Belum ada form tersedia.') + '</p></div>';
     return;
   }
 
-  // Kelompokkan berdasarkan PJ Jabatan + Instansi
   const groups = {};
   data.forEach(f => {
     const jab = f.PJ_INFO && f.PJ_INFO.jabatan ? f.PJ_INFO.jabatan : 'Tanpa Jabatan';
@@ -786,7 +1067,6 @@ function renderGroupedForms(){
     groups[key].forms.push(f);
   });
 
-  // Sort groups based on hierarchy
   const sortedGroups = Object.values(groups).sort((a, b) => {
     if (a.weight !== b.weight) return a.weight - b.weight;
     return a.instansi.localeCompare(b.instansi);
@@ -795,20 +1075,20 @@ function renderGroupedForms(){
   let html = '';
   sortedGroups.forEach((g, idx) => {
     const gTitle = g.instansi ? `Jabatan [${esc(g.jabatan)}, ${esc(g.instansi)}]` : `Jabatan [${esc(g.jabatan)}]`;
-    html += '<div class="group-wrap" id="group_'+idx+'">';
-    html += '<div class="group-head" onclick="toggleGroup(\'group_'+idx+'\')">';
-    html += '<div class="g-title"><span class="g-arrow">▼</span> '+gTitle+'</div>';
-    html += '<div class="g-meta">'+g.forms.length+' form</div>';
-    html += '</div>';
-    html += '<div class="group-body">';
-    
+    html += '<div class="group-wrap" id="group_' + idx + '">';
+    html += '<div class="group-head" onclick="toggleGroup(\'group_' + idx + '\')">';
+    html += '<div class="g-title"><span class="g-arrow">▼</span> ' + gTitle + '</div>';
+    html += '<div class="g-meta">' + g.forms.length + ' form</div>';
+    html += '</div><div class="group-body">';
+
     g.forms.forEach(f => {
-      const thumb = f.THUMBNAIL_URL ? '<img src="'+esc(driveImg(f.THUMBNAIL_URL,200))+'" alt=""/>' : '📝';
+      const thumb = f.THUMBNAIL_URL
+        ? '<img loading="lazy" src="' + esc(driveImg(f.THUMBNAIL_URL,200)) + '" alt=""/>'
+        : '📝';
       const statusBadge = String(f.STATUS).toUpperCase() === 'PUBLISHED'
         ? '<span class="badge pub">● Published</span>' : '<span class="badge draft">● Draft</span>';
       const verifBadge = f.BUTUH_VERIFIKASI ? '<span class="badge verif">✓ Butuh Verifikasi</span>' : '';
-      
-      // Status Verifikasi (dinamis)
+
       let vStat = '';
       const sum = f.SUBMISSION_SUMMARY;
       if (sum && sum.total > 0) {
@@ -821,22 +1101,51 @@ function renderGroupedForms(){
       }
 
       const pjInfo = f.PJ_INFO ? `<b>PJ:</b> ${esc(f.PJ_INFO.nama)} (${esc(f.PJ_INFO.jabatan||'-')})` : '';
+      const creatorBadge = f.IS_CREATOR ? '<span class="badge creator">👑 Pembuat</span>' : '';
+      const tahunBadge = f.TAHUN ? '<span class="badge tahun">📅 ' + esc(f.TAHUN) + '</span>' : '';
+      const katBadge = f.KATEGORI ? '<span class="badge kategori">' + esc(f.KATEGORI_ICON || '') + ' ' + esc(f.KATEGORI) + '</span>' : '';
+      const poinBadge = f.POIN_MAKS ? '<span class="badge poin">🏆 Maks +' + f.POIN_MAKS + '</span>' : '';
+      const utList = (f.USER_TARGET_LIST || []);
+      const utBadge = utList.length ? '<span class="badge usertarget">🎯 ' + utList.length + ' user</span>' : '';
 
-      const actions = IS_ADMIN
-        ? '<button class="btn btn-secondary btn-sm btn-icon" title="Edit" onclick="event.stopPropagation();editForm(\''+esc(f.ID)+'\')">✏️</button>'
-          + (String(f.STATUS).toUpperCase()==='DRAFT' ? '<button class="btn btn-success btn-sm btn-icon" title="Publish" onclick="event.stopPropagation();publishForm(\''+esc(f.ID)+'\')">📢</button>' : '')
-          + '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>'
-          + '<button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="event.stopPropagation();openDelete(\''+esc(f.ID)+'\')">🗑️</button>'
-        : '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openFill(\''+esc(f.ID)+'\')">📝 Isi</button>'
-          + '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>';
+      let actions = '';
+      if (IS_ADMIN) {
+        if (f.IS_CREATOR) {
+          actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Edit" onclick="event.stopPropagation();editForm(\'' + esc(f.ID) + '\')">✏️</button>';
+          if (String(f.STATUS).toUpperCase()==='DRAFT') {
+            actions += '<button class="btn btn-success btn-sm btn-icon" title="Publish" onclick="event.stopPropagation();publishForm(\'' + esc(f.ID) + '\')">📢</button>';
+          }
+        }
+        if (f.CAN_INPUT && String(f.STATUS).toUpperCase()==='PUBLISHED') {
+          actions += '<button class="btn btn-primary btn-sm" title="Isi" onclick="event.stopPropagation();openFill(\'' + esc(f.ID) + '\')">📝 Isi</button>';
+        }
+        actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\'' + esc(f.ID) + '\')">📊</button>';
+        if (String(f.STATUS).toUpperCase()==='PUBLISHED') {
+          actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Salin Link" onclick="event.stopPropagation();copyFormLink(\'' + esc(f.ID) + '\',\'' + esc(f.SLUG||'') + '\')">🔗</button>';
+          if (f.IS_CREATOR || IS_SUPER) {
+            actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Atur Link" onclick="event.stopPropagation();openLinkModal(\'' + esc(f.ID) + '\')">⚙️</button>';
+          }
+        }
+        if (f.IS_CREATOR) {
+          actions += '<button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="event.stopPropagation();openDelete(\'' + esc(f.ID) + '\')">🗑️</button>';
+        }
+      } else {
+        if (f.CAN_INPUT && String(f.STATUS).toUpperCase()==='PUBLISHED') {
+          actions += '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openFill(\'' + esc(f.ID) + '\')">📝 Isi</button>';
+        }
+        actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\'' + esc(f.ID) + '\')">📊</button>';
+      }
 
-      html += '<div class="form-card" onclick="'+(String(f.STATUS).toUpperCase()==='PUBLISHED' && !IS_ADMIN ? 'openFill(\''+esc(f.ID)+'\')' : 'openDataForm(\''+esc(f.ID)+'\')')+'">'
-        + '<div class="thumb">'+thumb+'</div>'
-        + '<div class="info"><h3>'+esc(f.JUDUL)+'</h3>'
-          + '<div class="meta"><span>🏢 '+esc(f.INSTANSI_TARGET||'—')+'</span><span>📄 '+(f.FIELDS?f.FIELDS.length:0)+' field</span></div>'
-          + '<div class="meta" style="color:var(--text-2)">'+pjInfo+'</div>'
-          + '<div class="badges" style="margin-top:10px">'+statusBadge+verifBadge+vStat+'</div></div>'
-        + '<div class="actions">'+actions+'</div></div>';
+      const clickAction = (String(f.STATUS).toUpperCase()==='PUBLISHED' && f.CAN_INPUT)
+        ? 'openFill(\'' + esc(f.ID) + '\')' : 'openDataForm(\'' + esc(f.ID) + '\')';
+
+      html += '<div class="form-card" onclick="' + clickAction + '">'
+        + '<div class="thumb">' + thumb + '</div>'
+        + '<div class="info"><h3>' + esc(f.JUDUL) + '</h3>'
+          + '<div class="meta"><span>🏢 ' + esc(f.INSTANSI_TARGET||'—') + '</span><span>📄 ' + (f.FIELDS?f.FIELDS.length:0) + ' field</span></div>'
+          + '<div class="meta" style="color:var(--text-2)">' + pjInfo + '</div>'
+          + '<div class="badges" style="margin-top:10px">' + statusBadge + tahunBadge + katBadge + verifBadge + poinBadge + utBadge + vStat + creatorBadge + '</div></div>'
+        + '<div class="actions">' + actions + '</div></div>';
     });
     html += '</div></div>';
   });
@@ -848,62 +1157,276 @@ function toggleGroup(id) {
   if (el) el.classList.toggle('collapsed');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  initApp();
-  $('search').addEventListener('input', renderGroupedForms);
-  $('thumbInput').addEventListener('change', async (e)=>{
-    const file = e.target.files && e.target.files[0]; if (!file) return;
-    if (!/^image\//.test(file.type)){ toast('Harus gambar','error'); return; }
-    if (file.size > 2*1024*1024){ toast('Maks 2 MB','error'); return; }
-    BUILDER_THUMB_FILE = file;
-    const r = new FileReader();
-    r.onload = () => { $('thumbPrev').innerHTML = '<img src="'+r.result+'"/>'; $('thumbPrev').classList.add('filled'); $('thumbInfo').textContent = '✓ '+file.name; };
-    r.readAsDataURL(file);
-  });
-});
+/* ============================================================
+   FORM LINK
+   ============================================================ */
+function formLinkUrl(id, slug){
+  const base = location.origin + location.pathname;
+  if (slug) return base + '?slug=' + encodeURIComponent(slug);
+  return base + '?form=' + encodeURIComponent(id);
+}
+async function copyFormLink(id, slug){
+  const url = formLinkUrl(id, slug);
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Link disalin: ' + url, 'success');
+  } catch(_) {
+    prompt('Salin link berikut:', url);
+  }
+}
+function openLinkModal(id){
+  const f = ALL_FORMS.find(x => String(x.ID) === String(id));
+  if (!f){ toast('Form tidak ditemukan','error'); return; }
+  LINK_ID = id;
+  $('linkModalTitle').textContent = f.JUDUL || '';
+  $('lkSlug').value = f.SLUG || '';
+  $('lkAktif').checked = f.LINK_AKTIF !== false;
+  $('lkExpired').value = f.LINK_EXPIRED ? String(f.LINK_EXPIRED).replace(' ', 'T').substring(0,16) : '';
+  updateLinkUrlPreview();
+  $('modalLink').classList.add('show');
+}
+function closeLinkModal(){ $('modalLink').classList.remove('show'); LINK_ID = null; }
+function updateLinkUrlPreview(){
+  const f = ALL_FORMS.find(x => String(x.ID) === String(LINK_ID));
+  if (!f) return;
+  const slug = $('lkSlug').value.trim() || f.SLUG || '';
+  const url = formLinkUrl(LINK_ID, slug);
+  $('lkUrl').textContent = url;
+}
+async function copyLinkFromModal(){
+  const url = $('lkUrl').textContent;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Link disalin', 'success');
+  } catch(_) {
+    prompt('Salin link berikut:', url);
+  }
+}
+async function saveLinkSettings(){
+  if (!LINK_ID) return;
+  const slug = $('lkSlug').value.trim();
+  const aktif = $('lkAktif').checked;
+  const exp = $('lkExpired').value ? $('lkExpired').value.replace('T', ' ') + ':00' : '';
+  const btn = $('btnSaveLink'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Menyimpan…';
+  try {
+    await api({
+      action:'formSetLink',
+      username: U.username,
+      id: LINK_ID,
+      slug: slug || undefined,
+      link_aktif: aktif,
+      link_expired: exp
+    });
+    toast('Link form diperbarui','success');
+    closeLinkModal();
+    await loadForms();
+  } catch(err){ toast('Gagal: ' + err.message,'error'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
 
-/* ===== BUILDER ===== */
+/* ============================================================
+   JUDUL BAKU
+   ============================================================ */
+function openJudulPicker(){
+  $('modalJudulPicker').classList.add('show');
+  $('jbSearch').value = '';
+  loadMasterJudul(true).then(renderJudulBakuList);
+}
+function closeJudulPicker(){ $('modalJudulPicker').classList.remove('show'); }
+async function loadMasterJudul(force){
+  try {
+    const res = await api({ action: force ? 'getAllMasterJudul' : 'getMasterJudul' });
+    ALL_JUDUL_BAKU = res.data || [];
+    return ALL_JUDUL_BAKU;
+  } catch(err){ console.warn('judul:', err.message); return ALL_JUDUL_BAKU; }
+}
+function renderJudulBakuList(){
+  const el = $('judulBakuList');
+  const q = ($('jbSearch').value || '').toLowerCase().trim();
+  const rows = ALL_JUDUL_BAKU.filter(j => !q || String(j.JUDUL||'').toLowerCase().includes(q));
+  if (!rows.length){
+    el.innerHTML = '<div class="empty"><div class="ico">📋</div><h3>Belum ada judul baku</h3><p>Ketik judul di Form Builder lalu klik 📌 Tetapkan Judul.</p></div>';
+    return;
+  }
+  el.innerHTML = rows.map(j => {
+    const nonaktif = String(j.STATUS||'AKTIF').toUpperCase() === 'NONAKTIF';
+    const subParts = [];
+    if (j.KATEGORI_DEFAULT) subParts.push('📂 ' + esc(j.KATEGORI_DEFAULT));
+    if (j.TAHUN_DEFAULT) subParts.push('📅 ' + esc(j.TAHUN_DEFAULT));
+    subParts.push('oleh: ' + esc(j.DIBUAT_OLEH||'-'));
+    return '<div class="jb-item' + (nonaktif ? ' nonaktif' : '') + '" onclick="pilihJudulBaku(\'' + esc(j.JUDUL).replace(/'/g,"\\'") + '\',' + JSON.stringify(JSON.stringify(j)).replace(/"/g,'&quot;') + ')">'
+      + '<div class="jb-meta"><div class="jb-title">' + esc(j.JUDUL) + '</div>'
+      + '<div class="jb-sub">' + subParts.join(' · ') + (nonaktif ? ' · <strong>NONAKTIF</strong>' : '') + '</div></div>'
+      + '<div class="jb-actions">'
+        + '<button type="button" onclick="event.stopPropagation();openEditJudul(\'' + esc(j.JUDUL).replace(/'/g,"\\'") + '\')" title="Edit">✏️</button>'
+        + '<button type="button" onclick="event.stopPropagation();toggleJudulStatus(\'' + esc(j.JUDUL).replace(/'/g,"\\'") + '\')" title="' + (nonaktif ? 'Aktifkan' : 'Nonaktifkan') + '">' + (nonaktif ? '✅' : '🚫') + '</button>'
+      + '</div></div>';
+  }).join('');
+}
+function pilihJudulBaku(judul, jsonStr){
+  try {
+    const j = JSON.parse(jsonStr);
+    $('bJudul').value = j.JUDUL || judul;
+    if (j.KATEGORI_DEFAULT) $('bKategori').value = j.KATEGORI_DEFAULT;
+    if (j.TAHUN_DEFAULT) $('bTahun').value = String(j.TAHUN_DEFAULT);
+    toast('Judul baku dipilih','success');
+  } catch(_) {
+    $('bJudul').value = judul;
+  }
+  closeJudulPicker();
+}
+function tetapkanJudulDariModal(){
+  const v = $('bJudul').value.trim();
+  if (!v){ toast('Isi Judul Form dulu di Form Builder','warn'); return; }
+  tetapkanJudul();
+}
+async function tetapkanJudul(){
+  const judul = ($('bJudul').value || '').trim();
+  if (!judul){ toast('Judul wajib diisi sebelum ditetapkan','error'); return; }
+  const kategori = ($('bKategori').value || '').trim();
+  const tahun = ($('bTahun').value || '').trim();
+  const btn = $('btnTetapkanJudul'); btn.disabled = true;
+  try {
+    const res = await api({ action:'saveMasterJudul', username: U.username, judul, kategori_default: kategori, tahun_default: tahun });
+    toast(res.updated ? 'Judul baku diperbarui (sudah ada)' : 'Judul baku ditetapkan', 'success');
+    await loadMasterJudul(true);
+    if ($('modalJudulPicker').classList.contains('show')) renderJudulBakuList();
+  } catch(err){ toast('Gagal: ' + err.message,'error'); }
+  finally { btn.disabled = false; }
+}
+function openEditJudul(judul){
+  const j = ALL_JUDUL_BAKU.find(x => String(x.JUDUL||'') === String(judul));
+  if (!j){ toast('Judul tidak ditemukan','error'); return; }
+  EDIT_JUDUL_ID = judul;
+  $('ejJudul').value = j.JUDUL || '';
+  $('ejKategori').innerHTML = '<option value="">— Tidak ada —</option>' + ALL_KATEGORI.map(k =>
+    '<option value="' + esc(k.NAMA_KATEGORI) + '"' + (String(j.KATEGORI_DEFAULT||'')===k.NAMA_KATEGORI?' selected':'') + '>' + esc(k.ICON||'') + ' ' + esc(k.NAMA_KATEGORI) + '</option>'
+  ).join('');
+  $('ejTahun').innerHTML = '<option value="">— Tidak ada —</option>' + getTahunOptions().map(y =>
+    '<option value="' + y + '"' + (String(j.TAHUN_DEFAULT||'')===String(y)?' selected':'') + '>' + y + '</option>'
+  ).join('');
+  $('ejStatus').value = String(j.STATUS||'AKTIF').toUpperCase();
+  $('modalEditJudul').classList.add('show');
+}
+function closeEditJudul(){ $('modalEditJudul').classList.remove('show'); EDIT_JUDUL_ID = null; }
+async function saveEditJudul(){
+  if (!EDIT_JUDUL_ID) return;
+  const btn = $('btnSaveEditJudul'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Menyimpan…';
+  try {
+    await api({
+      action:'updateMasterJudul',
+      username: U.username,
+      id: EDIT_JUDUL_ID,
+      judul: $('ejJudul').value.trim(),
+      kategori_default: $('ejKategori').value,
+      tahun_default: $('ejTahun').value,
+      status: $('ejStatus').value
+    });
+    toast('Judul baku diperbarui','success');
+    closeEditJudul();
+    await loadMasterJudul(true);
+    if ($('modalJudulPicker').classList.contains('show')) renderJudulBakuList();
+  } catch(err){ toast('Gagal: ' + err.message,'error'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+async function toggleJudulStatus(judul){
+  const j = ALL_JUDUL_BAKU.find(x => String(x.JUDUL||'') === String(judul));
+  if (!j) return;
+  const cur = String(j.STATUS||'AKTIF').toUpperCase();
+  const next = cur === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
+  try {
+    await api({ action:'updateMasterJudul', username: U.username, id: judul, status: next });
+    toast('Status judul: ' + next, 'success');
+    await loadMasterJudul(true);
+    if ($('modalJudulPicker').classList.contains('show')) renderJudulBakuList();
+  } catch(err){ toast('Gagal: ' + err.message,'error'); }
+}
+
+/* ============================================================
+   BUILDER
+   ============================================================ */
+function buildUserTargetOptionsForInstansi(instansi){
+  const list = ALL_PEGAWAI || [];
+  let filtered;
+  if (!instansi || instansi === 'Semua Instansi'){
+    filtered = list;
+  } else if (instansi === 'Semua Kelurahan'){
+    filtered = list.filter(p => /kelurahan/i.test(String(p.INSTANSI||'')));
+  } else {
+    filtered = list.filter(p => String(p.INSTANSI||'').toLowerCase() === instansi.toLowerCase());
+  }
+  return filtered.map(p => ({
+    label: p.NAMA || p.USERNAME || '',
+    value: p.USERNAME || '',
+    sub: '@' + (p.USERNAME||'') + (p.JABATAN ? ' · ' + p.JABATAN : '')
+  })).filter(o => o.value);
+}
+function refreshUserTargetPicker(instansi){
+  const opts = buildUserTargetOptionsForInstansi(instansi);
+  if (!window._mpUserTargetReady){
+    MultiPicker.create('bUserTarget', { options: opts, label: 'Pilih user target (opsional)' });
+    window._mpUserTargetReady = true;
+  } else {
+    MultiPicker.setOptions('bUserTarget', opts);
+  }
+  const hint = $('bUserTargetHint');
+  if (hint) {
+    hint.textContent = opts.length
+      ? 'Tersedia ' + opts.length + ' pegawai di instansi ini. Kosongkan = semua boleh mengisi.'
+      : 'Tidak ada pegawai di instansi ini.';
+  }
+}
+
 function openFormBuilder(){
   BUILDER_MODE = 'add'; BUILDER_ID = null; BUILDER_FIELDS = [];
   BUILDER_THUMB_FILE = null; BUILDER_THUMB_URL = '';
   $('builderIcon').textContent = '➕';
   $('builderTitle').textContent = 'Buat Form Baru';
   $('bJudul').value=''; $('bDeskripsi').value=''; $('bButuhVerif').value='0';
+  $('bPoinDasar').value = '1';
   $('thumbPrev').innerHTML='🖼️'; $('thumbPrev').classList.remove('filled');
   $('thumbInfo').textContent='Belum ada gambar. Maks 2 MB.'; $('thumbInput').value='';
 
-  // Opsi Instansi (termasuk Semua)
+  const thn = getTahunOptions();
+  $('bTahun').innerHTML = thn.map(y => '<option value="' + y + '">' + y + '</option>').join('');
+  $('bTahun').value = String(new Date().getFullYear());
+
+  $('bKategori').innerHTML = '<option value="">— Pilih Kategori —</option>' +
+    ALL_KATEGORI.map(k => '<option value="' + esc(k.NAMA_KATEGORI) + '">' + esc(k.ICON || '') + ' ' + esc(k.NAMA_KATEGORI) + '</option>').join('');
+
   let instOpts = '<option value="">— Pilih Instansi —</option>'
-    + '<option value="Semua Instansi" style="font-weight:bold;color:var(--primary)">★ Semua Instansi</option>'
-    + '<option value="Semua Kelurahan" style="font-weight:bold;color:var(--primary)">★ Semua Kelurahan</option>';
-  ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'">'+esc(i)+'</option>');
+    + '<option value="Semua Instansi" style="font-weight:bold;color:var(--cyan)">★ Semua Instansi</option>'
+    + '<option value="Semua Kelurahan" style="font-weight:bold;color:var(--cyan)">★ Semua Kelurahan</option>';
+  ALL_INSTANSI.forEach(i => instOpts += '<option value="' + esc(i) + '">' + esc(i) + '</option>');
   $('bInstansi').innerHTML = instOpts;
 
-  const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA_LENGKAP)+'">'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+  const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="' + esc(p.NAMA) + '">' + esc(p.NAMA) + ' — ' + esc(p.JABATAN||'') + ' (' + esc(p.INSTANSI||'') + ')</option>').join('');
   $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
   $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>' + buildPegawaiOpts();
 
   $('bInstansi').onchange = onInstansiChange;
   $('verifWrap').style.display = 'none';
+  refreshUserTargetPicker($('bInstansi').value || '');
+  MultiPicker.setValue('bUserTarget', []);
   renderBuilderFields();
   $('modalBuilder').classList.add('show');
 }
 
 function onInstansiChange(){
   const inst = $('bInstansi').value;
-  if (!inst){ $('verifWrap').style.display='none'; return; }
-  if ($('bButuhVerif').value !== '1'){ $('verifWrap').style.display='none'; return; }
+  if (!inst){ $('verifWrap').style.display='none'; refreshUserTargetPicker(''); return; }
+  if ($('bButuhVerif').value !== '1'){ $('verifWrap').style.display='none'; refreshUserTargetPicker(inst); return; }
   $('verifWrap').style.display = 'block';
   const isKec = /kecamatan/i.test(inst);
   const isSemua = inst.includes('Semua');
-  
   if (isSemua) {
-    $('verif2Info').innerHTML = 'Verifikator 2 & 3 akan <b>dikunci otomatis</b> mengikuti instansi user pengisi (Lurah / Camat).';
+    $('verif2Info').innerHTML = 'Verifikator 2 & 3 akan <b>dikunci otomatis</b> mengikuti instansi user pengisi.';
   } else if (isKec){
     $('verif2Info').innerHTML = 'Verifikator 2: Camat (terkunci otomatis).';
   } else {
     $('verif2Info').innerHTML = 'Verifikator 2: Lurah instansi (terkunci), Verifikator 3: Camat (terkunci).';
   }
+  refreshUserTargetPicker(inst);
 }
 function onButuhVerifChange(){
   if ($('bButuhVerif').value === '1') $('verifWrap').style.display = 'block';
@@ -912,7 +1435,14 @@ function onButuhVerifChange(){
 }
 
 function addField(){
-  BUILDER_FIELDS.push({ LABEL:'', TIPE:'teks', WAJIB:false, OPSI:'', UPLOAD_TIPE:'foto', UPLOAD_MAX_FILE:10, PETA_CFG:{ alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false } });
+  BUILDER_FIELDS.push({
+    LABEL:'', TIPE:'teks', WAJIB:false, OPSI:'',
+    UPLOAD_TIPE:'foto', UPLOAD_MAX_FILE:10,
+    PETA_CFG:{ alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false },
+    DROPDOWN_MODE:'manual', DROPDOWN_SOURCE:'', DROPDOWN_VALUE_FIELD:'', DROPDOWN_LABEL_FIELD:'',
+    OPSI_DROPDOWN:[],
+    POIN_FIELD:0
+  });
   renderBuilderFields();
 }
 function removeField(i){ BUILDER_FIELDS.splice(i,1); renderBuilderFields(); }
@@ -924,6 +1454,25 @@ function moveField(i, dir){
 }
 function updateField(i, k, v){ BUILDER_FIELDS[i][k] = v; if (k==='TIPE') renderBuilderFields(); }
 function updatePetaCfg(i, k, v){ if (!BUILDER_FIELDS[i].PETA_CFG) BUILDER_FIELDS[i].PETA_CFG={}; BUILDER_FIELDS[i].PETA_CFG[k] = v; }
+function updateDropdownCfg(i, k, v){
+  if (!BUILDER_FIELDS[i]) return;
+  BUILDER_FIELDS[i][k] = v;
+  if (k === 'DROPDOWN_SOURCE'){
+    BUILDER_FIELDS[i].OPSI_DROPDOWN = [];
+    BUILDER_FIELDS[i].DROPDOWN_VALUE_FIELD = '';
+    BUILDER_FIELDS[i].DROPDOWN_LABEL_FIELD = '';
+  }
+  if (k === 'DROPDOWN_MODE'){
+    if (v === 'otomatis') { BUILDER_FIELDS[i].OPSI_DROPDOWN = BUILDER_FIELDS[i].OPSI_DROPDOWN || []; }
+    else { BUILDER_FIELDS[i].OPSI_DROPDOWN = []; }
+  }
+  renderBuilderFields();
+}
+function removeDropdownOption(i, val){
+  if (!BUILDER_FIELDS[i]) return;
+  BUILDER_FIELDS[i].OPSI_DROPDOWN = (BUILDER_FIELDS[i].OPSI_DROPDOWN || []).filter(x => x !== val);
+  renderBuilderFields();
+}
 
 function renderBuilderFields(){
   const wrap = $('fieldsWrap');
@@ -931,13 +1480,85 @@ function renderBuilderFields(){
     wrap.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Belum ada field. Klik "Tambah Field".</div>';
     return;
   }
+  const tipeList = [
+    ['teks','Teks'],
+    ['teks_panjang','Teks Panjang'],
+    ['angka','Angka'],
+    ['tanggal','Tanggal'],
+    ['pilihan','Pilihan'],
+    ['dropdown','Dropdown'],
+    ['upload','Upload File'],
+    ['peta','Peta']
+  ];
   wrap.innerHTML = BUILDER_FIELDS.map((f, i) => {
     const optsShow = f.TIPE === 'pilihan' ? 'show' : '';
     const upShow = f.TIPE === 'upload' ? 'show' : '';
     const petaShow = f.TIPE === 'peta' ? 'show' : '';
+    const ddShow = f.TIPE === 'dropdown' ? 'show' : '';
     const cfg = f.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false };
+    const poinVal = Number(f.POIN_FIELD || 0);
+    const poinBadge = poinVal > 0 ? ' <span class="poin-badge">🏆 +' + poinVal + ' poin</span>' : '';
+
+    let ddPanel = '';
+    if (ddShow) {
+      const mode = f.DROPDOWN_MODE || 'manual';
+      if (mode === 'manual') {
+        ddPanel = '<div class="dd-panel">'
+          + '<div class="dd-row">'
+            + '<div class="dd-col"><label>Mode Dropdown</label>'
+              + '<select onchange="updateDropdownCfg(' + i + ',\'DROPDOWN_MODE\',this.value)">'
+                + '<option value="manual" selected>Manual (ketik sendiri)</option>'
+                + '<option value="otomatis">Otomatis (dari master)</option>'
+              + '</select></div>'
+          + '</div>'
+          + '<div class="dd-row">'
+            + '<div class="dd-col" style="flex:1 1 100%"><label>Opsi (pisah koma / baris)</label>'
+              + '<textarea rows="2" placeholder="Opsi 1, Opsi 2, Opsi 3" oninput="updateField(' + i + ',\'OPSI\',this.value)">' + esc(f.OPSI || '') + '</textarea></div>'
+          + '</div>'
+        + '</div>';
+      } else {
+        const srcOptions = '<option value="">— Pilih Sumber Data —</option>' + MASTER_SOURCES.map(s =>
+          '<option value="' + esc(s.key) + '"' + (f.DROPDOWN_SOURCE === s.key ? ' selected' : '') + '>' + esc(s.title) + '</option>'
+        ).join('');
+        const srcObj = MASTER_SOURCES.find(s => s.key === f.DROPDOWN_SOURCE);
+        const cols = srcObj ? (srcObj.columns || []) : [];
+        const colOpts = (sel) => '<option value="">— Pilih kolom —</option>' + cols.map(c =>
+          '<option value="' + esc(c) + '"' + (sel === c ? ' selected' : '') + '>' + esc(c) + '</option>'
+        ).join('');
+        const picked = Array.isArray(f.OPSI_DROPDOWN) ? f.OPSI_DROPDOWN : [];
+        const pickedHtml = picked.length
+          ? picked.map(v => '<span class="chip">' + esc(v) + '<button type="button" onclick="removeDropdownOption(' + i + ',\'' + esc(v).replace(/'/g,"\\'") + '\')">✕</button></span>').join('')
+          : '<span style="color:var(--muted)">Belum ada data dipilih. Klik "Pilih Data".</span>';
+
+        ddPanel = '<div class="dd-panel">'
+          + '<div class="dd-row">'
+            + '<div class="dd-col"><label>Mode Dropdown</label>'
+              + '<select onchange="updateDropdownCfg(' + i + ',\'DROPDOWN_MODE\',this.value)">'
+                + '<option value="manual">Manual (ketik sendiri)</option>'
+                + '<option value="otomatis" selected>Otomatis (dari master)</option>'
+              + '</select></div>'
+            + '<div class="dd-col"><label>Sumber Data Master</label>'
+              + '<select onchange="updateDropdownCfg(' + i + ',\'DROPDOWN_SOURCE\',this.value)">' + srcOptions + '</select></div>'
+          + '</div>'
+          + '<div class="dd-row">'
+            + '<div class="dd-col"><label>Kolom Value (dikirim)</label>'
+              + '<select onchange="updateDropdownCfg(' + i + ',\'DROPDOWN_VALUE_FIELD\',this.value)"' + (cols.length?'':' disabled') + '>' + colOpts(f.DROPDOWN_VALUE_FIELD) + '</select></div>'
+            + '<div class="dd-col"><label>Kolom Label (tampil)</label>'
+              + '<select onchange="updateDropdownCfg(' + i + ',\'DROPDOWN_LABEL_FIELD\',this.value)"' + (cols.length?'':' disabled') + '>' + colOpts(f.DROPDOWN_LABEL_FIELD) + '</select></div>'
+          + '</div>'
+          + '<div class="dd-row">'
+            + '<div class="dd-col" style="flex:1 1 100%">'
+              + '<button type="button" class="btn btn-secondary btn-sm" onclick="openPickData(' + i + ')"' + (f.DROPDOWN_SOURCE?'':' disabled') + '>📋 Pilih Data (' + picked.length + ')</button>'
+              + '<div class="dd-picked" id="ddPicked_' + i + '">' + pickedHtml + '</div>'
+              + '<div class="dd-hint">Pilih baris dari master yang akan dijadikan opsi dropdown.</div>'
+            + '</div>'
+          + '</div>'
+        + '</div>';
+      }
+    }
+
     return '<div class="field-item">'
-      + '<div class="f-head"><div style="display:flex;align-items:center;gap:8px"><span class="f-num">'+(i+1)+'</span><strong style="font-size:13px">Field '+(i+1)+'</strong></div>'
+      + '<div class="f-head"><div style="display:flex;align-items:center;gap:8px"><span class="f-num">'+(i+1)+'</span><strong style="font-size:13px">Field '+(i+1)+'</strong>' + poinBadge + '</div>'
         + '<div class="f-actions">'
           + '<button class="btn btn-secondary btn-sm" onclick="moveField('+i+',\'up\')" '+(i===0?'disabled':'')+'>▲</button>'
           + '<button class="btn btn-secondary btn-sm" onclick="moveField('+i+',\'down\')" '+(i===BUILDER_FIELDS.length-1?'disabled':'')+'>▼</button>'
@@ -945,12 +1566,13 @@ function renderBuilderFields(){
         + '</div></div>'
       + '<div class="row"><div><label>Label Field</label><input value="'+esc(f.LABEL)+'" oninput="updateField('+i+',\'LABEL\',this.value)"/></div>'
         + '<div><label>Tipe</label><select onchange="updateField('+i+',\'TIPE\',this.value)">'
-          + ['teks','teks_panjang','angka','tanggal','pilihan','upload','peta'].map(t =>
-              '<option value="'+t+'" '+(f.TIPE===t?'selected':'')+'>'+({teks:'Teks',teks_panjang:'Teks Panjang',angka:'Angka',tanggal:'Tanggal',pilihan:'Pilihan',upload:'Upload File',peta:'Peta'}[t])+'</option>').join('')
+          + tipeList.map(t => '<option value="'+t[0]+'" '+(f.TIPE===t[0]?'selected':'')+'>'+t[1]+'</option>').join('')
         + '</select></div></div>'
-      + '<div class="row"><div><label>Wajib?</label><select onchange="updateField('+i+',\'WAJIB\',this.value===\'1\')">'
+      + '<div class="row three"><div><label>Wajib?</label><select onchange="updateField('+i+',\'WAJIB\',this.value===\'1\')">'
           + '<option value="0" '+(f.WAJIB?'':'selected')+'>Tidak</option>'
-          + '<option value="1" '+(f.WAJIB?'selected':'')+'>Ya</option></select></div><div></div></div>'
+          + '<option value="1" '+(f.WAJIB?'selected':'')+'>Ya</option></select></div>'
+        + '<div><label>Poin Field</label><input type="number" min="0" value="'+(poinVal||0)+'" oninput="updateField('+i+',\'POIN_FIELD\',parseInt(this.value)||0)"/></div>'
+        + '<div><label>&nbsp;</label><span class="hint" style="font-size:10.5px">0=default (upload=1, lain=0)</span></div></div>'
       + '<div class="opts-wrap '+optsShow+'"><div class="row one"><label>Pilihan (pisah koma)</label>'
           + '<input value="'+esc(f.OPSI||'')+'" oninput="updateField('+i+',\'OPSI\',this.value)" placeholder="Opsi 1, Opsi 2"/></div></div>'
       + '<div class="up-wrap '+upShow+'"><div><label>Jenis File</label><select onchange="updateField('+i+',\'UPLOAD_TIPE\',this.value)">'
@@ -964,9 +1586,90 @@ function renderBuilderFields(){
           + '<option value="0" '+(cfg.kejadian_wajib?'':'selected')+'>Tidak</option><option value="1" '+(cfg.kejadian_wajib?'selected':'')+'>Ya</option></select></div>'
         + '<div><label>Kasus Wajib?</label><select onchange="updatePetaCfg('+i+',\'kasus_wajib\',this.value===\'1\')">'
           + '<option value="0" '+(cfg.kasus_wajib?'':'selected')+'>Tidak</option><option value="1" '+(cfg.kasus_wajib?'selected':'')+'>Ya</option></select></div>'
-      + '</div></div>';
+      + '</div>'
+      + '<div class="dd-wrap '+ddShow+'">' + ddPanel + '</div>'
+      + '</div>';
   }).join('');
 }
+
+/* ===== PICKER DATA ===== */
+async function openPickData(fieldIdx){
+  const f = BUILDER_FIELDS[fieldIdx];
+  if (!f || f.TIPE !== 'dropdown') return;
+  const src = f.DROPDOWN_SOURCE;
+  if (!src){ toast('Pilih sumber data dulu','error'); return; }
+  const srcObj = MASTER_SOURCES.find(s => s.key === src);
+  if (!srcObj){ toast('Sumber tidak ditemukan','error'); return; }
+
+  PICK_CTX = {
+    fieldIdx: fieldIdx,
+    source: src,
+    columns: srcObj.columns || [],
+    rows: [],
+    selected: new Set(f.OPSI_DROPDOWN || []),
+    valueField: f.DROPDOWN_VALUE_FIELD || (srcObj.columns || [])[0] || '',
+    labelField: f.DROPDOWN_LABEL_FIELD || (srcObj.columns || [])[0] || ''
+  };
+  $('pickDataInfo').textContent = 'Sumber: ' + srcObj.title + ' · Value: ' + PICK_CTX.valueField + ' · Label: ' + PICK_CTX.labelField;
+  $('pickSearch').value = '';
+  $('pickDataList').innerHTML = '<div class="empty"><div class="ico">⏳</div><h3>Memuat data…</h3></div>';
+  $('pickCount').textContent = PICK_CTX.selected.size;
+  $('modalPickData').classList.add('show');
+
+  try {
+    const res = await api({ action:'getMasterRows', source: src });
+    PICK_CTX.rows = res.rows || [];
+    if (!PICK_CTX.valueField && PICK_CTX.columns.length) PICK_CTX.valueField = PICK_CTX.columns[0];
+    if (!PICK_CTX.labelField && PICK_CTX.columns.length) PICK_CTX.labelField = PICK_CTX.columns[0];
+    renderPickDataList();
+  } catch(err){
+    $('pickDataList').innerHTML = '<div class="empty"><div class="ico">⚠️</div><h3>Gagal</h3><p>' + esc(err.message) + '</p></div>';
+  }
+}
+function closePickData(){ $('modalPickData').classList.remove('show'); PICK_CTX = null; }
+function renderPickDataList(){
+  if (!PICK_CTX) return;
+  const q = ($('pickSearch').value || '').toLowerCase().trim();
+  const rows = PICK_CTX.rows.filter(r => {
+    if (!q) return true;
+    return Object.values(r).map(v => String(v||'').toLowerCase()).join(' ').includes(q);
+  });
+  if (!rows.length){
+    $('pickDataList').innerHTML = '<div class="empty"><div class="ico">📭</div><h3>Tidak ada data</h3></div>';
+    return;
+  }
+  $('pickDataList').innerHTML = rows.map((r, idx) => {
+    const val = String(r[PICK_CTX.valueField] || '');
+    const lbl = String(r[PICK_CTX.labelField] || val);
+    const sel = PICK_CTX.selected.has(val);
+    const sub = PICK_CTX.columns.filter(c => c !== PICK_CTX.valueField && c !== PICK_CTX.labelField)
+      .map(c => String(r[c]||'').trim()).filter(Boolean).slice(0, 3).join(' · ');
+    return '<div class="pick-item' + (sel ? ' selected' : '') + '" onclick="togglePickData(\'' + esc(val).replace(/'/g,"\\'") + '\')">' +
+      '<input type="checkbox" ' + (sel ? 'checked' : '') + ' onclick="event.stopPropagation()"/>' +
+      '<div class="pi-meta"><div class="pi-title">' + esc(lbl || val) + '</div>' +
+      (sub ? '<div class="pi-sub">' + esc(sub) + '</div>' : '') + '</div>' +
+    '</div>';
+  }).join('');
+  $('pickCount').textContent = PICK_CTX.selected.size;
+}
+function togglePickData(val){
+  if (!PICK_CTX) return;
+  if (PICK_CTX.selected.has(val)) PICK_CTX.selected.delete(val);
+  else PICK_CTX.selected.add(val);
+  renderPickDataList();
+}
+function konfirmasiPickData(){
+  if (!PICK_CTX){ closePickData(); return; }
+  const f = BUILDER_FIELDS[PICK_CTX.fieldIdx];
+  if (f) {
+    f.OPSI_DROPDOWN = Array.from(PICK_CTX.selected);
+    f.DROPDOWN_VALUE_FIELD = PICK_CTX.valueField;
+    f.DROPDOWN_LABEL_FIELD = PICK_CTX.labelField;
+  }
+  closePickData();
+  renderBuilderFields();
+}
+
 function closeBuilder(){ $('modalBuilder').classList.remove('show'); }
 
 async function saveForm(mode){
@@ -976,6 +1679,10 @@ async function saveForm(mode){
   for (let i=0;i<BUILDER_FIELDS.length;i++){
     if (!BUILDER_FIELDS[i].LABEL.trim()){ toast('Field '+(i+1)+' belum diberi label','error'); return; }
   }
+  const tahun = $('bTahun').value;
+  if (!tahun){ toast('Tahun wajib','error'); return; }
+  const kategori = $('bKategori').value;
+  if (!kategori){ toast('Kategori wajib','error'); return; }
   const instansi = $('bInstansi').value;
   if (!instansi){ toast('Instansi target wajib','error'); return; }
   const pj = $('bPJ').value;
@@ -983,6 +1690,24 @@ async function saveForm(mode){
   const butuhVerif = $('bButuhVerif').value === '1';
   const v1 = butuhVerif ? $('bVerif1').value : '';
   if (butuhVerif && !v1){ toast('Verifikator 1 wajib','error'); return; }
+  const poinDasar = parseInt($('bPoinDasar').value || '1', 10);
+  if (isNaN(poinDasar) || poinDasar < 0){ toast('Poin dasar tidak valid','error'); return; }
+
+  const userTargetList = MultiPicker.getValue('bUserTarget');
+
+  const fieldsPayload = BUILDER_FIELDS.map(f => {
+    const o = Object.assign({}, f);
+    if (o.TIPE === 'dropdown') {
+      if (o.DROPDOWN_MODE === 'manual') {
+        o.OPSI_DROPDOWN = String(o.OPSI||'').split(',').map(s=>s.trim()).filter(Boolean);
+      } else {
+        o.OPSI_DROPDOWN = Array.isArray(o.OPSI_DROPDOWN) ? o.OPSI_DROPDOWN : [];
+      }
+    } else {
+      o.DROPDOWN_MODE = ''; o.DROPDOWN_SOURCE = ''; o.DROPDOWN_VALUE_FIELD = ''; o.DROPDOWN_LABEL_FIELD = ''; o.OPSI_DROPDOWN = [];
+    }
+    return o;
+  });
 
   const btn = mode==='publish' ? $('btnSavePublish') : $('btnSaveDraft');
   btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='⏳ Menyimpan…';
@@ -990,7 +1715,7 @@ async function saveForm(mode){
     let thumbUrl = BUILDER_THUMB_URL;
     if (BUILDER_THUMB_FILE){
       const dataUrl = await fileToDataUrl(BUILDER_THUMB_FILE);
-      const up = await apiForm({ action:'formUploadThumb', username:U.username, dataUrl });
+      const up = await api({ action:'formUploadThumb', username:U.username, dataUrl });
       if (up.ok) thumbUrl = up.url;
     }
     const payload = {
@@ -998,13 +1723,16 @@ async function saveForm(mode){
       THUMBNAIL_URL: thumbUrl, INSTANSI_TARGET: instansi,
       BUTUH_VERIFIKASI: butuhVerif, PEGAWAI_PENANGGUNG_JAWAB: pj,
       VERIFIKATOR_1: v1, VERIFIKATOR_2: '', VERIFIKATOR_3: '',
-      FIELDS: BUILDER_FIELDS
+      TAHUN: tahun, KATEGORI: kategori, POIN_DASAR: poinDasar,
+      USER_TARGET_LIST: userTargetList,
+      USER_TARGET: userTargetList.join(', '),
+      FIELDS: fieldsPayload
     };
     let res;
-    if (BUILDER_MODE === 'edit') res = await apiForm({ action:'formUpdate', username:U.username, id: BUILDER_ID, payload });
-    else res = await apiForm({ action:'formCreate', username:U.username, payload });
+    if (BUILDER_MODE === 'edit') res = await api({ action:'formUpdate', username:U.username, id: BUILDER_ID, payload });
+    else res = await api({ action:'formCreate', username:U.username, payload });
     const newId = res.id || BUILDER_ID;
-    if (mode==='publish'){ await apiForm({ action:'formPublish', username:U.username, id: newId }); toast('Form dipublish','success'); }
+    if (mode==='publish'){ await api({ action:'formPublish', username:U.username, id: newId }); toast('Form dipublish','success'); }
     else toast('Form tersimpan sebagai draft','success');
     closeBuilder();
     await loadForms();
@@ -1013,45 +1741,72 @@ async function saveForm(mode){
 }
 
 async function editForm(id){
-  try {
-    const res = await apiForm({ action:'formGet', username: U.username, id });
-    const f = res.data;
-    BUILDER_MODE='edit'; BUILDER_ID=id;
-    BUILDER_FIELDS = (f.FIELDS||[]).map(x=>({
-      LABEL:x.LABEL, TIPE:x.TIPE, WAJIB:!!x.WAJIB, OPSI:x.OPSI||'',
-      UPLOAD_TIPE:x.UPLOAD_TIPE||'foto', UPLOAD_MAX_FILE:x.UPLOAD_MAX_FILE||10,
-      PETA_CFG: x.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false }
-    }));
-    BUILDER_THUMB_URL = f.THUMBNAIL_URL || ''; BUILDER_THUMB_FILE = null;
-    $('builderIcon').textContent = '✏️';
-    $('builderTitle').textContent = 'Edit Form';
-    $('bJudul').value = f.JUDUL||''; $('bDeskripsi').value = f.DESKRIPSI||'';
-    $('bButuhVerif').value = f.BUTUH_VERIFIKASI ? '1' : '0';
-    $('thumbPrev').innerHTML = BUILDER_THUMB_URL ? '<img src="'+esc(driveImg(BUILDER_THUMB_URL,200))+'"/>' : '🖼️';
-    $('thumbPrev').classList.toggle('filled', !!BUILDER_THUMB_URL);
-    $('thumbInfo').textContent = BUILDER_THUMB_URL ? '✓ Thumbnail saat ini' : 'Belum ada gambar';
-    
-    let instOpts = '<option value="">— Pilih Instansi —</option>'
-      + '<option value="Semua Instansi" '+(f.INSTANSI_TARGET==='Semua Instansi'?'selected':'')+'>★ Semua Instansi</option>'
-      + '<option value="Semua Kelurahan" '+(f.INSTANSI_TARGET==='Semua Kelurahan'?'selected':'')+'>★ Semua Kelurahan</option>';
-    ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'" '+(i===f.INSTANSI_TARGET?'selected':'')+'>'+esc(i)+'</option>');
-    $('bInstansi').innerHTML = instOpts;
-    
-    const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.PEGAWAI_PENANGGUNG_JAWAB?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
-    $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
-    
-    $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>'
-      + ALL_PEGAWAI.map(p=>'<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.VERIFIKATOR_1?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
-    
-    onInstansiChange();
-    renderBuilderFields();
-    $('modalBuilder').classList.add('show');
-  } catch (err){ toast('Gagal load form: '+err.message,'error'); }
+  let f = ALL_FORMS.find(x => String(x.ID) === String(id));
+  if (!f || !Array.isArray(f.FIELDS) || !f.FIELDS.length) {
+    try {
+      const res = await api({ action:'formGet', username: U.username, id });
+      f = res.data;
+      const idx = ALL_FORMS.findIndex(x => String(x.ID) === String(id));
+      if (idx >= 0) ALL_FORMS[idx] = f;
+    } catch (err){ toast('Gagal load form: '+err.message,'error'); return; }
+  }
+  BUILDER_MODE='edit'; BUILDER_ID=id;
+  BUILDER_FIELDS = (f.FIELDS||[]).map(x=>({
+    LABEL:x.LABEL, TIPE:x.TIPE, WAJIB:!!x.WAJIB, OPSI:x.OPSI||'',
+    UPLOAD_TIPE:x.UPLOAD_TIPE||'foto', UPLOAD_MAX_FILE:x.UPLOAD_MAX_FILE||10,
+    PETA_CFG: x.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false },
+    DROPDOWN_MODE: x.DROPDOWN_MODE || 'manual',
+    DROPDOWN_SOURCE: x.DROPDOWN_SOURCE || '',
+    DROPDOWN_VALUE_FIELD: x.DROPDOWN_VALUE_FIELD || '',
+    DROPDOWN_LABEL_FIELD: x.DROPDOWN_LABEL_FIELD || '',
+    OPSI_DROPDOWN: Array.isArray(x.OPSI_ARRAY) ? x.OPSI_ARRAY : [],
+    POIN_FIELD: Number(x.POIN_FIELD || 0)
+  }));
+  BUILDER_THUMB_URL = f.THUMBNAIL_URL || ''; BUILDER_THUMB_FILE = null;
+  $('builderIcon').textContent = '✏️';
+  $('builderTitle').textContent = 'Edit Form';
+  $('bJudul').value = f.JUDUL||''; $('bDeskripsi').value = f.DESKRIPSI||'';
+  $('bButuhVerif').value = f.BUTUH_VERIFIKASI ? '1' : '0';
+  $('bPoinDasar').value = (f.POIN_DASAR !== undefined && f.POIN_DASAR !== null) ? f.POIN_DASAR : 1;
+  $('thumbPrev').innerHTML = BUILDER_THUMB_URL ? '<img src="'+esc(driveImg(BUILDER_THUMB_URL,200))+'"/>' : '🖼️';
+  $('thumbPrev').classList.toggle('filled', !!BUILDER_THUMB_URL);
+  $('thumbInfo').textContent = BUILDER_THUMB_URL ? '✓ Thumbnail saat ini' : 'Belum ada gambar';
+
+  const thn = getTahunOptions();
+  $('bTahun').innerHTML = thn.map(y => '<option value="'+y+'">'+y+'</option>').join('');
+  $('bTahun').value = f.TAHUN || String(new Date().getFullYear());
+
+  $('bKategori').innerHTML = '<option value="">— Pilih Kategori —</option>' +
+    ALL_KATEGORI.map(k => '<option value="'+esc(k.NAMA_KATEGORI)+'"'+(String(f.KATEGORI||'')===k.NAMA_KATEGORI?' selected':'')+'>'+esc(k.ICON||'')+' '+esc(k.NAMA_KATEGORI)+'</option>').join('');
+
+  let instOpts = '<option value="">— Pilih Instansi —</option>'
+    + '<option value="Semua Instansi" '+(f.INSTANSI_TARGET==='Semua Instansi'?'selected':'')+'>★ Semua Instansi</option>'
+    + '<option value="Semua Kelurahan" '+(f.INSTANSI_TARGET==='Semua Kelurahan'?'selected':'')+'>★ Semua Kelurahan</option>';
+  ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'" '+(i===f.INSTANSI_TARGET?'selected':'')+'>'+esc(i)+'</option>');
+  $('bInstansi').innerHTML = instOpts;
+
+  const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA)+'" '+(p.NAMA===f.PEGAWAI_PENANGGUNG_JAWAB?'selected':'')+'>'+esc(p.NAMA)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+  $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
+
+  $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>'
+    + ALL_PEGAWAI.map(p=>'<option value="'+esc(p.NAMA)+'" '+(p.NAMA===f.VERIFIKATOR_1?'selected':'')+'>'+esc(p.NAMA)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+
+  onInstansiChange();
+  refreshUserTargetPicker(f.INSTANSI_TARGET || '');
+  MultiPicker.setValue('bUserTarget', (f.USER_TARGET_LIST || []));
+  renderBuilderFields();
+  $('modalBuilder').classList.add('show');
 }
 
 async function publishForm(id){
+  const f = ALL_FORMS.find(x => String(x.ID) === String(id));
+  if (f && !f.KATEGORI){
+    toast('Kategori belum dipilih. Edit form untuk memilih kategori sebelum publish.','warn');
+    editForm(id);
+    return;
+  }
   if (!confirm('Publish form ini?')) return;
-  try { await apiForm({ action:'formPublish', username:U.username, id }); toast('Form dipublish','success'); await loadForms(); }
+  try { await api({ action:'formPublish', username:U.username, id }); toast('Form dipublish','success'); await loadForms(); }
   catch (err){ toast('Gagal: '+err.message,'error'); }
 }
 
@@ -1061,41 +1816,72 @@ async function confirmDelete(){
   const pwd = $('delPwd').value.trim();
   if (!pwd){ toast('Password wajib','error'); return; }
   const btn = $('btnDelConfirm'); btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='⏳ Menghapus…';
-  try { await apiForm({ action:'formDelete', username:U.username, password: pwd, id: DELETE_ID }); toast('Form dihapus','success'); closeDelete(); await loadForms(); }
+  try { await api({ action:'formDelete', username:U.username, password: pwd, id: DELETE_ID }); toast('Form dihapus','success'); closeDelete(); await loadForms(); }
   catch (err){ toast('Gagal: '+err.message,'error'); }
   finally { btn.disabled=false; btn.innerHTML=old; }
 }
 
-/* ===== ISI FORM ===== */
+/* ============================================================
+   ISI FORM
+   ============================================================ */
 async function openFill(id){
-  try {
-    const res = await apiForm({ action:'formGet', username:U.username, id });
-    FILL_FORM = res.data; FILL_FILES = {}; FILL_PETA = {};
-    $('fillTitle').textContent = FILL_FORM.JUDUL;
-    renderFillForm();
-    $('modalFill').classList.add('show');
-  } catch (err){ toast('Gagal load form: '+err.message,'error'); }
+  let f = ALL_FORMS.find(x => String(x.ID) === String(id));
+  if (!f || !Array.isArray(f.FIELDS) || !f.FIELDS.length) {
+    try {
+      const res = await api({ action:'formGet', username:U.username, id, skipUsers:true });
+      f = res.data;
+      const idx = ALL_FORMS.findIndex(x => String(x.ID) === String(id));
+      if (idx >= 0) ALL_FORMS[idx] = f;
+    } catch (err){ toast('Gagal load form: '+err.message,'error'); return; }
+  }
+  // Cek user target di frontend (lapis pertama; backend juga validasi)
+  const utList = (f.USER_TARGET_LIST || []).map(s => String(s).toLowerCase());
+  if (utList.length && !utList.includes(String(U.username||'').toLowerCase())){
+    toast('Form ini hanya untuk user tertentu. Hubungi Admin.','error');
+    return;
+  }
+  FILL_FORM = f; FILL_FILES = {}; FILL_PETA = {};
+  $('fillTitle').textContent = FILL_FORM.JUDUL;
+  renderFillForm();
+  $('modalFill').classList.add('show');
 }
 function closeFill(){ $('modalFill').classList.remove('show'); FILL_FORM=null; }
 
 function renderFillForm(){
   const f = FILL_FORM;
   let html = '';
-  if (f.DESKRIPSI) html += '<div style="padding:12px 14px;background:var(--info-soft);border-radius:10px;margin-bottom:14px;font-size:13px;color:var(--text-2)">'+esc(f.DESKRIPSI)+'</div>';
+  if (f.DESKRIPSI) html += '<div style="padding:12px 14px;background:rgba(34,211,238,.12);border-radius:10px;margin-bottom:14px;font-size:13px;color:var(--text-2)">'+esc(f.DESKRIPSI)+'</div>';
+  if (f.POIN_MAKS) html += '<div style="padding:8px 12px;background:rgba(52,211,153,.10);border-radius:10px;margin-bottom:14px;font-size:12px;color:var(--emerald);font-weight:700">🏆 Form ini bernilai maksimal +'+f.POIN_MAKS+' poin</div>';
 
   f.FIELDS.forEach((field, i) => {
     const req = field.WAJIB ? '<span class="req">*</span>' : '';
+    const poinInfo = field.POIN_FIELD > 0 ? ' <span class="poin-badge">+' + field.POIN_FIELD + ' poin</span>' : (field.TIPE === 'upload' ? ' <span class="poin-badge">+1 poin</span>' : '');
     html += '<div class="form-field" data-fidx="'+i+'">'
-      + '<div class="lbl">'+esc(field.LABEL)+' '+req+'</div>';
+      + '<div class="lbl">'+esc(field.LABEL)+' '+req+poinInfo+'</div>';
     if (field.TIPE === 'teks') html += '<input data-ans="'+esc(field.LABEL)+'" placeholder="Masukkan '+esc(field.LABEL)+'"/>';
     else if (field.TIPE === 'teks_panjang') html += '<textarea data-ans="'+esc(field.LABEL)+'" placeholder="Masukkan '+esc(field.LABEL)+'"></textarea>';
     else if (field.TIPE === 'angka') html += '<input type="text" inputmode="numeric" data-ans="'+esc(field.LABEL)+'" placeholder="Masukkan angka"/>';
-    else if (field.TIPE === 'tanggal') html += '<input type="date" data-ans="'+esc(field.LABEL)+'"/>';
+    else if (field.TIPE === 'tanggal') {
+      const tahun = f.TAHUN || '';
+      const minAttr = tahun ? ' min="'+tahun+'-01-01"' : '';
+      const maxAttr = tahun ? ' max="'+tahun+'-12-31"' : '';
+      html += '<input type="date" data-ans="'+esc(field.LABEL)+'"' + minAttr + maxAttr + '/>';
+    }
     else if (field.TIPE === 'pilihan'){
-      const opts = String(field.OPSI||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const opts = (field.OPSI_ARRAY && field.OPSI_ARRAY.length ? field.OPSI_ARRAY : String(field.OPSI||'').split(',').map(s=>s.trim()).filter(Boolean));
       html += '<select data-ans="'+esc(field.LABEL)+'"><option value="">— Pilih —</option>'
         + opts.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('') + '</select>';
-    } else if (field.TIPE === 'upload'){
+    }
+    else if (field.TIPE === 'dropdown'){
+      const opts = (field.OPSI_ARRAY && field.OPSI_ARRAY.length) ? field.OPSI_ARRAY : [];
+      if (opts.length) {
+        html += '<select data-ans="'+esc(field.LABEL)+'"><option value="">— Pilih —</option>'
+          + opts.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('') + '</select>';
+      } else {
+        html += '<input data-ans="'+esc(field.LABEL)+'" placeholder="Tidak ada opsi dropdown" readonly style="opacity:.6"/>';
+      }
+    }
+    else if (field.TIPE === 'upload'){
       html += '<div class="upload-area" onclick="pickFillFile('+i+')">'
         + '<div class="big">📎</div><div class="txt">Klik untuk upload (maks '+field.UPLOAD_MAX_FILE+' file, 10 MB/file)</div></div>'
         + '<div class="file-list" id="fileList_'+i+'"></div>';
@@ -1107,7 +1893,7 @@ function renderFillForm(){
     html += '</div>';
   });
 
-  html += '<hr style="border:none;border-top:1px dashed var(--border);margin:16px 0"/>';
+  html += '<hr style="border:none;border-top:1px dashed var(--stroke);margin:16px 0"/>';
   html += '<div class="form-field"><div class="lbl">Pegawai Penanggung Jawab <span class="req">*</span></div>'
     + '<input data-ans="__PJ__" value="'+esc(f.PEGAWAI_PENANGGUNG_JAWAB)+'" readonly/></div>';
   if (f.BUTUH_VERIFIKASI){
@@ -1116,7 +1902,6 @@ function renderFillForm(){
   }
   $('fillFormBody').innerHTML = html;
 
-  // init peta setelah render
   setTimeout(() => {
     f.FIELDS.forEach((field, i) => {
       if (field.TIPE === 'peta') initFillPeta(i);
@@ -1129,9 +1914,10 @@ function renderPetaInput(i, field){
   return '<div class="peta-toolbar">'
     + '<button type="button" class="peta-toggle active" id="pt_street_'+i+'" onclick="switchFillPeta('+i+',\'street\')">🗺️ Street</button>'
     + '<button type="button" class="peta-toggle" id="pt_sat_'+i+'" onclick="switchFillPeta('+i+',\'satellite\')">🛰️ Satelit</button>'
+    + '<button type="button" class="peta-toggle peta-gps" id="pt_gps_'+i+'" onclick="useMyLocation('+i+')">📍 Lokasi Saya</button>'
     + '</div>'
     + '<div class="peta-map" id="peta_'+i+'"></div>'
-    + '<span class="peta-coord" id="coord_'+i+'">Klik peta untuk memilih titik</span>'
+    + '<span class="peta-coord" id="coord_'+i+'">Klik peta atau tekan 📍 untuk memilih titik</span>'
     + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Alamat / Nama Lokasi '+(cfg.alamat_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
     + '<input id="alamat_'+i+'" placeholder="Contoh: Jl. Melati No. 5"/></div>'
     + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Kejadian '+(cfg.kejadian_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
@@ -1155,13 +1941,50 @@ function initFillPeta(i){
     FILL_PETA[i].lat = lat; FILL_PETA[i].lng = lng;
     const c = $('coord_'+i); if (c) c.textContent = lat + ', ' + lng;
   });
-  el._petaMap = map; el._petaMarker = marker;
+  el._petaMap = map; el._petaMarkerRef = { get: () => marker, set: (m) => { marker = m; } };
   setTimeout(()=>map.invalidateSize(), 100);
-  // default mode satelit, update tombol
   const btnSt = $('pt_street_'+i), btnSat = $('pt_sat_'+i);
   if (btnSt) btnSt.classList.remove('active');
   if (btnSat) btnSat.classList.add('active');
 }
+
+function useMyLocation(i){
+  if (!navigator.geolocation){
+    toast('Perangkat tidak mendukung GPS. Silakan klik peta manual.','warn');
+    return;
+  }
+  const btn = $('pt_gps_'+i);
+  if (btn){ btn.textContent = '⏳ Mencari…'; btn.disabled = true; }
+  const onSuccess = (pos) => {
+    const lat = pos.coords.latitude.toFixed(6);
+    const lng = pos.coords.longitude.toFixed(6);
+    const acc = Math.round(pos.coords.accuracy || 0);
+    const el = $('peta_'+i);
+    if (el && el._petaMap){
+      const map = el._petaMap;
+      const oldM = el._petaMarkerRef ? el._petaMarkerRef.get() : null;
+      if (oldM) map.removeLayer(oldM);
+      const m = L.marker([lat, lng]).addTo(map);
+      if (el._petaMarkerRef) el._petaMarkerRef.set(m);
+      map.setView([lat, lng], 17);
+      FILL_PETA[i].lat = lat; FILL_PETA[i].lng = lng;
+      const c = $('coord_'+i);
+      if (c) c.textContent = lat + ', ' + lng + (acc ? ' (±'+acc+'m)' : '');
+    }
+    toast('Lokasi GPS terpasang: ' + lat + ', ' + lng + (acc?' (±'+acc+'m)':''), 'success');
+    if (btn){ btn.textContent = '📍 Lokasi Saya'; btn.disabled = false; }
+  };
+  const onError = (err) => {
+    let msg = 'Gagal ambil lokasi.';
+    if (err.code === 1) msg = 'Izin GPS ditolak. Izinkan akses lokasi di browser agar presisi. Anda tetap bisa klik peta manual.';
+    else if (err.code === 2) msg = 'Lokasi tidak tersedia. Coba di area terbuka / nyalakan GPS.';
+    else if (err.code === 3) msg = 'Waktu ambil lokasi habis. Coba lagi.';
+    toast(msg, 'warn');
+    if (btn){ btn.textContent = '📍 Lokasi Saya'; btn.disabled = false; }
+  };
+  navigator.geolocation.getCurrentPosition(onSuccess, onError, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+
 function switchFillPeta(i, mode){
   const el = $('peta_'+i); if (!el || !el._petaMap) return;
   el._petaMap.eachLayer(l => { if (l instanceof L.TileLayer) el._petaMap.removeLayer(l); });
@@ -1177,8 +2000,8 @@ function pickFillFile(idx){
   const field = FILL_FORM.FIELDS[idx];
   const input = document.createElement('input');
   input.type = 'file'; input.multiple = true;
-  if (field.UPLOAD_TIPE === 'foto') input.accept = 'image/*';
-  else if (field.UPLOAD_TIPE === 'video') input.accept = 'video/*';
+  if (field.UPLOAD_TIPE === 'foto') { input.accept = 'image/*'; input.setAttribute('capture','environment'); }
+  else if (field.UPLOAD_TIPE === 'video') { input.accept = 'video/*'; input.setAttribute('capture','environment'); }
   else if (field.UPLOAD_TIPE === 'pdf') input.accept = 'application/pdf';
   input.onchange = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -1208,6 +2031,7 @@ async function submitFill(){
   const f = FILL_FORM;
   const data = {};
   const files = [];
+  const tahunForm = String(f.TAHUN || '').trim();
   for (let i=0;i<f.FIELDS.length;i++){
     const field = f.FIELDS[i];
     if (field.TIPE === 'upload'){
@@ -1221,7 +2045,7 @@ async function submitFill(){
       p.kejadian = kejEl ? kejEl.value : '';
       p.kasus = kasusEl ? kasusEl.value : '';
       const cfg = field.PETA_CFG || {};
-      if (!p.lat || !p.lng){ toast('Klik peta untuk memilih titik "'+field.LABEL+'"','error'); return; }
+      if (!p.lat || !p.lng){ toast('Klik peta atau tekan 📍 untuk memilih titik "'+field.LABEL+'"','error'); return; }
       if (cfg.alamat_wajib && !p.alamat.trim()){ toast('Alamat "'+field.LABEL+'" wajib','error'); return; }
       if (cfg.kejadian_wajib && !p.kejadian.trim()){ toast('Kejadian "'+field.LABEL+'" wajib','error'); return; }
       if (cfg.kasus_wajib && !p.kasus){ toast('Kasus "'+field.LABEL+'" wajib','error'); return; }
@@ -1230,6 +2054,10 @@ async function submitFill(){
       const el = document.querySelector('[data-ans="'+CSS.escape(field.LABEL)+'"]');
       const val = el ? el.value : '';
       if (field.WAJIB && !String(val).trim()){ toast('Field "'+field.LABEL+'" wajib','error'); return; }
+      if (field.TIPE === 'tanggal' && val && tahunForm) {
+        const yy = new Date(val).getFullYear();
+        if (yy !== parseInt(tahunForm, 10)) { toast('Tanggal "'+field.LABEL+'" harus di tahun '+tahunForm,'error'); return; }
+      }
       data[field.LABEL] = val;
     }
   }
@@ -1239,7 +2067,7 @@ async function submitFill(){
   const btn = $('btnSubmitFill');
   btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '⏳ Mengirim…';
   try {
-    await apiForm({ action:'submissionAdd', username: U.username, form_id: f.ID, payload: { DATA: data, PENANGGUNG_JAWAB: pj, FILES: files } });
+    await api({ action:'submissionAdd', username: U.username, form_id: f.ID, payload: { DATA: data, PENANGGUNG_JAWAB: pj, FILES: files } });
     toast('Form berhasil dikirim','success');
     closeFill();
     await loadForms();
@@ -1247,13 +2075,18 @@ async function submitFill(){
   finally { btn.disabled=false; btn.innerHTML=old; }
 }
 
-/* ===== LIHAT DATA ===== */
+/* ============================================================
+   LIHAT DATA
+   ============================================================ */
 async function openDataForm(id){
   try {
-    const fRes = await apiForm({ action:'formGet', username:U.username, id });
+    const [fRes, sRes] = await Promise.all([
+      api({ action:'formGet', username:U.username, id }),
+      api({ action:'submissionList', username: U.username, form_id: id })
+    ]);
     const form = fRes.data;
-    const sRes = await apiForm({ action:'submissionList', username: U.username, form_id: id });
     const subs = sRes.data || [];
+    window._CURRENT_SUBS = subs;
     $('dataTitle').textContent = 'Data: ' + form.JUDUL;
     CURRENT_FORM = form;
 
@@ -1275,8 +2108,7 @@ async function openDataForm(id){
           const v = data[f.LABEL];
           if (v == null){ tr += '<td>—</td>'; return; }
           if (f.TIPE === 'upload'){
-            if (Array.isArray(v)) tr += '<td>'+v.map(x=>'<a href="'+esc(x.url||x)+'" target="_blank">📎</a>').join(' ')+'</td>';
-            else tr += '<td>'+esc(String(v))+'</td>';
+            tr += '<td>' + renderUploadCell(v) + '</td>';
           } else if (f.TIPE === 'peta'){
             if (v && v.lat && v.lng){
               tr += '<td><div class="peta-thumb" id="pth_'+i+'_'+f.URUTAN+'" onclick="openPetaFull(\''+esc(f.LABEL).replace(/'/g,"\\'")+'\','+i+',\''+esc(s.ID)+'\')"></div></td>';
@@ -1335,10 +2167,12 @@ function statusVerifBadge(s){
   return '<span class="badge draft">'+esc(s.STATUS||'')+'</span>';
 }
 
-/* ===== DETAIL SUB ===== */
+/* ============================================================
+   DETAIL SUB
+   ============================================================ */
 async function openDetailSub(id){
   try {
-    const res = await apiForm({ action:'submissionGet', username: U.username, id });
+    const res = await api({ action:'submissionGet', username: U.username, id });
     const { submission, form } = res.data;
     DETAIL_SUB_ID = id;
     let data = {};
@@ -1353,9 +2187,9 @@ async function openDetailSub(id){
       let disp = '—';
       if (v != null){
         if (f.TIPE === 'upload'){
-          disp = Array.isArray(v) ? v.map(x=>'<a href="'+esc(x.url||x)+'" target="_blank">📎 '+esc(x.name||'File')+'</a>').join('<br>') : esc(String(v));
+          disp = renderUploadCell(v);
         } else if (f.TIPE === 'peta' && v && v.lat && v.lng){
-          disp = '<div style="padding:8px;background:var(--card-2);border-radius:8px">'
+          disp = '<div style="padding:8px;background:var(--glass-2);border-radius:8px">'
             + '<div><strong>Koordinat:</strong> '+esc(v.lat)+', '+esc(v.lng)+'</div>'
             + '<div><strong>Alamat:</strong> '+esc(v.alamat||'—')+'</div>'
             + '<div><strong>Kejadian:</strong> '+esc(v.kejadian||'—')+'</div>'
@@ -1390,7 +2224,7 @@ async function quickVerify(id, decision){
   }
   if (!confirm(decision === 'approve' ? 'Setujui inputan ini?' : 'Tolak inputan ini?')) return;
   try {
-    await apiForm({ action:'submissionVerify', username: U.username, id, decision, catatan });
+    await api({ action:'submissionVerify', username: U.username, id, decision, catatan });
     toast(decision === 'approve' ? 'Disetujui' : 'Ditolak','success');
     closeDetailSub();
     if (CURRENT_FORM) openDataForm(CURRENT_FORM.ID);
@@ -1400,16 +2234,18 @@ async function quickVerify(id, decision){
 async function deleteSubmission(id){
   if (!confirm('Hapus inputan ini? File terkait juga akan dihapus.')) return;
   try {
-    await apiForm({ action:'submissionDelete', username: U.username, id });
+    await api({ action:'submissionDelete', username: U.username, id });
     toast('Inputan dihapus','success');
     if (CURRENT_FORM) openDataForm(CURRENT_FORM.ID);
   } catch (err){ toast('Gagal: '+err.message,'error'); }
 }
 
-/* ===== PETA FULL PREVIEW ===== */
+/* ============================================================
+   PETA FULL
+   ============================================================ */
 let PETA_FULL_MAP = null;
 function openPetaFull(label, idx, subId){
-  apiForm({ action:'submissionGet', username: U.username, id: subId }).then(res => {
+  api({ action:'submissionGet', username: U.username, id: subId }).then(res => {
     const sub = res.data.submission;
     let data = {};
     try { data = JSON.parse(sub.DATA_JSON||'{}'); } catch(_){}
@@ -1451,41 +2287,81 @@ function switchPetaFullLayer(mode, btn){
 }
 function closePeta(){ $('modalPeta').classList.remove('show'); if (PETA_FULL_MAP){ try { PETA_FULL_MAP.remove(); } catch(_){} PETA_FULL_MAP=null; } }
 
-/* ===== PRINT ===== */
+/* ============================================================
+   PRINT REPORT
+   ============================================================ */
 function printReport(){
   if (!CURRENT_FORM) return;
   toast('Menyiapkan laporan…','info');
   const form = CURRENT_FORM;
-  const headers = ['No','Waktu','Pengisi'].concat(form.FIELDS.map(f => f.LABEL)).concat(['Status']);
-  const rows = document.querySelectorAll('#dataTbody tr');
-  let bodyRows = '';
-  rows.forEach(tr => {
-    const cells = tr.querySelectorAll('td');
-    let row = '<tr>';
-    cells.forEach((td, idx) => {
-      if (idx === cells.length-1) return; // skip Aksi
-      row += '<td>' + td.innerHTML + '</td>';
-    });
-    row += '</tr>';
-    bodyRows += row;
-  });
+  const subs = window._CURRENT_SUBS || [];
   const today = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+  const headers = ['No','Waktu','Pengisi'].concat(form.FIELDS.map(f => f.LABEL)).concat(['Status']);
+
+  let bodyRows = '';
+  subs.forEach((s, i) => {
+    let data = {};
+    try { data = JSON.parse(s.DATA_JSON || '{}'); } catch(_){}
+    bodyRows += '<tr>';
+    bodyRows += '<td>' + (i+1) + '</td>';
+    bodyRows += '<td>' + esc(fmtTime(s.CREATED_AT)) + '</td>';
+    bodyRows += '<td>' + esc(s.NAMA_PENGISI || s.USERNAME_PENGISI) + '</td>';
+    form.FIELDS.forEach(f => {
+      const v = data[f.LABEL];
+      if (v == null){ bodyRows += '<td>—</td>'; return; }
+      if (f.TIPE === 'upload'){
+        const list = Array.isArray(v) ? v : String(v).split(' | ').map(x=>({url:x, name:''}));
+        let cell = '';
+        list.forEach(x => {
+          const url = typeof x === 'string' ? x : (x.url || x);
+          const name = (x && x.name) || String(url).split('/').pop() || 'File';
+          if (isImageUrl(url)){
+            cell += '<img src="' + esc(url) + '" style="width:56px;height:56px;object-fit:cover;border-radius:4px;margin:2px;vertical-align:middle"/>';
+          } else {
+            cell += '<a href="' + esc(url) + '" target="_blank" style="font-size:10px">📎 ' + esc(name) + '</a><br>';
+          }
+        });
+        bodyRows += '<td>' + (cell || '—') + '</td>';
+      } else if (f.TIPE === 'peta'){
+        if (v && v.lat && v.lng){
+          const gmap = 'https://www.google.com/maps?q=' + encodeURIComponent(v.lat + ',' + v.lng);
+          bodyRows += '<td>' +
+            '<div style="font-size:10px">' +
+              '<div><strong>📍 ' + esc(v.lat) + ', ' + esc(v.lng) + '</strong></div>' +
+              (v.alamat ? '<div>🏠 ' + esc(v.alamat) + '</div>' : '') +
+              (v.kejadian ? '<div>📅 ' + esc(v.kejadian) + '</div>' : '') +
+              (v.kasus ? '<div>🏷️ ' + esc(v.kasus) + '</div>' : '') +
+              '<a href="' + gmap + '" target="_blank" style="color:#4f46e5;font-size:10px">🗺️ Buka Peta</a>' +
+            '</div>' +
+          '</td>';
+        } else {
+          bodyRows += '<td>—</td>';
+        }
+      } else {
+        bodyRows += '<td>' + esc(String(v).substring(0, 120)) + '</td>';
+      }
+    });
+    bodyRows += '<td>' + statusVerifBadge(s).replace(/<[^>]+>/g,'') + '</td>';
+    bodyRows += '</tr>';
+  });
+
   const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Laporan '+esc(form.JUDUL)+'</title>'
-    + '<style>body{font-family:Arial,sans-serif;margin:24px;color:#111;font-size:11px}'
+    + '<style>'
+    + 'body{font-family:Arial,sans-serif;margin:24px;color:#111;font-size:11px}'
     + '.head{text-align:center;border-bottom:3px double #333;padding-bottom:12px;margin-bottom:16px}'
     + '.head h1{margin:0;font-size:18px}.head h2{margin:4px 0 0;font-size:14px;color:#555}'
     + '.meta{text-align:center;font-size:11px;color:#666;margin-bottom:14px}'
-    + 'table{width:100%;border-collapse:collapse;font-size:10px}'
-    + 'th,td{border:1px solid #bbb;padding:5px 6px;vertical-align:top}'
+    + 'table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}'
+    + 'th,td{border:1px solid #bbb;padding:5px 6px;vertical-align:top;word-break:break-word}'
     + 'th{background:#e8eaf6;text-align:left}'
+    + 'img{max-width:56px;max-height:56px;object-fit:cover;border-radius:4px;display:block;margin:2px 0}'
     + '@media print{body{margin:12mm}.no-print{display:none}}'
-    + '.btn{position:fixed;top:16px;right:16px;background:#4f46e5;color:#fff;border:none;'
-    + 'padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}'
+    + '.btn{position:fixed;top:16px;right:16px;background:#4f46e5;color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}'
     + '</style></head><body>'
     + '<button class="btn no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>'
     + '<div class="head"><h1>LAPORAN '+esc(String(form.JUDUL).toUpperCase())+'</h1>'
-    + '<h2>'+esc(form.INSTANSI_TARGET||'')+'</h2></div>'
-    + '<div class="meta">Dicetak: '+today+' · Total: '+rows.length+' data</div>'
+    + '<h2>'+esc(form.INSTANSI_TARGET||'')+(form.KATEGORI?' · Kategori: '+esc(form.KATEGORI):'')+(form.TAHUN?' · Tahun: '+esc(form.TAHUN):'')+'</h2></div>'
+    + '<div class="meta">Dicetak: '+today+' · Total: '+subs.length+' data</div>'
     + '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead>'
     + '<tbody>'+bodyRows+'</tbody></table></body></html>';
   const w = window.open('', '_blank');
@@ -1493,24 +2369,35 @@ function printReport(){
   w.document.open(); w.document.write(html); w.document.close();
 }
 
-/* ===== LOG ===== */
+/* ============================================================
+   LOG
+   ============================================================ */
 async function loadLog(){
   const el = $('logList');
-  el.innerHTML = '<div class="loading-box"><div class="spinner"></div>Memuat log…</div>';
+  el.innerHTML = '<div class="loading-box"><div class="spinner" style="margin:0 auto 12px"></div>Memuat log…</div>';
   try {
-    const res = await apiForm({ action:'logList', username: U.username, limit: 300 });
+    const res = await api({ action:'logList', username: U.username, limit: 300 });
     const rows = res.data || [];
     $('logCount').textContent = rows.length + ' aktivitas';
     if (!rows.length){ el.innerHTML = '<div class="empty"><div class="ico">📜</div><h3>Belum ada log</h3></div>'; return; }
     const icons = { FORM_CREATE:'➕', FORM_UPDATE:'✏️', FORM_PUBLISH:'📢', FORM_DELETE:'🗑️',
       SUBMISSION_ADD:'📤', SUBMISSION_UPDATE:'✏️', SUBMISSION_DELETE:'🗑️',
-      SUBMISSION_VERIFY_L1:'✅', SUBMISSION_VERIFY_L2:'✅', SUBMISSION_VERIFY_L3:'✅', FORM_LIST:'📋' };
+      SUBMISSION_VERIFY_L1:'✅', SUBMISSION_VERIFY_L2:'✅', SUBMISSION_VERIFY_L3:'✅', FORM_LIST:'📋',
+      LOGIN:'🔐', USER_ADD:'👤', USER_EDIT:'✏️', USER_DELETE:'🗑️',
+      MENU_ADD:'🧭', MENU_EDIT:'✏️', MENU_DELETE:'🗑️',
+      APP_ADD:'📱', APP_EDIT:'✏️', APP_DELETE:'🗑️',
+      PROFILE_SAVE:'👤', UPLOAD_FOTO:'📷', BRAND_SAVE:'🏛️',
+      SHEET_EDIT:'📝', AUTO_CLEANUP:'🧹', SEED:'🌱',
+      FORM_LINK_SET:'🔗', FORM_LINK:'🔗',
+      JUDUL_ADD:'📌', JUDUL_EDIT:'✏️', JUDUL_DELETE:'🚫',
+      PROFILE_EDIT_START:'✏️', PROFILE_EDIT_END:'🔒', MENU_UTAMA_EDIT:'🧭' };
     el.innerHTML = rows.map(l => {
       const ic = icons[l.ACTION] || 'ℹ️';
       const ok = String(l.STATUS||'').toUpperCase() === 'OK';
       return '<div class="log-item"><div class="log-ic">'+ic+'</div>'
         + '<div class="log-body"><div class="top">'
           + '<span class="uname">'+esc(l.NAMA_USER||l.USERNAME||'—')+'</span>'
+          + (l.ROLE ? '<span class="role-badge '+(l.ROLE==='Super Admin'?'super':(l.ROLE==='Admin'?'admin':'user'))+'" style="font-size:9px;padding:2px 7px">'+esc(l.ROLE)+'</span>' : '')
           + '<span class="badge-act '+(ok?'ok':'err')+'">'+esc(l.ACTION||'')+'</span>'
           + (l.FORM_JUDUL ? '<span class="form-tag">📝 '+esc(l.FORM_JUDUL)+'</span>' : '')
           + '<span class="time">'+esc(fmtTime(l.TIMESTAMP))+'</span>'
@@ -1521,8 +2408,10 @@ async function loadLog(){
   }
 }
 
-/* EXPOSE */
-window.logout=logout; window.reloadPage=reloadPage; window.toggleTheme=toggleTheme;
+/* ============================================================
+   EXPOSE
+   ============================================================ */
+window.reloadPage=reloadPage;
 window.switchMainTab=switchMainTab; window.openFormBuilder=openFormBuilder; window.closeBuilder=closeBuilder;
 window.addField=addField; window.removeField=removeField; window.moveField=moveField;
 window.updateField=updateField; window.updatePetaCfg=updatePetaCfg; window.saveForm=saveForm;
@@ -1530,12 +2419,26 @@ window.editForm=editForm; window.publishForm=publishForm; window.openDelete=open
 window.closeDelete=closeDelete; window.confirmDelete=confirmDelete;
 window.onButuhVerifChange=onButuhVerifChange; window.openFill=openFill; window.closeFill=closeFill;
 window.pickFillFile=pickFillFile; window.removeFillFile=removeFillFile; window.submitFill=submitFill;
-window.switchFillPeta=switchFillPeta; window.openDataForm=openDataForm; window.closeData=closeData;
+window.switchFillPeta=switchFillPeta; window.useMyLocation=useMyLocation;
+window.openDataForm=openDataForm; window.closeData=closeData;
 window.openDetailSub=openDetailSub; window.closeDetailSub=closeDetailSub; window.quickVerify=quickVerify;
 window.deleteSubmission=deleteSubmission; window.openPetaFull=openPetaFull;
 window.openPetaFromData=openPetaFromData; window.switchPetaFullLayer=switchPetaFullLayer;
 window.closePeta=closePeta; window.printReport=printReport; window.loadLog=loadLog;
 window.toggleGroup=toggleGroup;
+window.openLightbox=openLightbox; window.closeLightbox=closeLightbox;
+window.updateDropdownCfg=updateDropdownCfg; window.removeDropdownOption=removeDropdownOption;
+window.openPickData=openPickData; window.closePickData=closePickData;
+window.renderPickDataList=renderPickDataList; window.togglePickData=togglePickData;
+window.konfirmasiPickData=konfirmasiPickData;
+window.copyFormLink=copyFormLink; window.openLinkModal=openLinkModal; window.closeLinkModal=closeLinkModal;
+window.updateLinkUrlPreview=updateLinkUrlPreview; window.copyLinkFromModal=copyLinkFromModal;
+window.saveLinkSettings=saveLinkSettings;
+window.openJudulPicker=openJudulPicker; window.closeJudulPicker=closeJudulPicker;
+window.renderJudulBakuList=renderJudulBakuList; window.pilihJudulBaku=pilihJudulBaku;
+window.tetapkanJudul=tetapkanJudul; window.tetapkanJudulDariModal=tetapkanJudulDariModal;
+window.openEditJudul=openEditJudul; window.closeEditJudul=closeEditJudul;
+window.saveEditJudul=saveEditJudul; window.toggleJudulStatus=toggleJudulStatus;
 </script>
 </body>
 </html>

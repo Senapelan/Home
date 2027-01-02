@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Panduan — E-Kinerja Senapelan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
+
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .head h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+  .head p{margin:6px 0 0;font-size:13px;color:var(--text-2);max-width:640px;line-height:1.5}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+
+  .toc{
+    position:sticky;top:20px;
+    background:var(--glass);border:1px solid var(--stroke);
+    border-radius:16px;padding:14px;backdrop-filter:blur(16px);
+  }
+  .toc h3{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+  .toc a{
+    display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;
+    color:var(--text-2);text-decoration:none;font-size:12.5px;font-weight:600;
+    transition:all .15s;margin-bottom:2px;
+  }
+  .toc a:hover{background:var(--glass-2);color:var(--text)}
+  .toc a.active{background:linear-gradient(135deg, rgba(34,211,238,.18), rgba(99,102,241,.22));color:var(--text);border:1px solid rgba(34,211,238,.35)}
+  .toc a .n{width:22px;height:22px;border-radius:50%;background:var(--glass-2);display:grid;place-items:center;font-size:10px;font-weight:800;flex-shrink:0}
+  .toc a.active .n{background:var(--cyan);color:#04121f}
+  @media(max-width:980px){.toc{position:static;margin-bottom:16px}}
+
+  .content{min-width:0}
+  .section{
+    background:var(--glass);border:1px solid var(--stroke);
+    border-radius:18px;padding:26px;margin-bottom:20px;
+    backdrop-filter:blur(16px);scroll-margin-top:20px;
+  }
+  .section h2{font-size:20px;font-weight:800;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  .section h2 .ic{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--indigo));display:grid;place-items:center;font-size:18px;color:#04121f;flex-shrink:0}
+  .section .lead{font-size:13px;color:var(--text-2);margin:0 0 18px;line-height:1.6}
+
+  .subsection{margin-top:22px;padding-top:18px;border-top:1px solid var(--stroke)}
+  .subsection:first-of-type{margin-top:0;padding-top:0;border-top:none}
+  .subsection h3{font-size:15px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--text)}
+
+  .steps{counter-reset:step;display:flex;flex-direction:column;gap:10px}
+  .step{
+    display:flex;gap:12px;padding:12px 14px;border-radius:12px;
+    background:var(--glass-2);border:1px solid var(--stroke);
+  }
+  .step::before{
+    counter-increment:step;content:counter(step);
+    width:26px;height:26px;border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--indigo));
+    color:#04121f;display:grid;place-items:center;
+    font-size:12px;font-weight:800;flex-shrink:0;
+  }
+  .step .step-body{flex:1;min-width:0}
+  .step .step-body strong{display:block;font-size:13px;font-weight:700;margin-bottom:3px;color:var(--text)}
+  .step .step-body p{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.55}
+
+  .note{
+    display:flex;gap:10px;padding:12px 14px;border-radius:12px;
+    margin:12px 0;font-size:12.5px;line-height:1.55;
+  }
+  .note.info{background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.35);color:var(--text-2)}
+  .note.warn{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.35);color:var(--text-2)}
+  .note.danger{background:rgba(251,113,133,.10);border:1px solid rgba(251,113,133,.35);color:var(--text-2)}
+  .note.success{background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.35);color:var(--text-2)}
+  .note .ic{font-size:16px;flex-shrink:0;line-height:1.4}
+  .note strong{color:var(--text)}
+
+  .feature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:12px 0}
+  .feature{
+    padding:14px;border-radius:12px;background:var(--glass-2);border:1px solid var(--stroke);
+  }
+  .feature .f-ic{font-size:22px;margin-bottom:6px}
+  .feature strong{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+  .feature p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  .role-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;margin:12px 0;border-radius:12px;overflow:hidden;border:1px solid var(--stroke)}
+  .role-table th{background:var(--glass-2);padding:10px 12px;text-align:left;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2);border-bottom:1px solid var(--stroke)}
+  .role-table td{padding:10px 12px;border-bottom:1px solid var(--stroke);color:var(--text)}
+  .role-table tr:last-child td{border-bottom:none}
+  .role-table td .role-badge{font-size:10px;padding:3px 9px}
+
+  .kbd{
+    display:inline-block;padding:2px 7px;border-radius:5px;
+    background:var(--glass-2);border:1px solid var(--stroke);
+    font-family:monospace;font-size:11px;font-weight:700;color:var(--cyan);
+  }
+
+  .checklist{list-style:none;padding:0;margin:10px 0}
+  .checklist li{
+    display:flex;gap:10px;padding:8px 0;font-size:12.5px;
+    color:var(--text-2);line-height:1.5;border-bottom:1px dashed var(--stroke);
+  }
+  .checklist li:last-child{border-bottom:none}
+  .checklist li::before{content:'✓';color:var(--emerald);font-weight:800;flex-shrink:0}
+
+  .faq-item{
+    padding:14px 16px;border-radius:12px;background:var(--glass-2);
+    border:1px solid var(--stroke);margin-bottom:8px;
+  }
+  .faq-item .q{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;display:flex;gap:8px;align-items:flex-start}
+  .faq-item .q::before{content:'Q';width:22px;height:22px;border-radius:6px;background:var(--cyan);color:#04121f;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0}
+  .faq-item .a{font-size:12.5px;color:var(--text-2);line-height:1.6;padding-left:30px}
+
+  .badge-role{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--stroke)}
+  .badge-role.super{background:rgba(139,92,246,.18);color:#c4b5fd;border-color:rgba(139,92,246,.45)}
+  .badge-role.admin{background:rgba(99,102,241,.18);color:#a5b4fc;border-color:rgba(99,102,241,.4)}
+  .badge-role.user{background:rgba(52,211,153,.14);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+  html[data-theme="light"] .badge-role.super{color:var(--violet)}
+  html[data-theme="light"] .badge-role.admin{color:var(--indigo)}
+
+  .flow{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+  .flow-step{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;
+    border-radius:10px;background:var(--glass-2);border:1px solid var(--stroke);
+    font-size:12.5px;
+  }
+  .flow-step .n{width:24px;height:24px;border-radius:50%;background:var(--cyan);color:#04121f;display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0}
+  .flow-step strong{color:var(--text)}
+
+  .top-btn{
+    position:fixed;bottom:24px;right:24px;width:46px;height:46px;
+    border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--indigo));
+    color:#04121f;border:none;font-size:20px;cursor:pointer;
+    box-shadow:0 10px 30px rgba(34,211,238,.35);
+    display:grid;place-items:center;z-index:50;transition:transform .2s;
+  }
+  .top-btn:hover{transform:translateY(-3px)}
+  @media(max-width:820px){
+    .wrap{padding:16px 14px 80px}
+    .head h1{font-size:20px}
+    .section{padding:18px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>📖 Panduan Penggunaan</h1>
+      <p>Panduan lengkap semua aktivitas aplikasi <strong>E-Kinerja Senapelan</strong> — untuk Super Admin, Admin, dan User.</p>
+    </div>
+    <div class="head-actions">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
+      <button class="btn btn-secondary" onclick="location.href='dashboard_senapelansatupintu.html'">🏠 Dashboard</button>
+      <button class="btn btn-secondary" onclick="location.href='loginApp.html'">🔐 Login</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ===== TOC ===== -->
+    <nav class="toc" id="toc">
+      <h3>Daftar Isi</h3>
+      <a href="#umum" class="active"><span class="n">1</span> Panduan Umum</a>
+      <a href="#login"><span class="n">2</span> Login &amp; Session</a>
+      <a href="#dashboard"><span class="n">3</span> Dashboard</a>
+      <a href="#menuutama"><span class="n">4</span> Menu Utama &amp; Icon</a>
+      <a href="#profile"><span class="n">5</span> Profile (Edit + Password)</a>
+      <a href="#aplikasi"><span class="n">6</span> Aplikasi</a>
+      <a href="#editorform"><span class="n">7</span> Editor Form</a>
+      <a href="#tahun"><span class="n">8</span> Tahun &amp; Kategori</a>
+      <a href="#dropdown"><span class="n">9</span> Field Dropdown</a>
+      <a href="#judulbaku"><span class="n">10</span> Judul Baku</a>
+      <a href="#usertarget"><span class="n">11</span> User Target</a>
+      <a href="#link"><span class="n">12</span> Link Form (Slug)</a>
+      <a href="#verifikasi"><span class="n">13</span> Verifikasi</a>
+      <a href="#poin"><span class="n">14</span> Sistem Poin</a>
+      <a href="#peringkat"><span class="n">15</span> Peringkat Kinerja</a>
+      <a href="#peta"><span class="n">16</span> Peta &amp; GPS</a>
+      <a href="#log"><span class="n">17</span> Log Aktivitas</a>
+      <a href="#superadmin"><span class="n">18</span> Panduan Super Admin</a>
+      <a href="#admin"><span class="n">19</span> Panduan Admin</a>
+      <a href="#user"><span class="n">20</span> Panduan User</a>
+      <a href="#datapegawai"><span class="n">21</span> Data Pegawai</a>
+      <a href="#troubleshooting"><span class="n">22</span> Troubleshooting</a>
+      <a href="#faq"><span class="n">23</span> FAQ</a>
+    </nav>
+
+    <!-- ===== CONTENT ===== -->
+    <div class="content">
+
+      <!-- 1. UMUM -->
+      <section class="section" id="umum">
+        <h2><span class="ic">🏛️</span> Panduan Umum</h2>
+        <p class="lead">
+          <strong>E-Kinerja Senapelan</strong> adalah platform pengelolaan data pegawai, form dinamis,
+          poin kinerja, dan layanan internal Kecamatan Senapelan. Aplikasi memiliki tiga role:
+          <span class="badge-role super">Super Admin</span>,
+          <span class="badge-role admin">Admin</span>, dan
+          <span class="badge-role user">User</span>.
+        </p>
+
+        <div class="subsection">
+          <h3>🎯 Tiga Role &amp; Hak Akses</h3>
+          <table class="role-table">
+            <thead>
+              <tr><th>Fitur</th><th>Super Admin</th><th>Admin</th><th>User</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Login &amp; Dashboard</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Profile (lihat, edit dengan password)</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Data Pegawai (di menu utama)</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Peringkat Kinerja</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Aplikasi (lihat &amp; buka)</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Editor Form (buat/publish form)</td><td>✓</td><td>✓ (form miliknya)</td><td>—</td></tr>
+              <tr><td>Isi Form</td><td>✓ (semua)</td><td>✓ (instansi cocok/miliknya)</td><td>✓ (instansi cocok / user target)</td></tr>
+              <tr><td>Verifikasi Submission</td><td>✓ (override)</td><td>✓ (jika ditunjuk)</td><td>—</td></tr>
+              <tr><td>Log Aktivitas</td><td>✓</td><td>✓</td><td>—</td></tr>
+              <tr><td>Editor Menu &amp; Aplikasi</td><td>✓</td><td>✓ (tanpa target Super Admin)</td><td>—</td></tr>
+              <tr><td>Edit Icon Menu Utama</td><td>✓</td><td>✓</td><td>—</td></tr>
+              <tr><td>Buat/Edit Akun</td><td>✓</td><td>—</td><td>—</td></tr>
+              <tr><td>Rebuild MASTER_PEGAWAI</td><td>✓</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subsection">
+          <h3>🧭 Alur Utama Aplikasi</h3>
+          <div class="flow">
+            <div class="flow-step"><span class="n">1</span><strong>Login</strong> — username, password, captcha</div>
+            <div class="flow-step"><span class="n">2</span><strong>Dashboard</strong> — menu sesuai role</div>
+            <div class="flow-step"><span class="n">3</span><strong>Profile</strong> — read-only default; edit dengan password; lihat total poin</div>
+            <div class="flow-step"><span class="n">4</span><strong>Data Pegawai</strong> — direktori pegawai (di menu utama)</div>
+            <div class="flow-step"><span class="n">5</span><strong>Editor Form</strong> — Admin buat form (tahun, kategori, judul baku, user target), User isi, Verifikator verifikasi</div>
+            <div class="flow-step"><span class="n">6</span><strong>Peringkat Kinerja</strong> — lihat poin &amp; leaderboard</div>
+            <div class="flow-step"><span class="n">7</span><strong>Log</strong> — catat semua aktivitas</div>
+          </div>
+        </div>
+
+        <div class="note info">
+          <span class="ic">ℹ️</span>
+          <div><strong>Session:</strong> Berlaku 1 jam (sliding). Diperpanjang otomatis setiap 30 detik selama aktif.
+          Jika habis, diarahkan ke login. Jika Anda membuka link form saat belum login, setelah login akan
+          <strong>dikembalikan ke link form tersebut</strong>.</div>
+        </div>
+      </section>
+
+      <!-- 2. LOGIN -->
+      <section class="section" id="login">
+        <h2><span class="ic">🔐</span> Login &amp; Session</h2>
+        <p class="lead">Semua role login melalui halaman yang sama. Captcha divalidasi di backend (bukan sekadar tampilan).</p>
+
+        <div class="subsection">
+          <h3>📝 Cara Login</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buka halaman login</strong><p><span class="kbd">loginApp.html</span>. Jika session masih valid, langsung diarahkan ke dashboard / halaman yang dituju.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Isi Username &amp; Password</strong><p>Password minimal 4 karakter.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Isi Kode Keamanan (Captcha)</strong><p>Captcha 4 karakter. Klik <span class="kbd">⟳</span> untuk memuat ulang. Captcha berlaku 5 menit.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "Masuk →"</strong><p>Backend memvalidasi username, password, dan captcha. Jika berhasil, diarahkan ke dashboard.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>↪️ Redirect Setelah Login</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Jika Anda membuka link form (mis. <span class="kbd">editorform.html?slug=tugas-pppk</span>) saat belum login,
+            Anda diarahkan ke login dengan parameter <span class="kbd">?redirect=...</span>. Setelah login sukses,
+            otomatis diarahkan ke link form tersebut. Jika tidak ada redirect, diarahkan ke dashboard.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>⚠️ Kesalahan Login</h3>
+          <div class="note danger"><span class="ic">✕</span><div><strong>Username tidak ditemukan</strong> — periksa ejaan. Hubungi Super Admin jika lupa.</div></div>
+          <div class="note danger"><span class="ic">✕</span><div><strong>Password salah</strong> — periksa caps lock. Klik "Lupa Password?" untuk menghubungi Admin.</div></div>
+          <div class="note danger"><span class="ic">✕</span><div><strong>Captcha salah atau kedaluwarsa</strong> — captcha 5 menit. Klik ⟳ lalu isi ulang.</div></div>
+          <div class="note danger"><span class="ic">✕</span><div><strong>Akun nonaktif</strong> — hubungi Super Admin untuk mengaktifkan kembali.</div></div>
+        </div>
+      </section>
+
+      <!-- 3. DASHBOARD -->
+      <section class="section" id="dashboard">
+        <h2><span class="ic">🏠</span> Dashboard</h2>
+        <p class="lead">Halaman utama setelah login. Menu yang tampil berbeda sesuai role.</p>
+
+        <div class="subsection">
+          <h3>🧭 Menu Sidebar</h3>
+          <div class="feature-grid">
+            <div class="feature"><div class="f-ic">👤</div><strong>Profile</strong><p>Data diri (read-only default), foto, NIP autofill, total poin kinerja.</p></div>
+            <div class="feature"><div class="f-ic">🏛️</div><strong>Data Pegawai</strong><p>Direktori pegawai dari MASTER_PEGAWAI — di menu utama di bawah Profile.</p></div>
+            <div class="feature"><div class="f-ic">🏆</div><strong>Peringkat Kinerja</strong><p>Papan peringkat pengisi &amp; verifikator terbaik.</p></div>
+            <div class="feature"><div class="f-ic">🛠️</div><strong>Buat/Edit Akun</strong><p>Kelola akun pegawai. <strong>Hanya Super Admin</strong>.</p></div>
+            <div class="feature"><div class="f-ic">📱</div><strong>Aplikasi</strong><p>Daftar aplikasi yang tersedia untuk Anda.</p></div>
+            <div class="feature"><div class="f-ic">⚙️</div><strong>Editor</strong><p>Kelola menu, aplikasi, brand icon, icon menu utama. <strong>Admin &amp; Super Admin</strong>.</p></div>
+            <div class="feature"><div class="f-ic">🧩</div><strong>Menu Layanan</strong><p>Menu dinamis dari Admin, tampil sesuai hak akses Anda.</p></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>📱 Tampilan Mobile</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Di layar ≤820px, sidebar berubah menjadi <strong>bottom navigation</strong>.
+            Menu Layanan dibuka melalui tombol <strong>🗂️ Layanan</strong>.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🎨 Tema Dark/Light</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Klik tombol <span class="kbd">🌙</span> / <span class="kbd">☀️</span> di kanan atas untuk mengganti tema.
+            Tersimpan di browser dan berlaku di semua halaman.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. MENU UTAMA & ICON -->
+      <section class="section" id="menuutama">
+        <h2><span class="ic">🧭</span> Menu Utama &amp; Icon</h2>
+        <p class="lead">
+          Menu utama di sidebar dashboard: <strong>Profile</strong>, <strong>Data Pegawai</strong>,
+          <strong>Peringkat Kinerja</strong>, <strong>Buat/Edit Akun</strong> (Super Admin),
+          <strong>Aplikasi</strong>, <strong>Editor</strong> (Admin &amp; Super Admin).
+          Urutan: Profile → Data Pegawai → Peringkat Kinerja → Buat/Edit Akun → Aplikasi → Editor.
+        </p>
+
+        <div class="subsection">
+          <h3>🏛️ Data Pegawai (di menu utama)</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Menu <strong>🏛️ Data Pegawai</strong> ada di bawah Profile. Klik → terbuka di iframe
+            (konsisten dengan Menu Layanan). Menampilkan direktori pegawai dari MASTER_PEGAWAI:
+            kartu KTP-style, dikelompokkan per instansi, filter search + instansi + status,
+            statistik (total/aktif/nonaktif/kecamatan/kelurahan). Di mode embed (iframe dashboard),
+            header disembunyikan, tombol 🔄 Refresh kecil di filterbar.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🎨 Icon Menu Utama (bisa diubah Admin)</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buka menu ⚙️ Editor</strong><p>Di dashboard sidebar (Admin/Super Admin).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Panel "🧭 Icon Menu Utama"</strong><p>Daftar 6 menu utama dengan preview icon + tombol "📁 Pilih".</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih gambar</strong><p>Maks 3 MB. Upload ke Drive folder <span class="kbd">ICON MENU UTAMA</span>.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Otomatis tersimpan</strong><p>Icon di sidebar &amp; bottom nav langsung berubah. Semua user melihat icon baru saat login.</p></div></div>
+          </div>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>MENU_UTAMA</strong> — sheet baru: <span class="kbd">KEY | ICON_URL | URUTAN</span>. Seed 6 menu utama dengan emoji default. Label tetap dari sistem (tidak diubah via UI) agar konsisten. Icon bisa berupa URL gambar (upload) atau teks/emoji.</div></div>
+        </div>
+      </section>
+
+      <!-- 5. PROFILE -->
+      <section class="section" id="profile">
+        <h2><span class="ic">👤</span> Profile (Edit + Password)</h2>
+        <p class="lead">
+          Profile berjalan dalam mode <strong>read-only</strong> secara default. Untuk mengubah data,
+          klik "✏️ Edit Profil" dan masukkan password. Mode edit aktif 10 menit (sliding) —
+          data tersimpan otomatis, dan setelah selesai klik "🔒 Selesai Edit" untuk mengunci kembali.
+        </p>
+
+        <div class="subsection">
+          <h3>✏️ Cara Mengedit Profil</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buka menu Profile</strong><p>Field dalam keadaan read-only. Badge <span class="kbd">🔒 Read-only</span> di samping judul.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "✏️ Edit Profil"</strong><p>Modal password muncul. Masukkan password login Anda.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Field terbuka</strong><p>Badge berubah <span class="kbd">✏️ Mode Edit</span> (10 menit). Field bisa diedit — tersimpan otomatis saat pindah field (blur).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "🔒 Selesai Edit"</strong><p>Field kembali read-only. Token edit dihapus.</p></div></div>
+          </div>
+          <div class="note warn"><span class="ic">⚠️</span><div><strong>Auto-lock idle:</strong> jika tidak ada aktivitas &gt; 10 menit saat mode edit, otomatis terkunci kembali. Refresh halaman juga mengembalikan ke read-only.</div></div>
+        </div>
+
+        <div class="subsection">
+          <h3>🛡️ Proteksi Backend</h3>
+          <ul class="checklist">
+            <li>Setiap klik "Edit Profil" → backend verifikasi password → buat <strong>token edit</strong> 10 menit di CacheService.</li>
+            <li>Setiap <span class="kbd">saveProfile</span> / <span class="kbd">uploadFoto</span> wajib menyertakan <strong>editToken</strong> valid. Tanpa token → ditolak "Profil read-only".</li>
+            <li>Token diperpanjang otomatis (sliding) setiap save sukses.</li>
+            <li>Audit: <span class="kbd">PROFILE_EDIT_START</span> / <span class="kbd">PROFILE_EDIT_END</span> tercatat di sheet LOG.</li>
+            <li>Status edit <strong>tidak</strong> disimpan di sheet — murni di cache (tidak perlu kolom PROFILE_LOCKED).</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>📷 Ganti Foto Profil</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Hanya bisa saat mode edit aktif. Klik foto profil → pilih gambar (maks 5 MB) → otomatis upload ke Drive → URL disimpan.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🔍 NIP Autofill</h3>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>NIP ditemukan (1 sumber)</strong> — Nama, Jabatan, Pangkat, Instansi, Alamat terisi otomatis. NIP terkunci.</div></div>
+          <div class="note warn"><span class="ic">⚠️</span><div><strong>NIP ditemukan (konflik)</strong> — modal pilihan sumber data. Pilih data → "Gunakan Pilihan".</div></div>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>NIP baru</strong> — belum terdaftar. Isi manual.</div></div>
+          <div class="note warn"><span class="ic">⚠️</span><div><strong>NIP autofill hanya berjalan saat mode edit aktif.</strong> Jika profil read-only → toast "Profil read-only. Klik Edit Profil dulu."</div></div>
+        </div>
+
+        <div class="subsection">
+          <h3>🏆 Total Poin Kinerja</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Di kartu profil ada kotak poin: <strong>Total Poin Kinerja</strong> — dihitung dari poin pengisian form + poin verifikasi.
+            Rincian (Pengisi / Verifikator) tampil di bawah angka.
+          </p>
+        </div>
+      </section>
+
+      <!-- 6. APLIKASI -->
+      <section class="section" id="aplikasi">
+        <h2><span class="ic">📱</span> Aplikasi</h2>
+        <p class="lead">Daftar aplikasi yang tersedia untuk Anda. Aplikasi yang tampil sudah difilter berdasarkan hak akses (role, instansi, jabatan, username).</p>
+        <div class="steps">
+          <div class="step"><div class="step-body"><strong>Klik card aplikasi</strong><p>Terbuka di iframe full-screen dengan progress bar loader.</p></div></div>
+          <div class="step"><div class="step-body"><strong>Tombol "✕ Tutup"</strong><p>Menutup iframe, kembali ke halaman sebelumnya.</p></div></div>
+          <div class="step"><div class="step-body"><strong>Tombol "🔄"</strong><p>Muat ulang iframe.</p></div></div>
+        </div>
+      </section>
+
+      <!-- 7. EDITOR FORM -->
+      <section class="section" id="editorform">
+        <h2><span class="ic">📝</span> Editor Form</h2>
+        <p class="lead">Modul inti untuk membuat form dinamis, mengisi form, dan melihat data. Diakses via menu <strong>⚙️ Editor</strong> (Admin &amp; Super Admin) atau langsung via <span class="kbd">editorform.html</span>.</p>
+
+        <div class="subsection">
+          <h3>📋 Daftar Form</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Form dikelompokkan berdasarkan <strong>Jabatan &amp; Instansi</strong> Pegawai Penanggung Jawab (PJ).
+            Card menampilkan: thumbnail, judul, instansi target, jumlah field, PJ, status (Published/Draft),
+            <strong>badge tahun</strong>, <strong>badge kategori</strong>, badge verifikasi, badge poin maksimal,
+            <strong>badge user target</strong>, ringkasan submission.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🔎 Filter &amp; Pencarian</h3>
+          <ul class="checklist">
+            <li><strong>Search</strong> — cari judul form.</li>
+            <li><strong>Filter Tahun</strong> — pilih tahun dari daftar tahun yang ada di form.</li>
+            <li><strong>Filter Kategori</strong> — pilih kategori dari <span class="kbd">MASTER_KATEGORI</span>.</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>➕ Membuat Form Baru (Admin/Super Admin)</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Klik "➕ Buat Form Baru"</strong><p>Modal Form Builder terbuka.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Isi Judul &amp; Deskripsi</strong><p>Judul wajib. Bisa ketik manual, pilih dari judul baku (📋), atau tetapkan judul baru (📌). Deskripsi opsional.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Tahun Form</strong><p>Dari 2015 sampai tahun berjalan. Wajib. Semua tanggal yang diisi user harus di tahun ini.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Kategori Form</strong><p>Pendidikan, Kesehatan, Pekerjaan Umum, Perumahan Rakyat, Trantibumlinmas, Sosial. Wajib sebelum publish.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Upload Thumbnail (opsional)</strong><p>Maks 2 MB.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Instansi Target</strong><p>Semua Instansi / Semua Kelurahan / instansi tertentu.</p></div></div>
+            <div class="step"><div class="step-body"><strong>User Target (opsional)</strong><p>Multi-picker tersinkron dengan Instansi Target. Kosong = semua pegawai di instansi target boleh mengisi.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Butuh Verifikasi?</strong><p>Jika Ya, pilih Verifikator 1. Verifikator 2 &amp; 3 otomatis (Camat/Lurah).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Poin Dasar Form</strong><p>Default 1. Poin yang didapat pengisi saat submit final.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Pegawai PJ</strong><p>Wajib. Ditampilkan di akhir form sebagai field wajib.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Tambah Field</strong><p>Klik "➕ Tambah Field". Pilih tipe: Teks, Teks Panjang, Angka, Tanggal, Pilihan, Dropdown, Upload, Peta. Atur urutan dengan ▲▼. Atur <strong>Poin Field</strong> per field.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Simpan Draft atau Publish</strong><p>Draft: belum bisa diisi. Publish: tersedia untuk user yang berhak. Publish wajib kategori sudah dipilih.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>🧩 Tipe Field</h3>
+          <div class="feature-grid">
+            <div class="feature"><div class="f-ic">📝</div><strong>Teks</strong><p>Input teks satu baris.</p></div>
+            <div class="feature"><div class="f-ic">📄</div><strong>Teks Panjang</strong><p>Textarea multi-baris.</p></div>
+            <div class="feature"><div class="f-ic">🔢</div><strong>Angka</strong><p>Input angka (numeric).</p></div>
+            <div class="feature"><div class="f-ic">📅</div><strong>Tanggal</strong><p>Date picker — dibatasi tahun form.</p></div>
+            <div class="feature"><div class="f-ic">📋</div><strong>Pilihan</strong><p>Dropdown manual (ketik opsi pisah koma). Legacy.</p></div>
+            <div class="feature"><div class="f-ic">🔽</div><strong>Dropdown</strong><p>Mode Manual atau Otomatis dari master (centang baris). Lihat bagian khusus.</p></div>
+            <div class="feature"><div class="f-ic">📎</div><strong>Upload</strong><p>Foto, video, PDF, file, semua. Maks 10 file, 10 MB/file.</p></div>
+            <div class="feature"><div class="f-ic">🗺️</div><strong>Peta</strong><p>Pilih titik di peta + alamat, kejadian, kasus. Konfigurasi wajib per sub-field.</p></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>✏️ Edit Form</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Klik tombol <span class="kbd">✏️</span> pada card form (hanya pembuat atau Super Admin). Ubah field, tahun, kategori, poin, user target, lalu simpan.
+            <strong>Catatan:</strong> menghapus field yang sudah ada submission-nya bisa membuat data lama tidak tampil.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>📢 Publish Form</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Klik tombol <span class="kbd">📢</span> pada card form Draft. Form berubah status menjadi PUBLISHED.
+            Sheet <span class="kbd">FORM_&lt;JUDUL&gt;</span> dan folder Drive otomatis dibuat.
+            <strong>Wajib Kategori sudah dipilih</strong> — jika belum, sistem membuka modal Edit Form.
+            Saat publish, <strong>slug</strong> otomatis dibuat &amp; link aktif = YA.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🗑️ Hapus Form</h3>
+          <div class="note danger"><span class="ic">⚠️</span><div><strong>Peringatan:</strong> Menghapus form akan menghapus semua data submission, sheet <span class="kbd">FORM_&lt;JUDUL&gt;</span>, dan folder Drive terkait. Tidak bisa dibatalkan.</div></div>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Klik tombol 🗑️</strong><p>Hanya pembuat atau Super Admin.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Masukkan password admin</strong><p>Konfirmasi password login Anda.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "Hapus Form"</strong><p>Form dan semua data terkait dihapus permanen.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>📝 Mengisi Form</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Klik card form atau tombol "📝 Isi"</strong><p>Hanya form PUBLISHED dan Anda berhak mengisi (instansi cocok, user target, atau pembuat).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Isi semua field wajib</strong><p>Field bertanda <span style="color:var(--danger)">*</span> wajib.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Upload file (jika ada)</strong><p>Klik area upload, pilih file. Maks 10 file per field, 10 MB/file.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih titik peta (jika ada)</strong><p>Klik peta atau tekan 📍 Lokasi Saya. Isi alamat, kejadian, kasus jika wajib.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "📤 Kirim Form"</strong><p>Data tersimpan. Jika butuh verifikasi, status menjadi MENUNGGU_VERIFIKASI. Poin dihitung otomatis sesuai aturan.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>📊 Lihat Data</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Klik tombol <span class="kbd">📊</span> pada card form. Tabel menampilkan:
+            No, Waktu, Pengisi, kolom field form, Status, Aksi.
+            Field <strong>upload</strong> tampil sebagai <strong>thumbnail kecil</strong> (klik → lightbox fullscreen; file non-gambar sebagai tombol lampiran 📎).
+            Field <strong>peta</strong> tampil sebagai mini-map (klik → peta fullscreen).
+            Tombol aksi: 👁️ Detail, ✅ Setujui, ❌ Tolak (jika CAN_VERIFY), 🗑️ Hapus (Admin).
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🖨️ Cetak PDF</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Di modal Lihat Data, klik "🖨️ Cetak PDF". Window baru terbuka dengan laporan bersih:
+            foto tampil sebagai gambar, peta tampil sebagai blok teks koordinat + alamat + kejadian + kasus + tautan Google Maps
+            (tidak melayang), tabel rapi. Klik tombol "🖨️ Cetak / Simpan PDF".
+          </p>
+        </div>
+      </section>
+
+      <!-- 8. TAHUN & KATEGORI -->
+      <section class="section" id="tahun">
+        <h2><span class="ic">📅</span> Tahun &amp; Kategori Form</h2>
+        <p class="lead">Setiap form memiliki <strong>Tahun</strong> dan <strong>Kategori</strong> agar jelas arahnya dan mudah direkap.</p>
+
+        <div class="subsection">
+          <h3>📅 Tahun Form</h3>
+          <ul class="checklist">
+            <li>Dipilih saat membuat form (2015 – tahun berjalan). Wajib.</li>
+            <li>Semua field bertipe <strong>Tanggal</strong> dibatasi hanya untuk tahun form (min 1 Jan, max 31 Des tahun tersebut).</li>
+            <li>Jika user mengisi tanggal di luar tahun form → submit ditolak (validasi frontend + backend).</li>
+            <li>Filter tahun di toolbar Editor Form — cari form per tahun dengan mudah.</li>
+            <li>Form lama yang belum punya tahun → otomatis diisi dari <span class="kbd">CREATED_AT</span> saat <span class="kbd">ensureAll_()</span> jalan.</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>📂 Kategori Form</h3>
+          <table class="role-table">
+            <thead><tr><th>Urutan</th><th>Kategori</th><th>Icon</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Pendidikan</td><td>🎓</td></tr>
+              <tr><td>2</td><td>Kesehatan</td><td>🏥</td></tr>
+              <tr><td>3</td><td>Pekerjaan Umum</td><td>🛣️</td></tr>
+              <tr><td>4</td><td>Perumahan Rakyat</td><td>🏘️</td></tr>
+              <tr><td>5</td><td>Trantibumlinmas</td><td>🚨</td></tr>
+              <tr><td>6</td><td>Sosial</td><td>🤝</td></tr>
+            </tbody>
+          </table>
+          <div class="note info"><span class="ic">ℹ️</span><div>Kategori disimpan di sheet <span class="kbd">MASTER_KATEGORI</span> — bisa ditambah/diubah lewat sheet tanpa ubah kode. Badge kategori + icon tampil di card form. Wajib dipilih sebelum publish.</div></div>
+        </div>
+      </section>
+
+      <!-- 9. DROPDOWN -->
+      <section class="section" id="dropdown">
+        <h2><span class="ic">🔽</span> Field Dropdown</h2>
+        <p class="lead">Tipe field baru <strong>Dropdown</strong> — opsi bisa diketik manual atau diambil dari master data (centang baris).</p>
+
+        <div class="subsection">
+          <h3>🧭 Dua Mode</h3>
+          <div class="feature-grid">
+            <div class="feature"><div class="f-ic">✍️</div><strong>Manual</strong><p>Admin ketik opsi sendiri (pisah koma / baris). Sama seperti tipe Pilihan lama.</p></div>
+            <div class="feature"><div class="f-ic">🗄️</div><strong>Otomatis (dari Master)</strong><p>Admin pilih sumber master → sistem tampilkan baris → centang → baris tercentang jadi opsi.</p></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>🗄️ Mode Otomatis — Langkah</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Pilih Tipe = Dropdown</strong><p>Di Form Builder, field berubah menampilkan panel dropdown.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Mode = Otomatis</strong><p>Panel menampilkan pilihan <strong>Sumber Data Master</strong> + <strong>Kolom Value</strong> + <strong>Kolom Label</strong>.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Sumber Data Master</strong><p>Daftar sumber diambil otomatis dari semua sheet berawalan <span class="kbd">MASTER_</span> (Instansi, Jabatan, Pangkat, Wilayah, Kasus, Pegawai, + master baru yang ditambah nanti tanpa ubah kode).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih Kolom Value &amp; Label</strong><p>Kolom dari header sheet sumber. Value = yang dikirim ke data; Label = yang tampil (opsional).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "📋 Pilih Data"</strong><p>Modal picker terbuka — daftar semua baris dari master, dengan search + checkbox.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Centang baris yang diinginkan</strong><p>Klik "✓ Gunakan Pilihan". Baris tercentang tampil sebagai chip di panel.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Simpan Form</strong><p>Opsi disimpan di <span class="kbd">OPSI_DROPDOWN</span> (JSON array). Saat user mengisi form, dropdown menampilkan opsi tersebut.</p></div></div>
+          </div>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>Master Dinamis:</strong> jika suatu hari Anda menambah sheet <span class="kbd">MASTER_BARANG</span>, <span class="kbd">MASTER_KEGIATAN</span>, dll di spreadsheet — sumber data di dropdown otomatis mendeteksinya (via <span class="kbd">getMasterSources</span>) tanpa ubah kode.</div></div>
+        </div>
+
+        <div class="subsection">
+          <h3>🧩 Single Select</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Saat ini dropdown bersifat <strong>single select</strong> — user memilih satu opsi. Nilai yang dikirim ke data adalah <strong>value</strong> (kolom Value), bukan label.
+          </p>
+        </div>
+      </section>
+
+      <!-- 10. JUDUL BAKU -->
+      <section class="section" id="judulbaku">
+        <h2><span class="ic">📌</span> Judul Baku</h2>
+        <p class="lead">
+          Judul Form di Form Builder punya dua tombol: <span class="kbd">📋</span> (pilih dari judul baku)
+          dan <span class="kbd">📌</span> (tetapkan judul saat ini jadi judul baku). Judul tetap bisa diketik manual.
+        </p>
+
+        <div class="subsection">
+          <h3>📋 Pilih Judul Baku</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Klik tombol 📋</strong><p>Modal picker judul baku terbuka — daftar judul + kategori default + tahun default + pembuat.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Cari (search)</strong><p>Ketik kata kunci untuk memfilter daftar judul baku.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik judul</strong><p>Judul masuk ke input Judul Form. Jika judul baku punya Kategori Default &amp; Tahun Default → otomatis terisi di dropdown Kategori &amp; Tahun (masih bisa diubah).</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>📌 Tetapkan Judul Baku Baru</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Ketik judul di input Judul Form</strong><p>Boleh juga sambil memilih Kategori &amp; Tahun — akan disimpan sebagai default.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik tombol 📌</strong><p>Backend menyimpan ke sheet <span class="kbd">MASTER_JUDUL_FORM</span> (judul, kategori default, tahun default, pembuat, status AKTIF).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Jika judul sudah ada</strong><p>Backend update kategori/tahun default dan set status AKTIF lagi (toast: "Judul baku diperbarui (sudah ada)").</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>✏️ Edit / Nonaktifkan Judul Baku</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Di modal picker judul baku, tiap baris punya tombol <span class="kbd">✏️</span> (edit teks judul / kategori default / tahun default / status)
+            dan tombol <span class="kbd">🚫</span>/<span class="kbd">✅</span> (toggle AKTIF ↔ NONAKTIF).
+            Judul NONAKTIF tidak muncul di daftar aktif (soft delete — data lama tidak rusak).
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>📝 Sheet MASTER_JUDUL_FORM</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Kolom: <span class="kbd">URUTAN | JUDUL | KATEGORI_DEFAULT | TAHUN_DEFAULT | DIBUAT_OLEH | TANGGAL | STATUS</span>.
+            Judul baku tidak wajib dipilih saat buat form — hanya sumber saran. Admin tetap bisa menulis judul bebas.
+          </p>
+        </div>
+      </section>
+
+      <!-- 11. USER TARGET -->
+      <section class="section" id="usertarget">
+        <h2><span class="ic">🎯</span> User Target</h2>
+        <p class="lead">
+          Di Form Builder, di bawah Instansi Target ada <strong>User Target (opsional)</strong> — multi-picker yang
+          <strong>tersinkron otomatis</strong> dengan Instansi Target.
+        </p>
+
+        <div class="subsection">
+          <h3>🔄 Sinkronisasi dengan Instansi Target</h3>
+          <ul class="checklist">
+            <li><strong>Semua Instansi</strong> → opsi User Target = semua pegawai aktif.</li>
+            <li><strong>Semua Kelurahan</strong> → opsi = pegawai aktif instansi kelurahan saja.</li>
+            <li><strong>Instansi spesifik</strong> (mis. Kelurahan Sungaisibam) → opsi = pegawai aktif instansi tersebut.</li>
+            <li><strong>Ganti Instansi Target</strong> → pilihan User Target di-reset, opsi dibangun ulang otomatis.</li>
+            <li>Hint di bawah picker: "Tersedia N pegawai di instansi ini. Kosongkan = semua boleh mengisi."</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>⚙️ Aturan Pengisian</h3>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>User Target kosong</strong> → semua pegawai di instansi target boleh mengisi (perilaku lama).</div></div>
+          <div class="note warn"><span class="ic">⚠️</span><div><strong>User Target terisi</strong> → hanya user terpilih yang boleh mengisi. Divalidasi di <span class="kbd">canInputForm_</span> backend. User lain → ditolak "Form ini hanya untuk user tertentu. Hubungi Admin."</div></div>
+          <div class="note success"><span class="ic">✓</span><div><strong>Super Admin</strong> selalu boleh mengisi (override). <strong>Admin pembuat form</strong> juga selalu boleh mengisi.</div></div>
+        </div>
+
+        <div class="subsection">
+          <h3>📌 Penyimpanan</h3>
+          <ul class="checklist">
+            <li>Kolom <span class="kbd">USER_TARGET</span> di sheet <span class="kbd">FORMS</span> — teks dipisah koma (daftar username terpilih).</li>
+            <li>Badge <span class="kbd">🎯 N user</span> di card form jika User Target terisi.</li>
+            <li>Saat user buka link form / Isi Form → dicek dulu apakah user ada di daftar; jika tidak → blokir.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 12. LINK FORM -->
+      <section class="section" id="link">
+        <h2><span class="ic">🔗</span> Link Form (Slug)</h2>
+        <p class="lead">Setiap form yang sudah PUBLISHED memiliki link pendek yang bisa dibagikan ke user yang mendapat tugas — tidak perlu cari form.</p>
+
+        <div class="subsection">
+          <h3>🔗 Dua Tombol di Card Form</h3>
+          <div class="feature-grid">
+            <div class="feature"><div class="f-ic">🔗</div><strong>Salin Link</strong><p>Menyalin link cepat ke clipboard. Format <span class="kbd">editorform.html?slug=...</span> (atau <span class="kbd">?form=ID</span> jika belum ada slug).</p></div>
+            <div class="feature"><div class="f-ic">⚙️</div><strong>Atur Link</strong><p>Modal pengaturan: slug, aktif/nonaktif, kadaluarsa, URL preview, tombol salin.</p></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>⚙️ Modal Atur Link</h3>
+          <ul class="checklist">
+            <li><strong>Slug</strong> — alamat URL pendek (huruf kecil, angka, tanda hubung). Otomatis dari judul saat publish. Bisa diubah manual.</li>
+            <li><strong>Link Aktif</strong> — checkbox. Jika dinonaktifkan, link ditolak.</li>
+            <li><strong>Kadaluarsa</strong> — opsional (datetime-local). Kosong = tidak kadaluarsa. Jika diisi dan lewat waktu, link ditolak.</li>
+            <li><strong>Link Siap Dibagikan</strong> — preview URL, tombol "📋 Salin Link".</li>
+            <li><strong>Simpan</strong> — menyimpan slug/aktif/expired ke sheet FORMS.</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>🚀 Alur Berbagi Link</h3>
+          <div class="flow">
+            <div class="flow-step"><span class="n">1</span><strong>Admin publish form</strong> — slug otomatis dibuat, link aktif</div>
+            <div class="flow-step"><span class="n">2</span><strong>Admin klik 🔗 / ⚙️</strong> — salin link</div>
+            <div class="flow-step"><span class="n">3</span><strong>Admin bagikan link</strong> — via WhatsApp/Telegram/email</div>
+            <div class="flow-step"><span class="n">4</span><strong>User klik link</strong> — jika belum login → login → kembali ke link form</div>
+            <div class="flow-step"><span class="n">5</span><strong>Modal Isi Form langsung terbuka</strong> — user tidak perlu cari form</div>
+            <div class="flow-step"><span class="n">6</span><strong>Jika tidak berhak isi</strong> — modal Lihat Data terbuka (atau pesan)</div>
+          </div>
+        </div>
+
+        <div class="note warn"><span class="ic">⚠️</span><div><strong>Siapa yang boleh atur link?</strong> Hanya <strong>pembuat form</strong> atau <strong>Super Admin</strong>. Admin lain hanya bisa salin link (🔗).</div></div>
+      </section>
+
+      <!-- 13. VERIFIKASI -->
+      <section class="section" id="verifikasi">
+        <h2><span class="ic">✅</span> Verifikasi</h2>
+        <p class="lead">Form yang membutuhkan verifikasi memiliki alur bertingkat: V1 → V2 → V3. Verifikator ditentukan otomatis berdasarkan instansi.</p>
+
+        <div class="subsection">
+          <h3>🔄 Alur Verifikasi</h3>
+          <div class="flow">
+            <div class="flow-step"><span class="n">1</span><strong>User mengisi form</strong> — status MENUNGGU_VERIFIKASI, V1 PENDING</div>
+            <div class="flow-step"><span class="n">2</span><strong>V1 approve</strong> — jika ada V2, status tetap MENUNGGU_VERIFIKASI, V2 PENDING</div>
+            <div class="flow-step"><span class="n">3</span><strong>V2 approve</strong> — jika ada V3, status tetap MENUNGGU_VERIFIKASI, V3 PENDING</div>
+            <div class="flow-step"><span class="n">4</span><strong>V3 approve</strong> — status TERVERIFIKASI → poin pengisi dicatat</div>
+            <div class="flow-step"><span class="n">✕</span><strong>Reject di level manapun</strong> — status REVISI, catatan wajib</div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>👤 Siapa Verifikator?</h3>
+          <table class="role-table">
+            <thead><tr><th>Instansi Target</th><th>V1</th><th>V2</th><th>V3</th></tr></thead>
+            <tbody>
+              <tr><td>Kecamatan</td><td>Manual (dipilih Admin)</td><td>Camat</td><td>—</td></tr>
+              <tr><td>Kelurahan</td><td>Manual</td><td>Lurah instansi</td><td>Camat</td></tr>
+              <tr><td>Semua Instansi / Semua Kelurahan</td><td>Manual</td><td>Lurah (jika pengisi kelurahan) / Camat</td><td>Camat (jika pengisi kelurahan)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subsection">
+          <h3>✅ Cara Verifikasi</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buka Lihat Data form</strong><p>Klik 📊 pada card form.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Lihat submission dengan status Menunggu V1/V2/V3</strong><p>Tombol ✅ dan ❌ muncul jika Anda verifikator giliran ini (atau Super Admin).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik ✅ Setujui</strong><p>Status verifikasi level ini menjadi APPROVED. Jika semua level approve, status TERVERIFIKASI → poin pengisi &amp; verifikator tercatat.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik ❌ Tolak</strong><p>Masukkan catatan penolakan (wajib). Status menjadi REVISI. Verifikator tetap dapat poin verifikasi.</p></div></div>
+          </div>
+        </div>
+
+        <div class="note info"><span class="ic">ℹ️</span><div><strong>Super Admin override:</strong> dapat memverifikasi di level manapun meskipun bukan verifikator yang ditunjuk.</div></div>
+      </section>
+
+      <!-- 14. POIN -->
+      <section class="section" id="poin">
+        <h2><span class="ic">🏆</span> Sistem Poin</h2>
+        <p class="lead">Setiap aktivitas pengisian form dan verifikasi menghasilkan poin yang tercatat otomatis di sheet <span class="kbd">POINT</span>.</p>
+
+        <div class="subsection">
+          <h3>📊 Aturan Pemberian Poin</h3>
+          <table class="role-table">
+            <thead><tr><th>Aktivitas</th><th>Poin</th><th>Kapan dicatat</th></tr></thead>
+            <tbody>
+              <tr><td>Form tanpa verifikator — user submit</td><td><strong>+1</strong> (POIN_DASAR form)</td><td>Saat submit (status SELESAI)</td></tr>
+              <tr><td>Form dengan verifikator — user submit</td><td>+0 dulu</td><td>Baru dicatat saat status jadi TERVERIFIKASI (semua level approve)</td></tr>
+              <tr><td>Form ditolak (REVISI)</td><td>0</td><td>Tidak dicatat</td></tr>
+              <tr><td>Field Upload terisi (default)</td><td><strong>+1 per field upload</strong></td><td>Berlaku kelipatan</td></tr>
+              <tr><td>Field khusus dengan POIN_FIELD &gt; 0</td><td>+POIN_FIELD</td><td>Menggantikan default (upload=1, lain=0)</td></tr>
+              <tr><td>Verifikator approve</td><td><strong>+1</strong> (VERIFY_APPROVE)</td><td>Setiap approve</td></tr>
+              <tr><td>Verifikator reject / revisi</td><td><strong>0</strong> (tidak dapat poin)</td><td>Tidak dicatat</td></tr>
+              <tr><td>Submission dihapus</td><td>Reversal negatif</td><td>Dicatat sebagai baris REVERSAL (audit trail)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="subsection">
+          <h3>🔒 Anti-Dobel</h3>
+          <ul class="checklist">
+            <li>Poin pengisi dicatat <strong>sekali</strong> per submission — saat transisi ke SELESAI (tanpa verif) atau TERVERIFIKASI (dengan verif).</li>
+            <li>Approve berulang di level berbeda tidak mencatat poin ganda.</li>
+            <li>Verifikator tetap mendapat poin meskipun submission kemudian dihapus (poin verifikasi tidak dibatalkan).</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>📝 Sheet POINT</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Kolom: <span class="kbd">TIMESTAMP</span>, <span class="kbd">USERNAME</span>, <span class="kbd">NAMA_USER</span>, <span class="kbd">ROLE</span>,
+            <span class="kbd">INSTANSI</span>, <span class="kbd">TIPE_INSTANSI</span>, <span class="kbd">TAHUN</span>, <span class="kbd">FORM_ID</span>,
+            <span class="kbd">FORM_JUDUL</span>, <span class="kbd">SUBMISSION_ID</span>, <span class="kbd">POIN</span>, <span class="kbd">JENIS</span>, <span class="kbd">KETERANGAN</span>.
+          </p>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>JENIS:</strong> <span class="kbd">BASE</span> (poin dasar form), <span class="kbd">FIELD</span> (poin field khusus), <span class="kbd">UPLOAD</span> (poin upload default), <span class="kbd">VERIFY_APPROVE</span> (approve → +1), <span class="kbd">REVERSAL</span> (pembatalan). <em>VERIFY_REJECT tidak memberi poin — tidak ada baris baru untuk reject.</em></div></div>
+        </div>
+
+        <div class="subsection">
+          <h3>💡 Contoh Perhitungan</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Form dengan <strong>POIN_DASAR = 1</strong>, memiliki 2 field upload (default 1 tiap upload) dan 1 field "Permasalahan" dengan POIN_FIELD = 2.
+            Jika user mengisi semua field &amp; kedua upload + form terverifikasi → poin = <strong>1 (base) + 1 (upload 1) + 1 (upload 2) + 2 (field permasalahan) = 5 poin</strong>.
+            Badge di card form menampilkan "🏆 Maks +5".
+          </p>
+        </div>
+      </section>
+
+      <!-- 15. PERINGKAT -->
+      <section class="section" id="peringkat">
+        <h2><span class="ic">🏆</span> Peringkat Kinerja</h2>
+        <p class="lead">Halaman papan peringkat — pengisi terbaik dan verifikator terbaik. Dapat diakses semua role.</p>
+
+        <div class="subsection">
+          <h3>🧭 Akses</h3>
+          <ul class="checklist">
+            <li>Menu <strong>🏆 Peringkat Kinerja</strong> di sidebar dashboard.</li>
+            <li>Halaman lengkap: <span class="kbd">peringkat.html</span> — bisa juga dari tombol "🏆 Lihat Peringkat Lengkap" di halaman peringkat dashboard.</li>
+            <li>Di halaman dashboard, ada ringkasan: total poin Anda + Top 5 Pengisi + tombol "📜 Riwayat Poin Saya".</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>🔎 Filter</h3>
+          <div class="feature-grid">
+            <div class="feature"><div class="f-ic">🏢</div><strong>Instansi</strong><p>Semua Instansi / Semua Kelurahan / per instansi dari <span class="kbd">MASTER_INSTANSI</span>.</p></div>
+            <div class="feature"><div class="f-ic">📅</div><strong>Tahun</strong><p>Semua Tahun / per tahun (2015–tahun berjalan).</p></div>
+            <div class="feature"><div class="f-ic">🕐</div><strong>Periode</strong><p>Semua Waktu / Tahun Ini / Bulan Ini.</p></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>🏅 Tab Pengisi Terbaik</h3>
+          <ul class="checklist">
+            <li><strong>Podium Top 3</strong> — 🥇🥈🥉 dengan foto, nama, jabatan · instansi, total poin, jumlah form &amp; upload.</li>
+            <li><strong>List Peringkat Lainnya</strong> — peringkat 4 dst, progress bar relatif terhadap top 1, statistik form/upload.</li>
+            <li>Klik nama → buka modal <strong>Riwayat Poin</strong> (jika diri sendiri atau Admin/Super Admin).</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>🛡️ Tab Verifikator Terbaik</h3>
+          <ul class="checklist">
+            <li>Urut berdasarkan total poin verifikasi = <strong>jumlah approve</strong> (reject/revisi tidak mendapat poin).</li>
+<li>Menampilkan rincian: ✅ Approve (jumlah) · ❌ Reject/Revisi (jumlah — <em>tanpa poin</em>, hanya info aktivitas jika ada).</li>
+            <li>Progress bar relatif terhadap verifikator teratas.</li>
+            <li>Klik nama → modal Riwayat Poin (hanya diri sendiri atau Admin/Super Admin).</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>📜 Modal Riwayat Poin</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Menampilkan daftar mutasi poin user: nilai (+/-), judul form, waktu, keterangan, jenis (BASE/FIELD/UPLOAD/VERIFY_APPROVE/VERIFY_REJECT/REVERSAL).
+            <strong>Guard:</strong> user biasa hanya bisa melihat riwayat poin sendiri. Admin &amp; Super Admin bisa melihat riwayat poin siapa saja.
+          </p>
+        </div>
+      </section>
+
+      <!-- 16. PETA -->
+      <section class="section" id="peta">
+        <h2><span class="ic">🗺️</span> Peta &amp; GPS</h2>
+        <p class="lead">Field bertipe Peta memungkinkan memilih titik lokasi di peta interaktif (Leaflet + OpenStreetMap/Esri).</p>
+
+        <div class="subsection">
+          <h3>📍 Memilih Titik</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Klik peta</strong><p>Marker muncul, koordinat (lat, lng) tampil di bawah peta.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Atau tekan "📍 Lokasi Saya"</strong><p>GPS browser mengambil lokasi Anda. Jika izin ditolak, tetap bisa klik peta manual.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Isi Alamat / Kejadian / Kasus</strong><p>Sesuai konfigurasi wajib field. Kasus dipilih dari MASTER_KASUS.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>🛰️ Ganti Layer Peta</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Tombol <span class="kbd">🗺️ Street</span> dan <span class="kbd">🛰️ Satelit</span>. Street = OpenStreetMap, Satelit = Esri World Imagery.
+          </p>
+        </div>
+
+        <div class="note warn"><span class="ic">⚠️</span><div><strong>Izin GPS:</strong> jika ditolak, browser menampilkan notifikasi. Izinkan akses lokasi di pengaturan browser agar presisi. Anda tetap bisa klik peta manual.</div></div>
+      </section>
+
+      <!-- 17. LOG -->
+      <section class="section" id="log">
+        <h2><span class="ic">📜</span> Log Aktivitas</h2>
+        <p class="lead">Log mencatat semua aktivitas pegawai. Hanya Admin dan Super Admin yang dapat melihat log.</p>
+
+        <div class="subsection">
+          <h3>📋 Isi Log</h3>
+          <ul class="checklist">
+            <li><strong>Waktu</strong> — timestamp (WIB).</li>
+            <li><strong>Nama User</strong> — nama lengkap pelaku.</li>
+            <li><strong>Role</strong> — Super Admin / Admin / User.</li>
+            <li><strong>Action</strong> — LOGIN, FORM_CREATE, FORM_PUBLISH, FORM_LINK_SET, SUBMISSION_ADD, SUBMISSION_VERIFY_L1, MENU_ADD, USER_EDIT, SHEET_EDIT, AUTO_CLEANUP, SEED, PROFILE_EDIT_START, PROFILE_EDIT_END, JUDUL_ADD, MENU_UTAMA_EDIT, dll.</li>
+            <li><strong>Form Judul</strong> — jika aktivitas terkait form.</li>
+            <li><strong>Detail</strong> — deskripsi aktivitas.</li>
+            <li><strong>Before / After</strong> — snapshot data (JSON) untuk audit trail.</li>
+            <li><strong>Status</strong> — OK / ERROR.</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>🔍 Cara Melihat Log</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buka Editor Form</strong><p>Login sebagai Admin/Super Admin, buka <span class="kbd">editorform.html</span>.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik tab "📜 Log Aktivitas"</strong><p>Tab muncul di atas daftar form.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "🔄 Refresh Log"</strong><p>Memuat ulang log terbaru (maks 300 baris).</p></div></div>
+          </div>
+        </div>
+
+        <div class="note info"><span class="ic">ℹ️</span><div><strong>onEdit trigger:</strong> Perubahan manual di sheet (MENU, APLIKASI, USERS, MASTER_PEGAWAI, LOGIN, FORMS, FORM_FIELDS, SUBMISSIONS, MASTER_KATEGORI, MASTER_JUDUL_FORM, MENU_UTAMA) juga tercatat di log dengan action <span class="kbd">SHEET_EDIT</span>.</div></div>
+      </section>
+
+      <!-- 18. SUPER ADMIN -->
+      <section class="section" id="superadmin">
+        <h2><span class="ic">👑</span> Panduan Super Admin</h2>
+        <p class="lead">Super Admin memiliki akses penuh ke semua fitur. Role ini hanya bisa diberikan oleh Super Admin lain.</p>
+
+        <div class="subsection">
+          <h3>🛠️ Mengelola Akun (Buat/Edit Akun)</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buat Akun Baru</strong><p>Isi Username, Password (min 4), Nama Lengkap, Status, Hak Akses (User/Admin/Super Admin), data pegawai, kontak. Klik "💾 Simpan Akun".</p></div></div>
+            <div class="step"><div class="step-body"><strong>Edit Akun</strong><p>Klik ✏️. Password kosong = tidak diubah. Klik "💾 Update Akun".</p></div></div>
+            <div class="step"><div class="step-body"><strong>Hapus Akun</strong><p>Klik 🗑️. Tidak bisa hapus akun sendiri. Tidak bisa hapus Super Admin terakhir (min 1 harus ada).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Filter &amp; Cari</strong><p>Search (nama/username/NIP), filter role, filter status. Statistik: total, super, admin, user, aktif.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>🧭 Mengelola Menu &amp; Aplikasi &amp; Icon Menu Utama</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buka menu ⚙️ Editor</strong><p>Di dashboard sidebar.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Tambah Menu/Aplikasi</strong><p>Isi Nama, Link, Hak Akses, Target Instansi, Target Jabatan (multi-picker), Target Username (multi-picker), Upload icon. Klik "➕ Tambah".</p></div></div>
+            <div class="step"><div class="step-body"><strong>Edit / Hapus / Urutkan</strong><p>✏️ edit, 🗑️ hapus, ▲▼ atur urutan.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Brand Icon</strong><p>Ubah icon sidebar "Pusat Data". Upload gambar, "💾 Simpan Brand".</p></div></div>
+            <div class="step"><div class="step-body"><strong>Icon Menu Utama</strong><p>Panel "🧭 Icon Menu Utama" — ubah icon Profile, Data Pegawai, Peringkat, Akun, Aplikasi, Editor.</p></div></div>
+          </div>
+          <div class="note info"><span class="ic">ℹ️</span><div><strong>Multi-Picker Target Jabatan &amp; Username:</strong> dropdown multi-select dengan search (bukan ketik manual pisah koma). Pilih dari daftar master jabatan / daftar pegawai. Pilihan tampil sebagai chip.</div></div>
+        </div>
+
+        <div class="subsection">
+          <h3>📝 Editor Form (Super Admin)</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Super Admin dapat membuat, mengedit, publish, dan menghapus <strong>semua form</strong> (bukan hanya miliknya).
+            Super Admin juga dapat mengisi semua form, memverifikasi submission di level manapun, dan mengatur link semua form.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🔄 Rebuild MASTER_PEGAWAI</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            MASTER_PEGAWAI di-sync otomatis dari USERS setiap kali ada perubahan. Jika perlu rebuild manual, panggil action
+            <span class="kbd">rebuildMasterPegawai</span> (hanya Super Admin).
+          </p>
+        </div>
+      </section>
+
+      <!-- 19. ADMIN -->
+      <section class="section" id="admin">
+        <h2><span class="ic">🛡️</span> Panduan Admin</h2>
+        <p class="lead">Admin fokus pada pengelolaan form, verifikasi, menu/aplikasi, dan link form. Admin tidak dapat mengelola akun.</p>
+
+        <div class="subsection">
+          <h3>📝 Editor Form (Admin)</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Buat Form Baru</strong><p>Isi judul (manual / judul baku), tahun, kategori, field, instansi target, user target, PJ, verifikator, poin. Simpan draft atau publish.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Edit Form</strong><p>Hanya form yang <strong>Anda buat</strong> (IS_CREATOR).</p></div></div>
+            <div class="step"><div class="step-body"><strong>Publish Form</strong><p>Hanya form milik Anda yang masih Draft. Wajib kategori sudah dipilih.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Hapus Form</strong><p>Hanya form milik Anda. Perlu password admin.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Atur Link (⚙️)</strong><p>Hanya form milik Anda. Slug, aktif, kadaluarsa. Tombol 🔗 (salin link) bisa dipakai semua Admin untuk form PUBLISHED.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>📝 Mengisi Form (Admin)</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Admin dapat mengisi form jika: (a) Admin adalah pembuat form, atau (b) instansi Admin cocok dengan Instansi Target form,
+            atau (c) username Admin ada di User Target form.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>✅ Verifikasi (Admin)</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Admin dapat memverifikasi submission jika ditunjuk sebagai Verifikator 1/2/3. Tombol ✅/❌ muncul di modal Lihat Data jika Anda verifikator giliran ini. Setiap approve memberi +1 poin verifikator. Reject/revisi tidak memberi poin (tetap tercatat di log sebagai audit).</p>
+        </div>
+
+        <div class="subsection">
+          <h3>🧭 Mengelola Menu &amp; Aplikasi &amp; Icon Menu Utama (Admin)</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Admin dapat menambah, mengedit, menghapus, mengatur urutan menu/aplikasi, dan mengubah icon menu utama.
+            <strong>Batasan:</strong> Admin tidak boleh set <span class="kbd">HAK_AKSES = Super Admin</span> dan tidak boleh set <span class="kbd">TARGET_USERNAME</span>.
+            Admin juga tidak bisa menghapus menu/aplikasi yang target-nya Super Admin.
+          </p>
+        </div>
+
+        <div class="note warn"><span class="ic">⚠️</span><div><strong>Admin tidak bisa:</strong> membuat/mengedit/menghapus akun (hanya Super Admin), mengakses halaman Buat/Edit Akun, rebuild MASTER_PEGAWAI.</div></div>
+      </section>
+
+      <!-- 20. USER -->
+      <section class="section" id="user">
+        <h2><span class="ic">👤</span> Panduan User</h2>
+        <p class="lead">User adalah role dasar: melengkapi profil, membuka aplikasi, mengisi form, melihat data, melihat peringkat.</p>
+
+        <div class="subsection">
+          <h3>👤 Profile</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Profil default read-only. Klik "✏️ Edit Profil" → masukkan password → field terbuka 10 menit.
+            NIP autofill otomatis jika NIP terdaftar (saat mode edit). Ganti foto profil. Lihat total poin kinerja.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🏛️ Data Pegawai</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Menu Data Pegawai di menu utama (di bawah Profile). Lihat direktori pegawai: kartu KTP-style, filter search + instansi + status, statistik. Semua role bisa akses.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>📱 Aplikasi</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Buka aplikasi yang tersedia. Aplikasi sudah difilter berdasarkan hak akses (role, instansi, jabatan, username).
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>📝 Mengisi Form</h3>
+          <div class="steps">
+            <div class="step"><div class="step-body"><strong>Klik link form dari Admin</strong><p>Jika belum login → login → kembali ke form. Atau buka daftar form di <span class="kbd">editorform.html</span>.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Pilih form PUBLISHED yang instansinya cocok</strong><p>Atau target Semua Instansi/Semua Kelurahan. Jika form punya User Target, username Anda harus ada di daftar.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "📝 Isi"</strong><p>Modal Isi Form terbuka. Info poin maksimal form dan poin per field tampil.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Isi semua field wajib</strong><p>Upload file, pilih titik peta, isi tanggal sesuai tahun form, pilih dropdown.</p></div></div>
+            <div class="step"><div class="step-body"><strong>Klik "📤 Kirim Form"</strong><p>Data tersimpan. Poin otomatis dihitung.</p></div></div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>🏆 Peringkat Kinerja</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Buka menu <strong>🏆 Peringkat Kinerja</strong> di sidebar. Lihat posisi Anda di podium, top 5, dan tab verifikator terbaik. Klik nama sendiri untuk melihat riwayat poin.
+          </p>
+        </div>
+
+        <div class="note warn"><span class="ic">⚠️</span><div><strong>User tidak bisa:</strong> membuat/mengedit/menghapus form, memverifikasi submission (kecuali ditunjuk), mengelola menu/aplikasi, melihat log, mengelola akun.</div></div>
+      </section>
+
+      <!-- 21. DATA PEGAWAI -->
+      <section class="section" id="datapegawai">
+        <h2><span class="ic">🏛️</span> Data Pegawai</h2>
+        <p class="lead">Direktori pegawai dari MASTER_PEGAWAI (sinkron dengan USERS). Semua role dapat mengakses. Menu di sidebar di bawah Profile.</p>
+
+        <div class="subsection">
+          <h3>🔍 Filter &amp; Cari</h3>
+          <ul class="checklist">
+            <li><strong>Search</strong> — cari nama, NIP, jabatan, instansi, pangkat, username.</li>
+            <li><strong>Filter Instansi</strong> — pilih instansi dari master.</li>
+            <li><strong>Filter Status</strong> — Semua / AKTIF / NONAKTIF.</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3>📊 Statistik</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Total pegawai, aktif, nonaktif, kecamatan, kelurahan — dihitung dari data yang terfilter.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>🪪 Kartu Pegawai</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Kartu KTP-style: foto (fallback initials), nama, NIP (monospace), jabatan, pangkat, instansi, wilayah, badge status (AKTIF cyan / NONAKTIF merah). Dikelompokkan per instansi, diurutkan berdasarkan urutan jabatan lalu nama.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3>📐 Mode Embed (iframe dashboard)</h3>
+          <p style="font-size:12.5px;color:var(--text-2);line-height:1.6">
+            Saat dibuka dari menu dashboard (<span class="kbd">datapegawai.html?embed=1</span>), header disembunyikan
+            dan tombol 🔄 Refresh kecil muncul di filterbar. Padding lebih kecil. Konten tetap sama.
+          </p>
+        </div>
+
+        <div class="note info"><span class="ic">ℹ️</span><div><strong>Sumber data:</strong> MASTER_PEGAWAI di-sync otomatis dari USERS setiap kali ada perubahan. Jika ada ketidakcocokan, sistem melakukan cleanup otomatis dan menampilkan warning.</div></div>
+      </section>
+
+      <!-- 22. TROUBLESHOOTING -->
+      <section class="section" id="troubleshooting">
+        <h2><span class="ic">🔧</span> Troubleshooting</h2>
+        <p class="lead">Solusi umum untuk masalah yang sering terjadi.</p>
+
+        <div class="faq-item">
+          <div class="q">Login gagal — "Captcha salah atau kedaluwarsa"</div>
+          <div class="a">Captcha berlaku 5 menit. Klik ⟳ untuk memuat ulang captcha, lalu isi kode baru. Pastikan tidak ada spasi.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Login gagal — "Username tidak ditemukan"</div>
+          <div class="a">Periksa ejaan username. Hubungi Super Admin jika lupa username.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Login gagal — "Password salah"</div>
+          <div class="a">Periksa caps lock. Klik "Lupa Password?" untuk menghubungi Admin. Super Admin dapat mereset password via Buat/Edit Akun.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Login gagal — "Akun nonaktif"</div>
+          <div class="a">Hubungi Super Admin untuk mengaktifkan kembali (edit akun → Status Akun = AKTIF).</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Profil tidak bisa diedit — field abu-abu</div>
+          <div class="a">Profile dalam mode read-only (default). Klik tombol "✏️ Edit Profil" di kanan atas, masukkan password login Anda. Setelah itu field terbuka selama 10 menit. Klik "🔒 Selesai Edit" untuk mengunci kembali.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Sesi edit berakhir — "Klik Edit Profil lagi"</div>
+          <div class="a">Mode edit aktif 10 menit (sliding). Jika idle &gt; 10 menit atau token invalid → otomatis terkunci. Klik "✏️ Edit Profil" dan masukkan password lagi.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Link form tidak bisa dibuka — "Link form sedang dinonaktifkan" / "kadaluarsa"</div>
+          <div class="a">Admin pembuat/Super Admin menonaktifkan link atau mengisi tanggal kadaluarsa. Hubungi Admin untuk mengaktifkan kembali via tombol ⚙️ Link.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Link form tidak bisa dibuka — "Form belum dipublish"</div>
+          <div class="a">Form masih berstatus Draft. Admin perlu publish terlebih dahulu (dan memilih kategori).</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Submit form gagal — "Tanggal harus di tahun X"</div>
+          <div class="a">Field tanggal harus diisi dalam rentang tahun form. Sesuaikan tanggal atau hubungi Admin jika tahun form salah.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Tidak bisa mengisi form — "Form ini hanya untuk user tertentu"</div>
+          <div class="a">Admin mengisi User Target di form tersebut, dan username Anda tidak ada di daftar. Hubungi Admin untuk ditambahkan atau dibuatkan form lain.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Dropdown tidak muncul opsinya</div>
+          <div class="a">Admin belum memilih data untuk opsi dropdown (mode otomatis) atau belum mengisi opsi (mode manual). Hubungi Admin untuk melengkapi.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Poin tidak bertambah setelah submit form dengan verifikator</div>
+          <div class="a">Poin baru dicatat setelah form <strong>TERVERIFIKASI</strong> (semua level verifikator approve). Jika masih menunggu verifikasi atau ditolak (REVISI), poin belum bertambah.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Tidak bisa melihat riwayat poin orang lain</div>
+          <div class="a">User biasa hanya bisa melihat riwayat poin sendiri. Admin &amp; Super Admin bisa melihat riwayat siapa saja.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Form tidak muncul di daftar</div>
+          <div class="a">Pastikan form PUBLISHED. Untuk User, pastikan Instansi Target cocok / User Target cocok. Periksa juga filter Tahun/Kategori di toolbar — mungkin sedang terfilter.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Tidak bisa mengisi form — "Anda tidak berhak mengisi form ini"</div>
+          <div class="a">Instansi Anda tidak cocok dengan Instansi Target, username Anda tidak ada di User Target, dan Anda bukan pembuat form. Hubungi Admin/Super Admin.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Tombol ✅/❌ verifikasi tidak muncul</div>
+          <div class="a">Anda bukan verifikator giliran ini. Verifikator ditentukan otomatis (Camat/Lurah) atau manual (V1). Super Admin selalu bisa verifikasi.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Peta tidak muncul / GPS tidak bekerja</div>
+          <div class="a">Pastikan browser mengizinkan akses lokasi. Jika GPS ditolak, tetap bisa klik peta manual. Jika peta blank, periksa koneksi internet.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Upload file gagal — "File maks 10 MB"</div>
+          <div class="a">Kompres file atau pilih file lebih kecil. Maks 10 file per field upload.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Muncul banner "X peringatan sistem"</div>
+          <div class="a">Sistem mendeteksi ketidakcocokan sheet/header/data dan memperbaikinya otomatis. Klik "Lihat Detail" untuk melihat daftar masalah. Ini normal saat setup atau setelah perubahan manual di sheet.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Menu/Aplikasi tidak muncul untuk saya</div>
+          <div class="a">Menu/Aplikasi difilter berdasarkan hak akses: role, instansi, jabatan, username. Pastikan Anda memenuhi kriteria. Hubungi Admin jika menu seharusnya muncul.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">"Akses Ditolak" saat buka halaman</div>
+          <div class="a">Role Anda tidak memenuhi syarat halaman. Kembali ke dashboard.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Icon menu utama ingin diubah</div>
+          <div class="a">Buka menu ⚙️ Editor (Admin/Super Admin) → panel "🧭 Icon Menu Utama" → pilih gambar untuk menu yang diinginkan. Icon di sidebar &amp; bottom nav langsung berubah untuk semua user.</div>
+        </div>
+	<div class="faq-item">
+  <div class="q">Apakah verifikator dapat poin jika menolak/revisi form?</div>
+  <div class="a">Tidak. Verifikator hanya mendapat +1 poin saat <strong>menyetujui</strong> (approve). Menolak/revisi tidak menghasilkan poin — meski tetap tercatat di log aktivitas (SUBMISSION_VERIFY_L1/L2/L3) sebagai audit trail.</div>
+</div>
+      </section>
+
+      <!-- 23. FAQ -->
+      <section class="section" id="faq">
+        <h2><span class="ic">❓</span> FAQ</h2>
+        <p class="lead">Pertanyaan yang sering diajukan.</p>
+
+        <div class="faq-item">
+          <div class="q">Apakah data saya aman?</div>
+          <div class="a">Session disimpan di browser (localStorage) dengan expiration 1 jam. Password di-hash di backend (SHA-256 + salt). Semua komunikasi via HTTPS. Profile default read-only — perlu password untuk edit (token 10 menit).</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Bagaimana cara mengganti password?</div>
+          <div class="a">Saat ini belum ada fitur ganti password mandiri. Hubungi Super Admin untuk reset password via Buat/Edit Akun.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah data form bisa diedit setelah dikirim?</div>
+          <div class="a">Submission tidak bisa diedit oleh User. Admin dapat mengedit via action submissionUpdate. Untuk revisi, verifikator menolak submission (status REVISI) dan User mengisi ulang.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Berapa lama data tersimpan?</div>
+          <div class="a">Data tersimpan di Google Sheets (spreadsheet ID: 1Um9OZBDG...). File upload di Google Drive (folder ID: 13Q2SEyB...). Tidak ada auto-delete.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah bisa digunakan offline?</div>
+          <div class="a">Tidak. Aplikasi membutuhkan koneksi internet untuk backend Apps Script dan tile peta.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Bagaimana cara menambah Super Admin baru?</div>
+          <div class="a">Super Admin membuka Buat/Edit Akun, membuat akun baru dengan Hak Akses = Super Admin, atau mengedit akun yang ada dan mengubah Hak Akses menjadi Super Admin.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Kenapa menu Editor tidak muncul di dashboard saya?</div>
+          <div class="a">Menu Editor hanya tampil untuk Admin dan Super Admin. Jika Anda User, menu tidak tampil.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Bagaimana cara melihat log aktivitas saya?</div>
+          <div class="a">Log hanya dapat dilihat Admin dan Super Admin melalui tab "📜 Log Aktivitas" di Editor Form.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah ada notifikasi email?</div>
+          <div class="a">Saat ini belum ada notifikasi email. Semua notifikasi berupa toast/banner di dalam aplikasi.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Bagaimana cara backup data?</div>
+          <div class="a">Data tersimpan di Google Sheets — buka spreadsheet langsung, File → Download → Microsoft Excel/CSV. File upload di Drive dapat di-backup via Google Takeout atau manual.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah poin bisa berkurang?</div>
+          <div class="a">Ya — jika submission yang pernah menghasilkan poin dihapus, sistem mencatat baris <span class="kbd">REVERSAL</span> negatif sebesar poin yang pernah diberikan. Poin verifikator tidak dibatalkan.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Saya menambah sheet master baru (MASTER_BARANG) — apakah muncul di dropdown?</div>
+          <div class="a">Ya. Sistem memindai semua sheet berawalan <span class="kbd">MASTER_</span> otomatis (action <span class="kbd">getMasterSources</span>). Sumber baru langsung muncul di dropdown "Sumber Data Master" di Form Builder tanpa ubah kode.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah status edit profil disimpan di sheet?</div>
+          <div class="a">Tidak. Status edit bersifat sementara — token 10 menit di CacheService. Setiap halaman dibuka → default read-only. Ini lebih aman (tidak ada status yang bisa lupa sinkron) dan efisien.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah judul baku wajib dipilih saat buat form?</div>
+          <div class="a">Tidak. Judul tetap bisa diketik manual. Judul baku (📋) hanya sumber saran; 📌 untuk menetapkan judul baru jadi baku. Semua opsional.</div>
+        </div>
+        <div class="faq-item">
+          <div class="q">Apakah User Target wajib diisi?</div>
+          <div class="a">Tidak. Jika dikosongkan, semua pegawai di Instansi Target boleh mengisi (perilaku lama). Jika diisi, hanya user terpilih yang boleh mengisi.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<button class="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Kembali ke atas">↑</button>
+
+<script src="shared.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const tocLinks = document.querySelectorAll('.toc a');
+  const sections = document.querySelectorAll('.section');
+
+  function updateActive(){
+    let current = '';
+    sections.forEach(s => {
+      const top = s.getBoundingClientRect().top;
+      if (top <= 120) current = s.id;
+    });
+    tocLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  window.addEventListener('scroll', updateActive, { passive:true });
+  updateActive();
+
+  tocLinks.forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = a.getAttribute('href').substring(1);
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+});
+</script>
+</body>
+</html>
